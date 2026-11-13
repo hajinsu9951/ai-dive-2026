@@ -1,0 +1,355 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<title>경사하강법 3차시 수업지도안</title>
+<style>
+@page{size:A4;margin:14mm 13mm}
+*{box-sizing:border-box}
+body{font-family:'Malgun Gothic','맑은 고딕',sans-serif;font-size:10.3pt;line-height:1.68;color:#111;margin:0;background:#fff}
+.sheet{max-width:186mm;margin:0 auto;padding:4mm 0}
+h1{font-size:17pt;margin:0 0 1mm;letter-spacing:-.4pt}
+.sub1{font-size:11pt;color:#1f5f8b;font-weight:600;margin:0 0 1mm}
+.sub2{font-size:9.2pt;color:#666;margin:0 0 5mm}
+h2{font-size:12.5pt;margin:8mm 0 3mm;padding:1.8mm 3mm;background:#1f5f8b;color:#fff;border-radius:2px;letter-spacing:-.2pt}
+h3{font-size:11pt;margin:5mm 0 2mm;color:#14455f;border-left:3.5px solid #b2552c;padding-left:3mm}
+h4{font-size:10.5pt;margin:4mm 0 1.5mm;color:#b2552c}
+p{margin:0 0 2.5mm}
+table{border-collapse:collapse;width:100%;margin:2mm 0 3.5mm;font-size:9.6pt}
+th,td{border:.6px solid #9aa;padding:1.8mm 2.2mm;vertical-align:top;text-align:left}
+th{background:#eef2f5;font-weight:600;text-align:center}
+td.c,th.c{text-align:center}
+td.n{text-align:center;white-space:nowrap;font-weight:600;background:#f7f9fa}
+ul,ol{margin:1mm 0 2.5mm;padding-left:5.5mm}
+li{margin-bottom:1mm}
+.eq{font-family:'Consolas','D2Coding',monospace;background:#f4f6f8;border:.6px solid #ccd;padding:1.6mm 3mm;margin:1.5mm 0;font-size:9.8pt}
+.tag{display:inline-block;font-size:8.6pt;border:.6px solid #1f5f8b;color:#1f5f8b;border-radius:9px;padding:.3mm 2.2mm;margin:0 1mm 1mm 0}
+.tip{font-size:9.2pt;background:#eef4f8;border-left:3px solid #1f5f8b;padding:2mm 3mm;margin:2.5mm 0}
+.warn{font-size:9.2pt;background:#fbf2ee;border-left:3px solid #b2552c;padding:2mm 3mm;margin:2.5mm 0}
+.flow{font-size:9.4pt;background:#fafaf6;border:.6px dashed #aab;padding:2.2mm 3mm;margin:2mm 0;line-height:1.9}
+.pb{page-break-before:always}
+.foot{margin-top:7mm;font-size:8.6pt;color:#777;border-top:.6px solid #ccc;padding-top:2mm}
+.k{color:#b2552c;font-weight:600}
+@media screen{body{background:#e9e9e4;padding:10px}.sheet{background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18);padding:12mm;margin-bottom:14px}}
+</style></head><body>
+
+<div class="sheet">
+<h1>경사하강법 최적화와 모델 신뢰도 검증</h1>
+<p class="sub1">TPACK-AI · AI-IBL 기반 다교과 융합 탐구 ｜ 13~15차시 (수학 C, 50분 × 3)</p>
+<p class="sub2">「기후재난과 구조물 안전」 다교과 융합 파이프라인의 종착 차시 ｜ 대전대신고등학교 AI·융합교육 교사연구회(AI-DIVE) ｜ 수업자 하진수</p>
+
+<h2>Ⅰ. 수업 개관</h2>
+
+<h3>1. 본 차시의 위치</h3>
+<p>본 수업은 역사 → 국어 → 정보 → 수학A → 과학 → 수학B로 이어진 12차시 융합 탐구의 <span class="k">마지막 세 차시</span>이다. 앞 차시의 산출물이 그대로 투입물이 되는 파이프라인 구조에서, 본 차시는 <b>화학과의 정규화 데이터셋</b>과 <b>수학B의 센서 실측값</b>을 받아 예측 모델을 완성하고, 그 신뢰도를 정량적으로 검증한 뒤 <b>사회적 의사결정 제안</b>으로 연결한다.</p>
+<table>
+<tr><th class="c" style="width:12%">차시</th><th class="c" style="width:12%">교과</th><th>산출물 → 다음 교과 투입</th><th class="c" style="width:20%">AI 도구</th></tr>
+<tr><td class="n">1~2</td><td class="c">역사</td><td>하천 재난 연표·원인 범주표(자연·기술·제도)</td><td class="c">생성형 AI</td></tr>
+<tr><td class="n">3~4</td><td class="c">국어</td><td>보도 키워드 CSV·논증적 탐구 리포트</td><td class="c">빅카인즈</td></tr>
+<tr><td class="n">5~6</td><td class="c">정보</td><td>정제·구조화된 말뭉치 데이터셋</td><td class="c">Orange3</td></tr>
+<tr><td class="n">7~8</td><td class="c">수학A</td><td>TF-IDF 가중치 행렬 → 통제 변수 가설</td><td class="c">Colab·scikit-learn</td></tr>
+<tr><td class="n">9~10</td><td class="c">과학</td><td>탄산화 메커니즘·Min-Max 정규화 데이터셋</td><td class="c">Python 시뮬레이터</td></tr>
+<tr><td class="n">11~12</td><td class="c">수학B</td><td>센서 실측 시계열·전처리 결과</td><td class="c">Simulink·아두이노</td></tr>
+<tr style="background:#fdf6f2"><td class="n">13~15</td><td class="c"><b>수학C</b></td><td><b>침식 예측 모델 · R² 신뢰도 리포트 → 정리 차시 포스터의 근거</b></td><td class="c"><b>Colab·ChatGPT·탐구 웹페이지</b></td></tr>
+</table>
+
+<h3>2. 성취기준</h3>
+<table>
+<tr><th class="c" style="width:22%">과목</th><th>성취기준</th></tr>
+<tr><td class="n">인공지능 수학</td><td>[12인수04-03] 손실함수를 이해하고 최적화된 추세선을 찾을 수 있다.<br>[12인수04-04] 경사하강법을 이해하고 최적화된 예측을 위한 인공지능의 학습 방법을 설명할 수 있다.<br>[12인수05-02] 인공지능과 관련된 수학 주제를 선정하여 탐구할 수 있다.</td></tr>
+<tr><td class="n">미적분Ⅰ (연계)</td><td>[12미적Ⅰ-02-05] 함수의 증가와 감소, 극대와 극소를 판정할 수 있다.</td></tr>
+<tr><td class="n">화학·수학B (연계)</td><td>9~12차시에서 산출한 정규화 데이터셋과 센서 실측값을 학습 데이터로 사용한다.</td></tr>
+</table>
+<p style="font-size:9pt;color:#666">※ 성취기준 번호는 2022 개정 교육과정 원문 기준이며, 단위 학교의 편성 과목에 맞추어 최종 확인·조정한다.</p>
+
+<h3>3. 학습 목표</h3>
+<ol>
+<li>예측의 오차를 평균제곱오차(MSE)라는 하나의 수로 표현하고, 그 손실함수를 미분하여 손실이 감소하는 방향을 결정할 수 있다.</li>
+<li>경사하강법의 갱신식을 편미분·그래디언트로 확장하여 두 매개변수를 동시에 최적화하고, 학습률에 따른 수렴·진동·발산을 수학적으로 설명할 수 있다.</li>
+<li>결정계수(R²)로 모델의 설명력을 검증하고 과대적합을 진단하여, 데이터에 근거한 구조물 점검 시기를 제안할 수 있다.</li>
+</ol>
+
+<h3>4. 수업 모형</h3>
+<table>
+<tr><th class="c" style="width:16%">모형</th><th>본 차시 적용</th></tr>
+<tr><td class="n">TPACK-AI</td><td><b>CK</b> 손실함수·미분·편미분·그래디언트·결정계수 / <b>PK</b> 손풀이→코딩 2단계 설계, 실패 수용(발산·과대적합 디버깅), 모둠 역할 분담, 과정 중심 평가 / <b>TK</b> 인터랙티브 탐구 웹페이지, Google Colab, 생성형 AI 코드 검토</td></tr>
+<tr><td class="n">AI-IBL ⑤<br>성찰·심화·<br>맞춤 확장</td><td>학습 결과의 실패(발산·과대적합)를 「성장을 위한 튜닝」으로 재인식하고, AI 모의토론으로 모델의 사회적 의미를 확장한다. 학생은 AI가 제시한 코드와 수치를 그대로 수용하지 않고 수치미분·검증 데이터로 교차 검증한다.</td></tr>
+</table>
+
+<h3>5. 교재·자료 및 사전 준비</h3>
+<table>
+<tr><th class="c" style="width:20%">구분</th><th>내용</th></tr>
+<tr><td class="n">학생용</td><td>탐구 웹페이지 「경사하강법 탐구실」(3차시 탭·탐구 도구 5종), 활동지 ①②③, Colab 노트북 「경사하강법_실습_학생용.ipynb」, 모둠 데이터 카드(A~F)</td></tr>
+<tr><td class="n">교사용</td><td>본 지도안, 활동지 교사용(모둠별 정답표·오개념 대응표), Colab 노트북 교사용(정답·실행 결과 주석), 수업 PPT</td></tr>
+<tr><td class="n">데이터</td><td>erosion_core5.csv(5주 손계산용), erosion_sensor24.csv(24주 다변수 실습용) — 화학 차시 가속 침식 실험 조건으로 생성한 가상 센서 자료</td></tr>
+<tr><td class="n">웹 도구</td><td>① 등고선 게임 「길 잃은 등산객」(13차시 도입) <span style="font-family:Consolas,monospace;font-size:9pt">gwondalhyeon.github.io/math-webapps/artificial-intelligence-math/contour-game.html</span><br>② 경사하강법 3D 시각화(14차시 도입) <span style="font-family:Consolas,monospace;font-size:9pt">mathlove22.github.io/3d-decent/</span><br>③ 경사하강법 시뮬레이터(실습 과제 2) — 탐구 웹페이지 「실습 과제」 탭의 탐구 7<br>④ 해저 보물찾기 I AM A.I.(부록 ①) <span style="font-family:Consolas,monospace;font-size:9pt">www.i-am.ai/gradient-descent.html</span></td></tr>
+<tr><td class="n">연계 활동 자료</td><td><b>k-NN 스마트 화분 실습실</b>(인공지능 융합프로젝트 8회차) <span style="font-family:Consolas,monospace;font-size:9pt">https://claude.ai/artifact/LjpKe8ojeXibNQm9LCB6ww</span><br>① k-NN 직접 만들기 ② 반려식물 고르기 ③ 관계 시각화 ④ 모델 설계와 혼동행렬 ⑤ 식물의 적정 생장 조건 분석 ⑥ 자동화 시뮬레이터<br>이 수업은 회귀와 R², 실습실은 분류와 혼동행렬이다. 같은 데이터 과학이 문제의 종류에 따라 어떻게 달라지는지 견주어 보게 한다.</td></tr>
+<tr><td class="n">참고·심화 자료</td><td>① 영상 「AI가 궁금하다면 봐야 할 기초영상 경사하강법」(20분, 한국어) <span style="font-family:Consolas,monospace;font-size:9pt">www.youtube.com/watch?v=8861RzFOFs8</span> — 예습·결석 보충용<br>② Google 머신러닝 단기집중과정 「선형 회귀: 손실」(한국어) <span style="font-family:Consolas,monospace;font-size:9pt">developers.google.com/machine-learning/crash-course/linear-regression/loss?hl=ko</span><br>&nbsp;&nbsp;&nbsp;L1·L2 손실, MAE·MSE·RMSE, 이상치 처리 비교. 1차시 「왜 제곱인가」의 심화</td></tr>
+<tr><td class="n">사전 준비</td><td>① 모둠(4인) 역할 배정: 계산·코딩·검증·기록 ② Colab 접속 및 구글 계정 확인 ③ 한글 폰트 설치 셀 사전 실행 ④ 모둠별 데이터 카드 배부 ⑤ 생성형 AI 사용 규칙 안내</td></tr>
+</table>
+
+<div class="tip"><b>공통 데이터</b> — 5주 가속 침식 실험(A모둠 기준): x(주) = 1, 2, 3, 4, 5 / y(mm) = 1.5, 2.1, 2.9, 2.9, 3.6<br>
+Σx = 15, Σy = 13, Σx² = 55, Σxy = 44, Σy² = 36.44 → <b>y = ax 모델의 최적 a = 0.8, L = 0.248 / y = ax + b 모델의 최적 (a, b) = (0.5, 1.1), L = 0.028, R² = 0.947</b></div>
+<div class="foot">AI-DIVE 융합 탐구 수업지도안 · 1/4</div>
+</div>
+
+<!-- ─────────── 13차시 ─────────── -->
+<div class="sheet pb">
+<h2>Ⅱ. 13차시 ｜ 틀린 정도를 하나의 수로 — 손실함수와 하강 방향</h2>
+<p><span class="tag">AI-IBL ⑤</span><span class="tag">[12인수04-03]</span><span class="tag">MSE</span><span class="tag">미분계수의 부호</span><span class="tag">학습률</span></p>
+
+<h4>학습 목표</h4>
+<p>예측 오차를 평균제곱오차로 정의하고, 손실함수를 미분한 기울기의 반대 방향으로 매개변수를 갱신하여 손실이 감소함을 설명할 수 있다.</p>
+
+<h4>핵심 질문 · 발산 질문</h4>
+<ul>
+<li><b>핵심 질문</b> — 예측이 얼마나 틀렸는지를 어떻게 하나의 수로 나타낼 수 있을까?</li>
+<li><b>발산 질문</b> — α = 1/22로 잡으면 단 한 걸음에 정답에 도달하는데, 실제 인공지능은 왜 그 값을 쓰지 않을까? 손실을 0으로 만드는 모델이 과연 가장 좋은 모델일까?</li>
+</ul>
+
+<div class="flow"><b>■ 수업 흐름도</b><br>
+눈대중으로 직선 긋기 경쟁(모둠 대결) ▶ 「누가 더 잘 그었는가」를 판정할 기준의 부재 인식 ▶ MSE 정의와 전개 ▶ 탐구 1 손실 지형 둘러보기 ▶ 미분으로 하강 방향 결정 ▶ 탐구 2 한 걸음씩 내려가기(발산 체험) ▶ 활동지 ① 손계산 네 걸음 ▶ 모둠별 a* 비교</div>
+
+<h4>■ 도입 – 전개 – 정리</h4>
+<table>
+<tr><th class="c" style="width:9%">단계</th><th class="c" style="width:7%">시간</th><th>교수·학습 활동</th><th class="c" style="width:21%">자료 및 유의점</th></tr>
+<tr><td class="n">도입</td><td class="n">10′</td><td>
+<b>· 체험</b> 등고선 게임 「길 잃은 등산객」을 난이도 <b>Hard(3×3)</b>로 3판 진행하고 스텝 수를 기록한다. Easy(7×7)와 비교하여 시야의 넓이가 곧 정보의 양임을 확인한다.<br>
+<b>· 확인</b> 「정답 공개」로 전체 지형을 보고, 자신이 도착한 곳이 최저점이었는지 확인한다.<br>
+<b>· 개념 연결</b> 방향을 정할 때 본 것은 전체 지도가 아니라 <b>발밑의 기울기</b>였음을 끌어낸다. 이것이 경사하강법이다.<br>
+<b>· 문제 전환</b> 5주 침식 데이터를 제시하고, 모둠별로 「가장 잘 맞는 직선」을 눈대중으로 그어 보게 한다.<br>
+<b>· 핵심 질문 제시</b> 「틀린 정도를 하나의 수로 어떻게 나타낼까?」</td>
+<td>· 학생 기기(2인 1대 가능)<br>· 게임 링크 사전 공유<br>· 최저점에 도달하지 못한 학생의 경험을 기록해 두었다가 <span class="k">부록 ①(극솟값)</span>에서 다시 쓴다<br>· 판정 기준의 필요성이 학생 입에서 나오도록 기다린다</td></tr>
+
+<tr><td class="n">전개</td><td class="n">30′</td><td>
+<b>① MSE의 도출 (8′)</b><br>
+· 오차를 그대로 더하면 부호가 상쇄되어 0이 되는 사례를 직접 계산시킨다.<br>
+· 절댓값과 제곱을 비교하고, <b>제곱</b>을 택하는 두 이유(미분 가능, 큰 오차에 큰 벌점)를 구조 안전의 맥락에서 정당화한다.<br>
+· 모델 y = ax에 대해 Σ를 대입하여 <span class="k">L(a) = 11a² − 17.6a + 7.288</span>을 완성한다.<br>
+<b>② 탐구 1 — 손실 지형 둘러보기 (7′)</b><br>
+· 탐구 웹페이지에서 a를 움직이며 직선과 포물선 위의 점이 함께 움직이는 것을 관찰한다.<br>
+· 손실이 가장 작아지는 a를 눈으로 찾고, 그때 접선이 수평임을 발견한다.<br>
+<b>③ 미분으로 하강 방향 결정 (7′)</b><br>
+· L′(a) = 22a − 17.6을 구하고, 기울기의 <b>부호</b>와 이동 방향을 연결한다.<br>
+· 갱신식 <span class="k">a ← a − α·L′(a)</span>를 학생 언어로 정리한다.<br>
+<b>④ 탐구 2 — 한 걸음씩, 그리고 발산 (8′)</b><br>
+· α = 1/44, 1/22, 1/11, 0.12를 차례로 적용하여 수렴·1회 도달·영구 진동·발산을 <b>직접 재현</b>한다.<br>
+· 갱신 배율 |1 − 22α|로 네 경우를 한 식으로 설명한다.</td>
+<td>· 탐구 웹페이지(개인 기기 또는 2인 1대)<br>· ①에서 <b>오차 합 = 0</b> 오개념을 반드시 겪게 한 뒤 교정<br>· ③은 판서로 진행하여 수식 전개를 눈으로 따라오게 한다<br>· ④는 <span class="k">실패를 먼저 보여 주는</span> 순서가 효과적이다<br>· 조작에 몰입해 수식을 놓치지 않도록 「무엇을 확인했는가」를 모둠 기록자가 적게 한다</td></tr>
+
+<tr><td class="n">정리</td><td class="n">10′</td><td>
+<b>· 활동지 ① 손계산</b> α = 1/44일 때 갱신식이 a ← 0.5a + 0.4로 단순해짐을 직접 정리하고, a₀ = 2에서 네 걸음을 계산한다.<br>
+<b>· 발견 공유</b> a<sub>n</sub> − 0.8이 매 걸음 정확히 절반(공비 1/2인 등비수열)임을 발표한다.<br>
+<b>· 형성평가</b> L′(a) = 0을 풀어 얻은 정확한 최적값과 네 걸음 결과를 비교한다.<br>
+<b>· 과제 제시</b> 과제 2 — 경사하강법 시뮬레이터로 실험 A(학습률 경계)·B(출발점)·C(여러 골짜기)를 수행한다.<br>
+<b>· 차시 예고</b> 「1주차에 이미 1.5mm가 깎여 있다 — 원점을 지나야 한다는 가정은 타당한가?」</td>
+<td>· 활동지 ①<br>· 계산기 허용<br>· 등비수열 발견 모둠에는 「10걸음 뒤의 값」 심화 과제 제시<br>· 모둠별 a*가 다름을 확인시켜 데이터 의존성을 체감하게 한다</td></tr>
+</table>
+
+<div class="warn"><b>지도상 유의점</b> ① 갱신식의 부호를 a ← a + α·L′(a)로 잘못 쓰는 오류가 반드시 나온다. 즉시 교정하지 말고 손실이 커지는 것을 보게 한 뒤 되짚는다. ② 「α가 크면 빨리 배운다」는 직관은 α = 1/11의 영구 진동으로 반증한다. ③ 이 차시의 목표는 정답 계산이 아니라 <b>반복으로 답에 접근한다</b>는 발상의 전환이다. 방정식으로 바로 풀리는 문제를 왜 반복으로 푸는지(매개변수 수백만 개, 비이차 손실함수) 반드시 언급한다.</div>
+<div class="foot">AI-DIVE 융합 탐구 수업지도안 · 2/4</div>
+</div>
+
+<!-- ─────────── 14차시 ─────────── -->
+<div class="sheet pb">
+<h2>Ⅲ. 14차시 ｜ 두 개를 동시에 — 편미분·그래디언트와 반복 최적화</h2>
+<p><span class="tag">AI-IBL ⑤</span><span class="tag">[12인수04-04]</span><span class="tag">편미분</span><span class="tag">그래디언트</span><span class="tag">에폭</span><span class="tag">표준화</span></p>
+
+<h4>학습 목표</h4>
+<p>두 매개변수의 손실함수를 편미분하여 그래디언트를 구하고, 경사하강법을 에폭 단위로 반복하여 최적화하며, 학습률의 안전 범위를 손실 곡면의 휘어짐과 관련지어 설명할 수 있다.</p>
+
+<h4>핵심 질문 · 발산 질문</h4>
+<ul>
+<li><b>핵심 질문</b> — 조절할 손잡이가 둘이 되면, 내려갈 방향은 어떻게 정하는가?</li>
+<li><b>발산 질문</b> — 절편을 허용했더니 침식 속도가 0.8에서 0.5로 줄었다. 어느 쪽 수를 교량 안전 보고서에 쓸 것인가? 그 선택에는 누구의 책임이 걸려 있는가?</li>
+</ul>
+
+<div class="flow"><b>■ 수업 흐름도</b><br>
+「1주차에 이미 1.5mm」 모순 제기 ▶ 절편 b 도입과 이변수 손실함수 ▶ 편미분의 뜻(한 번에 한 방향) ▶ 그래디언트와 등고선의 수직성 ▶ 탐구 3 등고선 위의 지그재그 경로 ▶ 연립방정식으로 정답 확인 ▶ 학습률 임계값 2/L″ ▶ 표준화의 효과 ▶ Colab 3~5부 구현</div>
+
+<h4>■ 도입 – 전개 – 정리</h4>
+<table>
+<tr><th class="c" style="width:9%">단계</th><th class="c" style="width:7%">시간</th><th>교수·학습 활동</th><th class="c" style="width:21%">자료 및 유의점</th></tr>
+<tr><td class="n">도입</td><td class="n">10′</td><td>
+<b>· 시각화</b> 3D 경사하강 시각화를 열어 곡면 위의 공이 내려가는 경로를 관찰한다. 볼록 함수의 「기울기 X·Y」가 오늘 배울 편미분이고, 계곡 함수의 꺾이는 경로가 탐구 3의 지그재그다. 모멘텀(β) 슬라이더는 부록 ②에서 다룰 것임을 예고한다.<br>
+<b>· 전시 복습</b> 갱신식과 학습률의 역할을 1분 발표로 확인한다.<br>
+<b>· 모순 제기</b> 1차시 모델은 「주당 0.8mm 침식」이라 말하지만, 데이터는 1주차에 이미 1.5mm가 깎여 있다.<br>
+<b>· 개념 연결</b> 양생 불량에 따른 <b>초기 결함</b>을 모델이 침식 속도에 전가하고 있음을 화학 차시의 탄산화 논의와 연결한다.<br>
+<b>· 핵심 질문 제시</b> 「손잡이가 둘이면 어느 쪽으로 내려가야 하는가?」</td>
+<td>· 전시 활동지 ① 회수본 활용<br>· 과학과 교사의 탄산화 설명 자료 1장 재투사<br>· <span class="k">모델의 가정이 결론을 바꾼다</span>는 점을 강조</td></tr>
+
+<tr><td class="n">전개</td><td class="n">30′</td><td>
+<b>① 이변수 손실함수 (6′)</b><br>
+· y = ax + b의 손실을 전개하여 <span class="k">L(a,b) = 11a² + 6ab + b² − 17.6a − 5.2b + 7.288</span>을 얻는다.<br>
+· 그래프는 그릇 모양 곡면, 등고선은 길쭉한 타원임을 시각 자료로 확인한다.<br>
+<b>② 편미분과 그래디언트 (8′)</b><br>
+· 「한 변수를 상수로 본다」의 뜻을 단면 그래프로 지도한다.<br>
+· ∂L/∂a = 22a + 6b − 17.6, ∂L/∂b = 6a + 2b − 5.2를 구하고, 두 성분을 묶은 ∇L이 등고선에 수직이며 가장 가파른 증가 방향임을 설명한다.<br>
+<b>③ 탐구 3 — 등고선 위를 걷기 (8′)</b><br>
+· 출발점을 클릭해 바꾸며 경로가 <b>지그재그</b>로 꺾이는 까닭을 등고선의 모양과 연결한다.<br>
+· 두 편미분을 0으로 놓고 연립하여 (a, b) = (0.5, 1.1), L = 0.028을 확인하고, 1차시의 0.248과 비교한다.<br>
+<b>④ 학습률의 임계값과 표준화 (8′)</b><br>
+· |1 − 22α| = 1에서 α = 2/L″ = 1/11이라는 경계를 유도한다. <b>곡면이 급할수록 보폭은 작아야 한다.</b><br>
+· 표준화 체크박스를 켜 등고선이 원에 가까워지고 지그재그가 사라짐을 관찰한다. 화학 차시의 Min-Max 정규화와 연결한다.</td>
+<td>· 탐구 웹페이지 2차시 탭<br>· ②에서 「b가 변하지 않는 것이 아니라 잠시 멈춰 세운 것」이라는 표현을 쓴다<br>· ③의 연립방정식 풀이는 학생이 직접 수행<br>· ④는 <span class="k">전처리가 최적화의 필수 조건</span>임을 각인시키는 장면이다<br>· 조건수(23.7 : 0.34)를 수치로 제시하면 상위권 학생의 심화가 가능</td></tr>
+
+<tr><td class="n">정리</td><td class="n">10′</td><td>
+<b>· Colab 실습 착수</b> 노트북 3~5부의 TODO 3·4·5를 모둠별로 분담 수행한다.<br>
+<b>· 실패 과제</b> 발산하는 학습률을 <b>반드시 하나 찾아</b> 그래프로 남기고, 오버플로 경고를 캡처한다.<br>
+<b>· 기록</b> 활동지 ②의 학습률 실험표와 표준화 전후 에폭 비교(444 → 130)를 채운다.<br>
+<b>· 차시 예고</b> 「손실 0.028은 큰가 작은가? 비교할 기준은 무엇인가?」</td>
+<td>· Colab 노트북(학생용)<br>· 수치미분 교차 검증 셀을 반드시 실행하게 한다<br>· 시간이 부족하면 TODO 5는 과제로 이월<br>· <span class="k">실패의 기록</span>이 평가 대상임을 사전에 공지</td></tr>
+</table>
+
+<div class="warn"><b>지도상 유의점</b> ① ∂L/∂a를 구할 때 b까지 미분하는 오류가 빈번하다. 단면 함수의 그래프로 교정한다. ② 탐구 도구 조작에 몰입해 수식을 건너뛰지 않도록, 연립방정식 풀이는 반드시 손으로 수행하게 한다. ③ 표준화한 좌표의 (a, b)를 원래 단위로 되돌리는 과정을 생략하지 않는다. 단위가 사라진 수는 구조 진단 보고서에 쓸 수 없다.</div>
+<div class="foot">AI-DIVE 융합 탐구 수업지도안 · 3/4</div>
+</div>
+
+<!-- ─────────── 15차시 ─────────── -->
+<div class="sheet pb">
+<h2>Ⅳ. 15차시 ｜ 이 모델을 믿어도 되는가 — R²와 과대적합</h2>
+<p><span class="tag">AI-IBL ⑤</span><span class="tag">[12인수05-02]</span><span class="tag">결정계수</span><span class="tag">과대적합</span><span class="tag">일반화</span><span class="tag">AI 윤리</span></p>
+
+<h4>학습 목표</h4>
+<p>결정계수로 모델의 설명력을 검증하고 검증 데이터로 과대적합을 진단하여, 데이터에 근거한 구조물 점검 시기를 제안하고 예측의 사회적 책임을 논증할 수 있다.</p>
+
+<h4>핵심 질문 · 발산 질문</h4>
+<ul>
+<li><b>핵심 질문</b> — 손실이 줄었다는 말만으로 이 모델을 믿을 수 있는가? 무엇과 비교해야 하는가?</li>
+<li><b>발산 질문</b> — R² 0.95인 모델이 보수를 경고했지만 예산이 없다. 그 경고는 어떻게 다뤄져야 하는가? 예측이 틀려 사고가 났을 때 책임은 누구에게 있는가?</li>
+</ul>
+
+<div class="flow"><b>■ 수업 흐름도</b><br>
+「0.028은 큰가 작은가」 기준의 필요성 ▶ 평균 모델을 기준선으로 SST·SSE 분해 ▶ R² 산출과 해석 ▶ 탐구 4 모델별 R² 비교 ▶ 4차 다항식의 R² = 1 함정 ▶ 탐구 5 숨긴 점으로 시험하기 ▶ Colab 6~7부 다변수 확장·과대적합 진단 ▶ 신뢰도 리포트 작성 ▶ AI 모의토론</div>
+
+<h4>■ 도입 – 전개 – 정리</h4>
+<table>
+<tr><th class="c" style="width:9%">단계</th><th class="c" style="width:7%">시간</th><th>교수·학습 활동</th><th class="c" style="width:21%">자료 및 유의점</th></tr>
+<tr><td class="n">도입</td><td class="n">10′</td><td>
+<b>· 문제 제기</b> 모둠별 최종 손실값을 칠판에 적게 한다. 모둠마다 값이 다르다.<br>
+<b>· 기준의 부재</b> 「0.028은 큰 값인가 작은 값인가?」 — 비교 대상이 없으면 답할 수 없음을 확인한다.<br>
+<b>· 기준선 설정</b> 가장 게으른 모델, 즉 <b>무조건 평균을 답하는 모델</b>을 기준으로 삼자고 제안한다.</td>
+<td>· 모둠별 손실값 비교표<br>· 데이터가 다르면 손실의 절대값 비교가 무의미함을 짚는다</td></tr>
+
+<tr><td class="n">전개</td><td class="n">30′</td><td>
+<b>① R²의 유도 (8′)</b><br>
+· SST = Σ(y − ȳ)² = 2.64, SSE = Σ(y − ŷ)² = 0.14를 활동지에 직접 계산한다.<br>
+· <span class="k">R² = 1 − SSE/SST = 0.947</span>을 구하고, 「침식 깊이 변동의 94.7%를 노출 시간으로 설명했다」는 문장으로 옮긴다.<br>
+<b>② 탐구 4 — 모델별 비교 (7′)</b><br>
+· 평균(R² = 0) → y = 0.8x(0.530) → y = 0.5x + 1.1(0.947) → 4차 다항식(1.000)을 차례로 비교한다.<br>
+· E모둠 사례에서 <b>R²가 음수</b>로 나오는 경우를 공유하고 그 의미(평균보다 못한 모델)를 토론한다.<br>
+<b>③ 탐구 5 — R² = 1의 함정 (7′)</b><br>
+· 4차 다항식의 10주차 예측값 245mm를 제시하여 「교각이 사라졌다」는 결론의 부조리를 드러낸다.<br>
+· 4주차 데이터를 숨기고 학습시킨 뒤 그 점을 얼마나 맞히는지 확인한다. 훈련 점수와 검증 점수의 분리를 체득한다.<br>
+<b>④ Colab 6~7부 (8′)</b><br>
+· 24주 센서 데이터로 pH·기온을 추가한 다변수 모델을 학습시키고 R²를 비교한다(0.974 → 0.998).<br>
+· 차수 1~8의 훈련 R²와 검증 RMSE 표를 산출한다(차수 8에서 검증 RMSE 115mm).</td>
+<td>· 탐구 웹페이지 3차시 탭<br>· Colab 노트북 6~7부<br>· ②의 음수 R²는 오개념 교정의 결정적 장면이므로 반드시 다룬다<br>· ③에서 「시험 문제를 미리 보면 시험이 아니다」 비유 사용<br>· ④의 표준화 좌표 가중치 크기가 곧 영향력의 순위임을 짚는다</td></tr>
+
+<tr><td class="n">정리</td><td class="n">10′</td><td>
+<b>· 신뢰도 리포트 작성</b> 모델식·R²·하이퍼파라미터·적용 한계·의사결정 제안의 다섯 항목을 완성한다.<br>
+<b>· 의사결정</b> 0.5x + 1.1 = 5를 풀어 침식 5mm 도달 예상 시점(7.8주)을 구하고, <b>6주차 정밀 점검 권고</b>라는 행동 가능한 문장으로 변환한다.<br>
+<b>· AI 모의토론</b> 세 논제 중 하나를 골라 주장–근거–반론을 3분 발표한다.<br>
+<b>· 융합 마무리</b> 12차시 동안의 산출물이 하나의 예측 모델로 수렴했음을 확인하고, 정리 차시의 대응방안 포스터로 연결한다.</td>
+<td>· 활동지 ③<br>· 외삽의 위험(5주 범위 밖 예측)을 반드시 명시하게 한다<br>· 모의토론은 생성형 AI를 반대 입장 토론자로 활용<br>· 리포트는 정리 차시 포스터의 근거 자료로 보관</td></tr>
+</table>
+
+<h2>Ⅴ. 평가 계획</h2>
+<table>
+<tr><th class="c" style="width:13%">영역·요소</th><th>상 (3점)</th><th>중 (2점)</th><th>하 (1점)</th></tr>
+<tr><td class="n">지식·이해<br>손실함수·<br>경사하강법·R²</td>
+<td>MSE에서 제곱을 택하는 이유, 그래디언트가 가리키는 방향, R²의 기준선이 평균 모델이라는 점을 모두 정확히 설명함</td>
+<td>계산은 수행하나 학습률의 역할이나 R²의 기준선에 대한 설명이 부분적임</td>
+<td>오차와 손실을 구분하지 못하고 갱신식의 의미를 설명하지 못함</td></tr>
+<tr><td class="n">과정·기능<br>구현·튜닝·<br>검증</td>
+<td>편미분을 수치미분으로 검증하고, 발산 사례를 재현하며, 표준화로 수렴을 개선하고 검증 데이터로 과대적합을 진단함</td>
+<td>코드는 작동하나 하이퍼파라미터 변경의 효과를 해석하지 못하거나 과대적합 진단이 미흡함</td>
+<td>갱신식 구현에 실패하거나 교사의 지속적 지원이 필요함</td></tr>
+<tr><td class="n">가치·태도<br>실패 수용·<br>AI 윤리</td>
+<td>발산·과대적합을 튜닝의 단서로 다루고, 예측 책임 문제에 데이터를 근거로 입장을 밝히며, AI가 준 코드를 검증 후 사용함</td>
+<td>결과는 해석하나 사회적·윤리적 연결이 약하거나 AI 활용 기록이 형식적임</td>
+<td>AI 결과를 검증 없이 수용하고 실패 기록을 남기지 않음</td></tr>
+</table>
+<p><b>✔ 평가 방법</b> 관찰평가(모둠 탐구 과정) · 활동지 ①②③ 산출물 평가 · Colab 노트북 평가 · 모델 신뢰도 리포트 · AI 모의토론 동료평가 &nbsp;｜&nbsp; <b>배점</b> 각 요소 상 3 · 중 2 · 하 1점 (총 9점)</p>
+<p style="font-size:9.4pt"><b>· 피드백 계획</b> 13차시 활동지 ①은 당일 회수하여 손계산 오류를 표시 후 14차시 도입에 반환한다. Colab 노트북은 TODO 단위로 주석 피드백을 남기고, 발산 사례를 제출하지 않은 모둠에는 재수행을 요구한다.</p>
+
+<h2>Ⅵ. 개념적 연결성</h2>
+<p>국어의 질적 해석(텍스트) → 수학A의 정량화(TF-IDF) → 과학의 메커니즘 규명(탄산화) → 수학B의 실측(센서) → <b>수학C의 최적화·검증</b>으로 이어지는 파이프라인의 종착점이다. 미적분Ⅰ에서 배운 미분과 극값 판정이 「오차 최소화」라는 인공지능의 핵심 목적으로 전이되고, 화학 차시의 정규화가 「최적화를 가능하게 하는 전제 조건」으로 재해석된다. 나아가 모델의 실패(발산·과대적합)를 성장의 재료로 다루는 경험과, 예측 결과를 점검 권고라는 사회적 의사결정으로 옮기는 활동을 통해 데이터 윤리와 책임 의식을 내면화한다.</p>
+
+<div class="tip"><b>블록 수업 운영 시</b> — 진로캠프처럼 100분 블록으로 운영할 경우 13·14차시를 연속 100분으로 묶고(도입 15′ / 전개 70′ / 정리 15′), 15차시는 Colab 실습 시간을 20분 확보하여 단독 운영한다. 수준차가 큰 혼합 학급에서는 활동지 ①의 손계산을 필수로, Colab TODO 6(다변수 확장)을 선택 심화로 운영한다.</div>
+<div class="foot">AI-DIVE 융합 탐구 수업지도안 · 4/5</div>
+</div>
+
+<div class="sheet pb">
+<h2>Ⅶ. 참고 자료 — 경사하강법이 멈추는 세 가지 경우</h2>
+<p>수업에서 다룬 손실함수는 아래로 볼록한 그릇 모양이어서 어디서 출발하든 같은 바닥에 도착했다. 현실의 손실함수는 그렇지 않다. 아래 세 가지는 학생이 실습 과제 2와 Colab에서 실제로 마주치는 상황이며, 증상이 모두 「손실이 더 이상 줄지 않는다」로 같기 때문에 <b>진단</b>이 중요하다.</p>
+<table>
+<tr><th class="c" style="width:16%">곤경</th><th>무엇이 일어났나</th><th class="c" style="width:16%">손실 곡선</th><th class="c" style="width:16%">확인 방법</th><th class="c" style="width:15%">첫 처방</th></tr>
+<tr><td class="n">① 극솟값에 갇힘</td><td>주변보다 낮은 지점에서 기울기가 0이 되었다. 더 낮은 곳이 다른 데 있다.</td><td>빠르게 내려간 뒤 완전히 평평</td><td>출발점을 바꿔 다시 학습</td><td>초기값 여러 개로 재시작</td></tr>
+<tr><td class="n">② 평탄 구간에서 정체</td><td>기울기가 거의 0인 넓은 지대를 지나는 중. 최적이 아닌데 멈춘 듯 보인다.</td><td>계단처럼 길게 수평</td><td>기울기 크기와 손실을 함께 본다</td><td>표준화 · 모멘텀</td></tr>
+<tr><td class="n">③ 과대적합</td><td>훈련 데이터의 노이즈까지 외웠다. 학습은 되었는데 예측이 어긋난다.</td><td>훈련은 내려가고 검증은 올라감</td><td>숨긴 데이터로 시험</td><td>조기 종료 · 모델 단순화</td></tr>
+</table>
+
+<h3>1. 극솟값과 최솟값</h3>
+<p>기울기는 그 지점 주변의 정보만 담는다. 「주변보다 낮다」는 조건만 만족하면 경사하강법은 그 자리에서 멈춘다. 미분계수가 0이고 이계도함수가 양인 점은 모두 극솟값이며, 그중 가장 작은 하나만 최솟값(전역)이다. 실습 과제 2의 사차함수가 그 반례다.</p>
+<table>
+<tr><th class="c">임계점 a</th><th class="c">L″(a)</th><th>판정</th><th class="c">손실 L(a)</th><th>학습률 0.02로 도달하는 초기값</th></tr>
+<tr><td class="c">−1.3008</td><td class="c">+14.31</td><td>극솟값 · <b>전역 최솟값</b></td><td class="c">0.486</td><td>−2, 4</td></tr>
+<tr><td class="c">0.1699</td><td class="c">−5.65</td><td>극댓값(언덕마루)</td><td class="c">4.084</td><td>—</td></tr>
+<tr><td class="c">1.1309</td><td class="c">+9.35</td><td>극솟값 · 지역에 불과</td><td class="c">2.930</td><td>1</td></tr>
+</table>
+<h4>처방</h4>
+<ul>
+<li><b>여러 번 재시작</b> — 서로 다른 초기값으로 여러 번 학습한 뒤 가장 손실이 낮은 결과를 택한다. 가장 단순하고 가장 자주 쓰인다.</li>
+<li><b>모멘텀</b> — 직전까지의 이동 방향을 관성처럼 누적하여 얕은 골짜기를 타고 넘는다.</li>
+<li><b>확률적 경사하강법(SGD)</b> — 데이터 일부만으로 기울기를 구할 때 생기는 흔들림이 얕은 골에서 빠져나오게 돕는다.</li>
+<li><b>학습률 스케줄</b> — 처음에는 크게(탐색), 나중에는 작게(정밀 착륙). 담금질(annealing)이라 부른다.</li>
+<li><b>문제를 볼록하게 만들기</b> — 모델이나 좌표를 바꾸어 손실함수를 아래로 볼록하게 설계한다.</li>
+</ul>
+<div class="tip"><b>고차원에서는 이야기가 다르다</b> — 매개변수가 수백만 개인 공간에서 「모든 방향으로 동시에 올라가는 점」은 매우 드물다. 깊은 신경망의 실제 장애물은 극솟값보다 <b>안장점</b>이며, 안장점 주변은 대개 ②의 평탄 구간이다.</div>
+
+<h3>2. 평탄 구간(plateau)</h3>
+<p>갱신량은 학습률과 기울기의 곱이다. 기울기가 100배 작아지면 한 걸음도 100배 짧아진다. <b>우리 수업의 손실함수에서도 실제로 일어났다.</b> 등고선이 길쭉한 타원이어서 a 방향 곡률은 23.7, b 방향 곡률은 0.34로 약 70배 차이가 난다.</p>
+<table>
+<tr><th class="c">에폭</th><th class="c">손실 L</th><th class="c">최적까지 남은 손실</th><th class="c">기울기 크기</th><th>상태</th></tr>
+<tr><td class="c">0</td><td class="c">6.678</td><td class="c">6.650</td><td class="c">33.57</td><td>급경사</td></tr>
+<tr><td class="c">50</td><td class="c">0.0489</td><td class="c">0.0209</td><td class="c">0.120</td><td>벌써 거의 평평해 보인다</td></tr>
+<tr><td class="c">200</td><td class="c">0.0307</td><td class="c">0.0027</td><td class="c">0.043</td><td>여전히 최적이 아니다</td></tr>
+<tr><td class="c">444</td><td class="c">0.0281</td><td class="c">0.0001</td><td class="c">0.008</td><td>이제야 도착</td></tr>
+</table>
+<h4>처방 — 같은 문제, 같은 학습률 0.02에서 걸린 에폭</h4>
+<table>
+<tr><th style="width:26%">방법</th><th>원리</th><th class="c" style="width:16%">걸린 에폭</th></tr>
+<tr><td>기본 경사하강</td><td>매번 현재 기울기만 사용</td><td class="c">444</td></tr>
+<tr><td>x 표준화</td><td>등고선을 둥글게 만들어 곡률 차이를 없앤다</td><td class="c">130</td></tr>
+<tr><td><b>모멘텀 β = 0.9</b></td><td>이전 이동을 관성으로 누적해 평탄 지대를 미끄러져 지난다</td><td class="c"><b>75</b></td></tr>
+<tr><td>표준화 + 큰 학습률(0.3)</td><td>등고선이 둥글면 임계 학습률이 0.0845에서 1.0으로 커진다</td><td class="c">7</td></tr>
+</table>
+<div class="eq">모멘텀 :  v ← β·v + ∇L ,   (a, b) ← (a, b) − α·v</div>
+<p>β = 0이면 보통의 경사하강법이다. β = 0.9면 「지금까지 가던 방향」이 누적되어 기울기가 작은 곳에서도 계속 나아간다. 3D 시각화의 모멘텀 슬라이더가 바로 이 β다. 신경망에서는 시그모이드 계열 활성함수의 <b>포화</b>가 평탄 구간의 대표 원인이며, ReLU 계열 활성함수·가중치 초기화·배치 정규화가 그 대응책이다.</p>
+
+<h3>3. 과대적합(overfitting)</h3>
+<p>매개변수의 개수가 데이터가 담은 정보량보다 많으면, 손실을 줄이는 가장 쉬운 길은 규칙을 배우는 것이 아니라 <b>정답을 외우는 쪽</b>이다. 점 5개는 4차 다항식의 계수 5개를 정확히 결정한다.</p>
+<table>
+<tr><th>모델</th><th class="c">훈련 R²</th><th class="c">검증 RMSE</th><th>판정</th></tr>
+<tr><td>1차 (직선)</td><td class="c">0.967</td><td class="c">0.656 mm</td><td>경향을 배웠다</td></tr>
+<tr><td>4차</td><td class="c">0.971</td><td class="c">0.738 mm</td><td>조금씩 외우기 시작</td></tr>
+<tr><td>6차</td><td class="c">0.972</td><td class="c">2.669 mm</td><td>노이즈를 배우는 중</td></tr>
+<tr><td>8차</td><td class="c">0.980</td><td class="c">115.1 mm</td><td>완전히 암기</td></tr>
+</table>
+<ul>
+<li><b>조기 종료</b> — 검증 오차가 최저가 되는 순간 멈춘다. 8차 모델도 1427에폭에서 멈추면 검증 RMSE 0.73mm로, 끝까지 학습시킨 1.27mm보다 낫다.</li>
+<li><b>모델 단순화 · 정칙화(L + λΣw²) · 데이터 늘리기 · 교차검증</b></li>
+</ul>
+<h3>4. 손실함수를 무엇으로 고를 것인가 (심화)</h3>
+<p>1차시에서 오차를 제곱한 이유를 두 가지로 들었다. 부호가 사라지고, 큰 오차에 큰 벌점이 간다는 것이었다. 그러나 제곱이 늘 최선은 아니다. 부호를 없애는 방법에는 절댓값도 있다.</p>
+<table>
+<tr><th style="width:28%">이름</th><th style="width:30%">식</th><th>성격</th></tr>
+<tr><td>L1 손실 · 평균절대오차(MAE)</td><td>(1/n) Σ |실제값 − 예측값|</td><td>오차에 비례해 벌점. 이상치에 덜 끌린다</td></tr>
+<tr><td>L2 손실 · 평균제곱오차(MSE)</td><td>(1/n) Σ (실제값 − 예측값)²</td><td>큰 오차에 제곱으로 벌점. 미분이 매끄럽다</td></tr>
+<tr><td>평균제곱근오차(RMSE)</td><td>√MSE</td><td>단위가 원래 값과 같아 해석하기 쉽다</td></tr>
+</table>
+<p>차이는 이상치에서 드러난다. 센서가 한 번 오작동해 침식 깊이가 터무니없이 크게 찍혔다고 하자. MSE는 그 한 점의 오차를 제곱해 받아들이므로 직선을 이상치 쪽으로 끌어당기고, MAE는 덜 끌린다. 이상치가 측정 오류라면 MAE가 안전하고, 진짜 위험 신호라면 MSE가 그것을 놓치지 않는다.</p>
+<div class="tip">구조물 안전 진단에서는 「크게 틀린 한 번」이 치명적이므로 보통 제곱 계열을 쓴다. 다만 센서 오작동이 잦은 현장이라면 이상치를 먼저 걸러낸 뒤 MSE를 쓰는 편이 낫다. 손실함수를 고르는 일도 모델 설계의 일부다. 참고: Google 머신러닝 단기집중과정 「선형 회귀: 손실」(한국어)</div>
+
+<div class="warn"><b>마지막 발문</b> — 세 곤경은 모두 「손실이 줄지 않는다」는 같은 증상으로 나타나지만 처방은 정반대일 수 있다. 평탄 구간이면 학습률을 키워야 하고, 과대적합이면 학습을 멈춰야 한다. AI가 「더 학습시키면 좋아집니다」라고 조언했을 때, 무엇을 먼저 확인하겠는가?</div>
+<div class="foot">AI-DIVE 융합 탐구 수업지도안 · 5/5 · 대전대신고등학교 AI·융합교육 교사연구회 · 수업자 하진수</div>
+</div>
+</body></html>

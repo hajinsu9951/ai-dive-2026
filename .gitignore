@@ -1,0 +1,5 @@
+# 작업 중 파일
+~$*
+*.tmp
+.DS_Store
+Thumbs.db

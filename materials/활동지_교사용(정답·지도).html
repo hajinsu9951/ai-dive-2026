@@ -1,0 +1,91 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>활동지_교사용(정답·지도)</title></head><body><style>
+@page{size:A4;margin:14mm 13mm}
+*{box-sizing:border-box}
+body{font-family:'Malgun Gothic','맑은 고딕',sans-serif;font-size:10.5pt;line-height:1.65;color:#111;margin:0;background:#fff}
+.sheet{max-width:186mm;margin:0 auto;padding:6mm 0}
+h1{font-size:16pt;margin:0 0 2mm;letter-spacing:-.3pt}
+h2{font-size:12pt;margin:7mm 0 2.5mm;padding:1.6mm 3mm;background:#1f5f8b;color:#fff;border-radius:2px;letter-spacing:-.2pt}
+h3{font-size:11pt;margin:4.5mm 0 1.5mm;color:#1f5f8b;border-left:3px solid #b2552c;padding-left:2.5mm}
+.sub{font-size:9pt;color:#555;margin:0 0 4mm}
+table{border-collapse:collapse;width:100%;margin:2mm 0 3mm;font-size:10pt}
+th,td{border:.6px solid #999;padding:1.8mm 2mm;text-align:center;vertical-align:middle}
+th{background:#eef2f5;font-weight:600}
+td.l,th.l{text-align:left}
+td.fill{height:9mm;background:#fcfcf8}
+td.tall{height:16mm}
+.hdr{display:flex;gap:3mm;align-items:flex-end;border-bottom:1.6px solid #1f5f8b;padding-bottom:2.5mm;margin-bottom:4mm}
+.hdr .t{flex:1}
+.hdr .box{border:.8px solid #666;font-size:9pt;padding:1.5mm 2mm;min-width:62mm}
+.eq{font-family:'Consolas','D2Coding',monospace;background:#f4f6f8;border:.6px solid #ccd;padding:2mm 3mm;margin:2mm 0;font-size:10pt}
+.blank{display:inline-block;border-bottom:1px solid #888;min-width:14mm;height:4.6mm}
+.blank.w{min-width:34mm}
+.blank.xw{min-width:62mm}
+ol,ul{margin:1.5mm 0 2.5mm;padding-left:6mm}
+li{margin-bottom:1.2mm}
+.note{font-size:9pt;color:#555;border:.6px dashed #aaa;padding:2mm 3mm;margin:2.5mm 0;background:#fafaf7}
+.pb{page-break-before:always}
+.ans{color:#b2552c;font-weight:600}
+.tip{font-size:9pt;color:#1f5f8b;background:#eef4f8;border-left:2.5px solid #1f5f8b;padding:2mm 3mm;margin:2.5mm 0}
+.foot{margin-top:6mm;font-size:8.5pt;color:#777;border-top:.6px solid #ccc;padding-top:2mm}
+@media screen{body{background:#e9e9e4;padding:10px}.sheet{background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18);padding:12mm;margin-bottom:14px}}
+</style>
+<div class="sheet">
+<div class="hdr"><div class="t"><h1>경사하강법 활동지 정답·지도 자료</h1><p class="sub">교사용 · 모둠별 정답표와 채점 포인트 (13~15차시)</p></div>
+<div class="box">모둠 <span class="blank"></span> 학년 <span class="blank"></span> 반<br>이름 <span class="blank w"></span> 역할 <span class="blank"></span></div></div>
+<h2>1. 모둠별 데이터와 정답 한눈에 보기</h2>
+<table><tr><th>모둠</th><th>1주</th><th>2주</th><th>3주</th><th>4주</th><th>5주</th><th>센서 조건(가속 챔버)</th></tr><tr><th>A</th><td>1.5</td><td>2.1</td><td>2.9</td><td>2.9</td><td>3.6</td><td class="l">pH 5.9 · 22℃</td></tr><tr><th>B</th><td>1.3</td><td>2</td><td>2.5</td><td>2.8</td><td>2.9</td><td class="l">pH 6.2 · 18℃</td></tr><tr><th>C</th><td>1.9</td><td>2.2</td><td>2.7</td><td>3.4</td><td>4.3</td><td class="l">pH 5.7 · 24℃</td></tr><tr><th>D</th><td>1.6</td><td>2.6</td><td>3.4</td><td>4</td><td>4.4</td><td class="l">pH 5.5 · 26℃</td></tr><tr><th>E</th><td>1.5</td><td>1.5</td><td>2</td><td>2.5</td><td>2.5</td><td class="l">pH 6.4 · 16℃</td></tr><tr><th>F</th><td>1.8</td><td>2.7</td><td>3.8</td><td>4.1</td><td>5.1</td><td class="l">pH 5.4 · 28℃</td></tr></table>
+<h3>1-1. 1차시 모델 y = ax</h3>
+<table><tr><th>모둠</th><th>Σy</th><th>Σxy</th><th>Σy²</th><th>L(a)</th><th>갱신식 (α=1/44)</th><th>a*</th><th>L(a*)</th><th>R²</th></tr><tr><th>A</th><td>13</td><td>44</td><td>36.44</td><td>11a² − 17.6a + 7.288</td><td>a ← 0.5a + 0.4</td><td class="ans">0.8</td><td>0.248</td><td>0.530</td></tr><tr><th>B</th><td>11.5</td><td>38.5</td><td>28.19</td><td>11a² − 15.4a + 5.638</td><td>a ← 0.5a + 0.35</td><td class="ans">0.7</td><td>0.248</td><td>0.287</td></tr><tr><th>C</th><td>14.5</td><td>49.5</td><td>45.79</td><td>11a² − 19.8a + 9.158</td><td>a ← 0.5a + 0.45</td><td class="ans">0.9</td><td>0.248</td><td>0.668</td></tr><tr><th>D</th><td>16</td><td>55</td><td>56.24</td><td>11a² − 22a + 11.248</td><td>a ← 0.5a + 0.5</td><td class="ans">1.0</td><td>0.248</td><td>0.754</td></tr><tr><th>E</th><td>10</td><td>33</td><td>21.00</td><td>11a² − 13.2a + 4.2</td><td>a ← 0.5a + 0.3</td><td class="ans">0.6</td><td>0.240</td><td>-0.200</td></tr><tr><th>F</th><td>17.5</td><td>60.5</td><td>67.79</td><td>11a² − 24.2a + 13.558</td><td>a ← 0.5a + 0.55</td><td class="ans">1.1</td><td>0.248</td><td>0.810</td></tr></table>
+<h3>1-2. 손계산 네 걸음 (a₀ = 2.0, α = 1/44)</h3>
+<table><tr><th>모둠</th><th>a₀</th><th>a₁</th><th>a₂</th><th>a₃</th><th>a₄</th><th>a<sub>n</sub> − a* 의 규칙</th></tr><tr><th>A</th><td>2</td><td>1.4</td><td>1.1</td><td>0.95</td><td>0.875</td><td>매 걸음 정확히 절반</td></tr><tr><th>B</th><td>2</td><td>1.35</td><td>1.025</td><td>0.8625</td><td>0.7812</td><td>매 걸음 정확히 절반</td></tr><tr><th>C</th><td>2</td><td>1.45</td><td>1.175</td><td>1.038</td><td>0.9688</td><td>매 걸음 정확히 절반</td></tr><tr><th>D</th><td>2</td><td>1.5</td><td>1.25</td><td>1.125</td><td>1.062</td><td>매 걸음 정확히 절반</td></tr><tr><th>E</th><td>2</td><td>1.3</td><td>0.95</td><td>0.775</td><td>0.6875</td><td>매 걸음 정확히 절반</td></tr><tr><th>F</th><td>2</td><td>1.55</td><td>1.325</td><td>1.213</td><td>1.156</td><td>매 걸음 정확히 절반</td></tr></table>
+<div class="tip"><b>채점 포인트</b> ① L(a)의 세 계수를 합(Σ)으로부터 바르게 대입했는가. ② L′(a)의 부호와 이동 방향을 연결해 설명했는가. ③ a<sub>n</sub> − a*가 공비 1/2인 등비수열임을 발견했는가. ③을 발견한 모둠에는 "10걸음 뒤의 값"을 계산하게 하여 심화한다.</div>
+<h3>1-3. 2차시 모델 y = ax + b</h3>
+<table><tr><th>모둠</th><th>L(a,b)</th><th>∂L/∂a</th><th>∂L/∂b</th><th>a*</th><th>b*</th><th>L*</th><th>R²</th><th>5mm 도달</th></tr><tr><th>A</th><td style="font-size:8.6pt">11a²+6ab+b²−17.6a−5.2b+7.288</td><td>22a+6b−17.6</td><td>6a+2b−5.2</td><td class="ans">0.5</td><td class="ans">1.1</td><td>0.028</td><td>0.947</td><td>7.8주</td></tr><tr><th>B</th><td style="font-size:8.6pt">11a²+6ab+b²−15.4a−4.6b+5.638</td><td>22a+6b−15.4</td><td>6a+2b−4.6</td><td class="ans">0.4</td><td class="ans">1.1</td><td>0.028</td><td>0.920</td><td>9.8주</td></tr><tr><th>C</th><td style="font-size:8.6pt">11a²+6ab+b²−19.8a−5.8b+9.158</td><td>22a+6b−19.8</td><td>6a+2b−5.8</td><td class="ans">0.6</td><td class="ans">1.1</td><td>0.028</td><td>0.963</td><td>6.5주</td></tr><tr><th>D</th><td style="font-size:8.6pt">11a²+6ab+b²−22a−6.4b+11.248</td><td>22a+6b−22</td><td>6a+2b−6.4</td><td class="ans">0.7</td><td class="ans">1.1</td><td>0.028</td><td>0.972</td><td>5.6주</td></tr><tr><th>E</th><td style="font-size:8.6pt">11a²+6ab+b²−13.2a−4b+4.2</td><td>22a+6b−13.2</td><td>6a+2b−4</td><td class="ans">0.3</td><td class="ans">1.1</td><td>0.020</td><td>0.900</td><td>13.0주</td></tr><tr><th>F</th><td style="font-size:8.6pt">11a²+6ab+b²−24.2a−7b+13.558</td><td>22a+6b−24.2</td><td>6a+2b−7</td><td class="ans">0.8</td><td class="ans">1.1</td><td>0.028</td><td>0.979</td><td>4.9주</td></tr></table>
+<div class="note"><b>E 모둠은 의도된 사례다.</b> 원점을 지나는 모델의 R²가 -0.20로 <b>음수</b>가 나온다. "평균만 답하는 모델보다도 못하다"는 뜻이며, R²가 0~1 사이에만 있다는 오개념을 깨는 데 쓴다. 3차시 활동 8의 마지막 빈칸이 이 지점을 겨냥한다.</div>
+<h2>2. 실습 과제 2 · 시뮬레이터 실험 정답</h2>
+<h3>실험 A  L(a) = 11a² − 17.6a + 7.288  (최솟값 a = 0.8, L = 0.248, 임계 α = 2/22 = 1/11)</h3>
+<table>
+<tr><th class="c">학습률 α</th><th class="c">갱신 배율 1 − 22α</th><th class="c">20걸음 후 a</th><th class="c">20걸음 후 손실</th><th>판정</th></tr>
+<tr><td class="c">0.005</td><td class="c">+0.89</td><td class="c">0.9167</td><td class="c">0.398</td><td>수렴(느림)</td></tr>
+<tr><td class="c">0.02</td><td class="c">+0.56</td><td class="c">0.8000</td><td class="c">0.248</td><td>수렴</td></tr>
+<tr><td class="c">0.045</td><td class="c">+0.01</td><td class="c">0.8000</td><td class="c">0.248</td><td>거의 한 걸음에 도달</td></tr>
+<tr><td class="c">0.09</td><td class="c">−0.98</td><td class="c">1.601</td><td class="c">7.308</td><td>진동하며 아주 느리게 수렴</td></tr>
+<tr><td class="c">0.12</td><td class="c">−1.64</td><td class="c">2.4만</td><td class="c">폭발</td><td><b>발산</b></td></tr>
+</table>
+<div class="tip"><b>지도 포인트</b> — 임계 학습률은 2/L″이다. α = 0.09는 임계값 0.0909에 아주 가까워 진동이 거의 줄지 않는다. 「0.09도 결국 수렴하니 괜찮다」는 학생에게 20걸음 후 손실이 7.3이라는 점을 보게 한다.</div>
+
+<h3>실험 B  L(a) = a⁴ − 3a² + a + 4,  α = 0.02</h3>
+<table>
+<tr><th class="c">출발점 a₀</th><th class="c">도달한 a</th><th class="c">손실</th><th>판정</th></tr>
+<tr><td class="c">−2</td><td class="c">−1.3008</td><td class="c">0.486</td><td>전역 최솟값</td></tr>
+<tr><td class="c">−0.5</td><td class="c">−1.3008</td><td class="c">0.486</td><td>전역 최솟값</td></tr>
+<tr><td class="c">0</td><td class="c">−1.3008</td><td class="c">0.486</td><td>전역 최솟값</td></tr>
+<tr><td class="c">0.5</td><td class="c">1.1309</td><td class="c">2.930</td><td><b>지역 최솟값</b></td></tr>
+<tr><td class="c">2.2</td><td class="c">1.1309</td><td class="c">2.930</td><td><b>지역 최솟값</b></td></tr>
+</table>
+<div class="tip"><b>경계는 극댓값 a = 0.1699</b> — 출발점이 이 언덕마루보다 왼쪽이면 전역, 오른쪽이면 지역으로 간다. 학생이 0.1과 0.2를 넣어 보며 경계를 좁혀 가는 과정 자체가 이 실험의 목적이다. 마지막 질문(학습률을 키우면 넘어갈 수 있는가)의 답은 「거의 불가능하다」이며, α를 0.1까지 올려도 언덕을 넘지 못한다. 출발점을 바꾸는 쪽이 확실하고, 이것이 부록 ①의 「여러 번 재시작」이다.</div>
+
+<h3>실험 C  L(a) = a·sin a + a²/5 + 0.5a + 7,  α = 0.05</h3>
+<table>
+<tr><th>출발점 a₀</th><th class="c">−5</th><th class="c">−2</th><th class="c">0</th><th class="c">2</th><th class="c">4</th><th class="c">7</th><th class="c">9</th><th class="c">11</th></tr>
+<tr><td>도달한 a</td><td class="c">−4.64</td><td class="c">−0.21</td><td class="c">−0.21</td><td class="c">−0.21</td><td class="c">4.41</td><td class="c">4.41</td><td class="c">10.63</td><td class="c">10.63</td></tr>
+<tr><td>손실 L</td><td class="c">4.36</td><td class="c">6.95</td><td class="c">6.95</td><td class="c">6.95</td><td class="c">8.88</td><td class="c">8.88</td><td class="c">24.99</td><td class="c">24.99</td></tr>
+</table>
+<p>도달점은 네 종류이고 전역 최솟값은 a = −4.6353(L = 4.358)이다. 출발점을 −5 부근에 두지 않으면 찾을 수 없다. 「재시작의 범위를 넓혀야 한다」는 결론으로 이끈다.</p>
+
+<h3>노트북 8·9부 정답 (모멘텀 · 조기 종료)</h3>
+<table>
+<tr><th>방법</th><th class="c">손실 0.0281 도달 에폭</th><th>관찰</th></tr>
+<tr><td>기본 경사하강 (β = 0)</td><td class="c">444</td><td>b 방향이 느리게 수렴</td></tr>
+<tr><td>x 표준화</td><td class="c">130</td><td>등고선이 둥글어져 지그재그가 사라짐</td></tr>
+<tr><td>모멘텀 β = 0.5</td><td class="c">219</td><td>관성이 절반쯤 누적</td></tr>
+<tr><td>모멘텀 β = 0.9</td><td class="c"><b>75</b></td><td>가장 빠름</td></tr>
+<tr><td>모멘텀 β = 0.99</td><td class="c">322</td><td><b>오히려 느려진다</b> — 관성이 과해 최적점을 지나쳤다가 되돌아온다</td></tr>
+</table>
+<div class="tip"><b>조기 종료</b> — 8차 모델을 학습률 0.01로 6000에폭 학습시키면 검증 RMSE는 1427에폭에서 0.725mm로 최저가 되고, 끝까지 학습하면 1.272mm로 나빠진다. 같은 구간에서 훈련 RMSE는 0.575 → 0.569로 계속 좋아진다. <b>훈련 점수만 보면 속는다.</b></div>
+
+<h2>3. 차시별 지도 포인트와 예상 오개념</h2>
+<table><tr><th class="l" style="width:22%">장면</th><th class="l">학생이 흔히 빠지는 오류</th><th class="l">교사의 개입</th></tr><tr><td class="l">오차의 합</td><td class="l">오차를 그냥 더해 0이 나오자 "오차가 없다"고 결론</td><td class="l">부호 상쇄를 칠판에서 보이고 절댓값·제곱을 비교하게 한다. 제곱을 택하는 이유는 "미분이 쉽다 + 큰 오차에 큰 벌점"</td></tr><tr><td class="l">갱신식의 부호</td><td class="l">a ← a + α·L′(a)로 잘못 써 손실이 커짐</td><td class="l">손실이 커지는 것을 직접 보게 한 뒤 "기울기의 반대 방향"을 되짚는다. 실패를 먼저 겪게 하는 편이 효과적</td></tr><tr><td class="l">학습률</td><td class="l">"α를 크게 하면 빨리 배운다"</td><td class="l">탐구 2에서 α=1/11의 영구 진동, 0.12의 발산을 직접 재현시킨다</td></tr><tr><td class="l">편미분</td><td class="l">∂L/∂a를 구할 때 b도 함께 미분</td><td class="l">"b를 상수로 본다"는 말의 뜻을 단면 그래프로 보인다. b가 변하지 않는 것이 아니라 잠시 멈춰 세운 것</td></tr><tr><td class="l">표준화</td><td class="l">전처리는 형식적 절차라고 생각</td><td class="l">표준화 전후 수렴 에폭(444 → 130)을 숫자로 비교시킨다</td></tr><tr><td class="l">R²</td><td class="l">R²가 1에 가까우면 무조건 좋은 모델</td><td class="l">4차 다항식의 R²=1과 10주차 예측 245mm를 나란히 띄운다</td></tr><tr><td class="l">과대적합</td><td class="l">검증 데이터를 다시 학습에 사용</td><td class="l">"시험 문제를 미리 보면 시험이 아니다"로 비유한다</td></tr></table>
+<h2>4. 차시별 시간 배분(권장)</h2>
+<table><tr><th>차시</th><th class="l">도입 10분</th><th class="l">전개 30분</th><th class="l">정리 10분</th></tr><tr><th>13</th><td class="l">등고선 게임 3판(Hard) → 스텝 수 비교 → 침식 데이터 제시</td><td class="l">MSE 유도 → 탐구 1 → 미분·갱신식 → 탐구 2(발산 체험) → 활동지 ① 손계산</td><td class="l">모둠별 a* 비교 발표, 2차시 예고(절편)</td></tr><tr><th>14</th><td class="l">"1주차에 이미 깎여 있다" 데이터로 모순 제기</td><td class="l">편미분·그래디언트 → 탐구 3 등고선 경로 → 연립으로 정답 확인 → Colab 3~5부</td><td class="l">학습률 표 완성, 표준화 효과 공유</td></tr><tr><th>15</th><td class="l">"손실 0.028은 좋은가?" 기준의 필요성</td><td class="l">R² 유도 → 탐구 4 → 탐구 5 과대적합 → Colab 6~7부 → 신뢰도 리포트 작성</td><td class="l">AI 모의토론, 포스터 차시로 연결</td></tr></table>
+<div class="foot">교사용 · 모든 수치는 Python으로 검산되었습니다. 학생용 활동지와 함께 보관하십시오.</div></div></body></html>

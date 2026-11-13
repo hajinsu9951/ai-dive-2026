@@ -1,0 +1,1613 @@
+<meta charset="utf-8">
+<title>경사하강법 탐구실</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Gothic+A1:wght@500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<script>
+window.MathJax = {
+  tex: {inlineMath: [['$', '$']], displayMath: [['$$', '$$']], processEscapes: true},
+  svg: {fontCache: 'global', scale: 1.02},
+  options: {skipHtmlTags: ['script', 'noscript', 'style', 'textarea']},
+  startup: {typeset: true}
+};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js" id="MathJax-script" async></script>
+<style>
+/* 조판: 교과서 한 단 구성. 본문은 읽기 폭(720px)으로 묶고, 그림과 탐구 도구만 폭을 넓게 쓴다. */
+:root{
+  --paper:#FBFAF7;      /* 종이 */
+  --ink:#1A1A18;        /* 본문 잉크 */
+  --ink2:#5F5D56;       /* 보조 */
+  --rule:#D9D5CB;       /* 괘선 */
+  --rule2:#EDE9E0;
+  --accent:#7B2D26;     /* 강조(정의어·중요 수치) */
+  --link:#1B3A5C;       /* 조작 가능한 것 */
+  --ok:#3F6B45;
+  --panel:#FFFEFB;
+  --serif:'Noto Serif KR',Georgia,serif;
+  --sans:'Gothic A1','Malgun Gothic',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#15171A; --ink:#E7E4DD; --ink2:#A09C92; --rule:#2F3338; --rule2:#23262A;
+  --accent:#D98B74; --link:#8FB8DE; --ok:#8CBE93; --panel:#1A1D21; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --paper:#15171A; --ink:#E7E4DD; --ink2:#A09C92; --rule:#2F3338; --rule2:#23262A;
+  --accent:#D98B74; --link:#8FB8DE; --ok:#8CBE93; --panel:#1A1D21; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:16.5px;
+  line-height:1.9;margin:0;-webkit-text-size-adjust:100%;font-feature-settings:"liga" 1}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--paper)}
+.wrap{max-width:1000px;margin:0 auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px))}
+/* 본문 읽기 폭 */
+main p,main ul,main ol,main .q,main .note,main .def,main .pf{max-width:720px}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:700;line-height:1.35;margin:0;text-wrap:balance}
+.mono{font-family:var(--mono);font-size:.92em}
+mjx-container[display="true"]{margin:1.1em 0 !important}
+
+/* 머리 */
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);
+  border-bottom:1px solid var(--ink)}
+.head-in{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 20px;padding-block:11px}
+.brand{display:flex;align-items:baseline;gap:9px;margin-right:auto;min-width:0}
+.brand b{font-size:16px;letter-spacing:-.01em}
+.brand span{font-family:var(--sans);font-size:10.5px;letter-spacing:.14em;color:var(--ink2);white-space:nowrap}
+nav{display:flex;gap:0;flex-wrap:wrap}
+nav button{font:500 13px/1 var(--sans);color:var(--ink2);background:none;border:0;
+  padding:8px 11px;cursor:pointer;border-bottom:2px solid transparent}
+nav button:hover{color:var(--ink)}
+nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:700}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* 표제 */
+.hero{padding-block:40px 28px}
+.eyebrow{font-family:var(--sans);font-size:11px;letter-spacing:.16em;color:var(--ink2)}
+.hero h1{font-size:clamp(28px,5.4vw,42px);letter-spacing:-.02em;margin:14px 0 16px}
+.lede{font-size:17px;color:var(--ink);max-width:680px}
+.pipe{margin-top:22px;font-family:var(--sans);font-size:12.5px;color:var(--ink2);line-height:1.9;
+  max-width:720px;padding-top:14px;border-top:1px solid var(--rule)}
+.pipe i{font-style:normal}
+.pipe i::after{content:" ▸ ";color:var(--rule)}
+.pipe i:last-child::after{content:""}
+.pipe i.now{color:var(--accent);font-weight:700}
+
+/* 절 번호 */
+section{padding-block:26px 40px}
+.lesson-head{margin:0 0 30px;padding-bottom:18px;border-bottom:2px solid var(--ink)}
+.lesson-head .t{font-family:var(--sans);font-size:11px;letter-spacing:.14em;color:var(--accent)}
+.lesson-head h2{font-size:clamp(23px,4vw,30px);margin:10px 0 10px;letter-spacing:-.02em}
+.lesson-head p{margin:0;color:var(--ink2);max-width:680px}
+.meta-row{margin-top:14px;font-family:var(--mono);font-size:12px;color:var(--ink2)}
+.chip{display:inline}
+.chip+.chip::before{content:" · "}
+h3.sub{font-size:19.5px;margin:40px 0 12px;letter-spacing:-.01em;position:relative}
+h3.sub::before{content:attr(data-n);position:absolute;left:-62px;top:.25em;width:52px;text-align:right;
+  font-family:var(--mono);font-size:13px;font-weight:400;color:var(--accent)}
+@media (max-width:1140px){h3.sub::before{position:static;display:inline;width:auto;margin-right:10px}}
+h4{font-size:16.5px;margin:26px 0 8px}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 16px;padding-left:22px}
+li{margin-bottom:6px}
+b.k{font-weight:700;color:var(--accent)}
+a{color:var(--link)}
+
+/* 정의·유도·질문 */
+.def,.pf{border-left:2px solid var(--ink);padding:2px 0 2px 16px;margin:22px 0}
+.def>.lab,.pf>.lab{display:block;font:700 11px/1 var(--sans);letter-spacing:.1em;
+  color:var(--accent);margin-bottom:8px}
+.pf{border-left-color:var(--rule);color:var(--ink2);font-size:15.5px}
+.pf .qed{float:right}
+.q{border-top:1px solid var(--ink);border-bottom:1px solid var(--rule);padding:16px 0;margin:28px 0}
+.q .lab{display:block;font:700 11px/1 var(--sans);letter-spacing:.1em;color:var(--ink2);margin-bottom:9px}
+.q p{margin:0;font-size:16.5px}
+.q p+p{margin-top:10px}
+.note{font-size:15px;color:var(--ink2);border-left:2px solid var(--rule);padding:2px 0 2px 16px;margin:20px 0}
+.note b{color:var(--ink)}
+
+/* 그림 */
+figure.ill{margin:30px 0;max-width:860px}
+figure.ill img{display:block;width:100%;height:auto;border:1px solid var(--rule)}
+a.imglink{display:block;position:relative;text-decoration:none}
+a.imglink:hover img{border-color:var(--link)}
+a.imglink .go{position:absolute;right:0;bottom:0;background:var(--paper);color:var(--link);
+  font:500 11.5px/1 var(--sans);padding:7px 10px;border:1px solid var(--rule);
+  border-right:0;border-bottom:0;white-space:nowrap}
+a.imglink:hover .go{color:var(--paper);background:var(--link);border-color:var(--link)}
+figure.ill figcaption,.figcap{font-family:var(--sans);font-size:12.5px;color:var(--ink2);
+  margin-top:9px;line-height:1.6}
+figure.ill.sm{max-width:420px}
+figure.ill.wide{max-width:none}
+.illrow{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:26px 0;max-width:860px}
+@media (max-width:640px){.illrow{grid-template-columns:1fr}}
+.illrow figure.ill{margin:0;max-width:none}
+
+/* 표: 괘선만 */
+.tw{overflow-x:auto;margin:22px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;font-family:var(--sans)}
+th,td{padding:7px 12px;text-align:right;border:0;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+td:last-child,th:last-child{padding-right:0}
+thead th{font-weight:700;color:var(--ink);border-top:1.5px solid var(--ink);
+  border-bottom:1px solid var(--ink);text-align:right}
+thead th:first-child{text-align:left}
+tbody tr td{border-bottom:1px solid var(--rule2)}
+tbody tr:last-child td{border-bottom:1.5px solid var(--ink)}
+td.num,th.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+tr.hit td{font-weight:700;color:var(--accent)}
+td.blank{color:var(--accent);font-family:var(--mono)}
+.diag{min-width:820px}
+.diag th,.diag td{white-space:normal;vertical-align:top;line-height:1.6}
+.diag td:first-child{min-width:104px;font-weight:700}
+
+/* 탐구 도구 */
+.lab{background:var(--panel);border:1px solid var(--rule);padding:18px;margin:30px 0}
+.lab-head{margin-bottom:14px}
+.lab-head h4{display:inline;font-size:16px;margin:0}
+.lab-head .tag{font:700 11px/1 var(--sans);letter-spacing:.08em;color:var(--accent);margin-right:10px}
+.lab-head p{font-family:var(--sans);font-size:13.5px;color:var(--ink2);margin:9px 0 0;max-width:none}
+.canvas-box{position:relative;width:100%;overflow:hidden}
+canvas{display:block;width:100%;height:auto;max-width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:640px){.two{grid-template-columns:1fr}}
+.two>div{min-width:0}
+.ctrls{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:16px;
+  padding-top:14px;border-top:1px solid var(--rule)}
+.ctrl{display:flex;align-items:center;gap:9px;min-width:0}
+.ctrl label{font:500 12.5px/1 var(--sans);color:var(--ink2);white-space:nowrap}
+.ctrl output{font-family:var(--mono);font-size:13px;font-weight:600;min-width:4.6em;text-align:right;
+  font-variant-numeric:tabular-nums}
+input[type=range]{accent-color:var(--link);width:132px;max-width:42vw}
+button.act{font:700 12.5px/1 var(--sans);color:var(--paper);background:var(--ink);border:0;
+  padding:9px 14px;cursor:pointer}
+button.act:hover{background:var(--link)}
+button.act.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+button.act.ghost:hover{background:var(--rule2);color:var(--ink)}
+.presets{display:flex;flex-wrap:wrap;gap:0}
+.presets button{font:500 12px/1 var(--mono);background:transparent;color:var(--ink2);
+  border:1px solid var(--rule);border-right-width:0;padding:7px 11px;cursor:pointer}
+.presets button:last-child{border-right-width:1px}
+.presets button:hover{color:var(--ink)}
+.presets button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.readout{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:14px}
+.stat{flex:1 1 110px;min-width:0;padding:10px 0 0;border-top:1px solid var(--rule)}
+.stat .l{font:500 10.5px/1.2 var(--sans);letter-spacing:.08em;color:var(--ink2)}
+.stat .v{font-family:var(--mono);font-size:17px;font-weight:600;margin-top:5px;font-variant-numeric:tabular-nums}
+.stat.good .v{color:var(--ok)}
+.stat.bad .v{color:var(--accent)}
+.verdict{margin-top:14px;font:400 14px/1.7 var(--sans);padding-top:12px;border-top:1px solid var(--rule);color:var(--ink2)}
+.verdict.good{color:var(--ok)}
+.verdict.bad{color:var(--accent)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-family:var(--sans);font-size:12px;color:var(--ink2);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
+
+/* 바깥 자료 */
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:22px 0;max-width:860px;
+  border-top:1px solid var(--rule)}
+@media (max-width:640px){.tools{grid-template-columns:1fr}}
+a.ext{display:flex;align-items:baseline;gap:12px;min-width:0;text-decoration:none;
+  padding:12px 0;border-bottom:1px solid var(--rule)}
+a.ext:nth-child(odd){padding-right:18px}
+a.ext:nth-child(even){padding-left:18px}
+@media (max-width:640px){a.ext{padding-left:0 !important;padding-right:0 !important}}
+a.ext .txt{min-width:0;flex:1 1 auto}
+a.ext .txt b{display:block;font-family:var(--sans);font-size:14px;color:var(--ink)}
+a.ext .txt small{display:block;font-family:var(--sans);font-size:12.5px;color:var(--ink2);margin-top:3px;line-height:1.5}
+a.ext .go{flex:0 0 auto;font:500 11.5px/1 var(--mono);color:var(--link);white-space:nowrap}
+a.ext:hover .txt b{color:var(--link)}
+.tools.thumbs{grid-template-columns:1fr 1fr;gap:26px 22px;border-top:0;margin-top:18px}
+.tools.thumbs a.ext{display:block;padding:0!important;border-bottom:0}
+.tools.thumbs a.ext img{display:block;width:100%;height:auto;border:1px solid var(--rule);margin-bottom:11px}
+.tools.thumbs a.ext:hover img{border-color:var(--link)}
+.tools.thumbs .txt b{font-size:14.5px}
+.tools.thumbs .go{display:inline-block;margin-top:7px}
+
+/* 도입·과제 */
+.step0{border-top:1px solid var(--ink);padding:18px 0 4px;margin:26px 0}
+.step0 .t{font-family:var(--sans);font-size:11px;letter-spacing:.1em;color:var(--accent)}
+.step0 h4{font-size:18px;margin:10px 0 10px}
+.task{border-top:2px solid var(--ink);padding:18px 0 6px;margin:32px 0}
+.task .no{font:700 11px/1 var(--sans);letter-spacing:.1em;color:var(--accent)}
+.task h4{font-size:18.5px;margin:10px 0 10px}
+.task .due{font-family:var(--mono);font-size:12.5px;color:var(--ink2);margin-bottom:12px}
+.check{list-style:none;padding:0;margin:16px 0;max-width:720px}
+.check li{display:flex;gap:11px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--rule2);margin:0}
+.check li:last-child{border-bottom:0}
+.check input{margin-top:6px;accent-color:var(--ok);flex:0 0 auto}
+footer{border-top:1px solid var(--ink);padding-block:26px 40px;font-family:var(--sans);
+  font-size:12.5px;color:var(--ink2)}
+footer p{max-width:720px}
+.eq{margin:24px 0;max-width:720px}
+.eq small{display:block;font-family:var(--sans);font-size:13.5px;color:var(--ink2);
+  margin-top:2px;line-height:1.7}
+.eq .c{color:var(--accent)}
+.pf .qed{float:right;color:var(--ink2)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+
+<header>
+  <div class="wrap head-in">
+    <div class="brand"><b>경사하강법 탐구실</b><span>AI-DIVE · 수학 C</span></div>
+    <nav role="tablist" aria-label="차시 선택">
+      <button role="tab" id="t1" aria-controls="p1" aria-selected="true">1차시 손실함수</button>
+      <button role="tab" id="t2" aria-controls="p2" aria-selected="false">2차시 반복 최적화</button>
+      <button role="tab" id="t3" aria-controls="p3" aria-selected="false">3차시 모델 검증</button>
+      <button role="tab" id="t4" aria-controls="p4" aria-selected="false">실습 과제</button>
+      <button role="tab" id="t5" aria-controls="p5" aria-selected="false">부록 · 세 가지 곤경</button>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap hero">
+  <figure class="ill wide" style="margin:0 0 26px"><a class="imglink" href="#" onclick="document.getElementById('t5').click();return false;"><img src="img/banner.jpg" alt="갑천 교량과 등고선" loading="lazy"><span class="go">부록 · 참고 자료 모음 →</span></a></figure>
+  <div class="eyebrow">13~15차시 · 수학 C · AI-IBL ⑤ 성찰·심화</div>
+  <h1>갑천 교량 교각은 언제 위험해지는가</h1>
+  <p class="lede">앞선 12차시에서 역사 수업의 재난 연표, 국어 수업의 키워드, 정보 수업의 정제된 말뭉치, 수학 A의 TF-IDF 가중치, 화학 수업의 탄산화 반응식, 수학 B의 센서 실측값이 쌓였다. 이번 세 차시에서는 그 자료로 침식 깊이를 예측하는 직선을 찾고, 그 직선을 얼마나 믿을 수 있는지 따진다. 앞의 일을 경사하강법이, 뒤의 일을 결정계수가 맡는다.</p>
+  <div class="pipe">
+    <i>역사 연표</i><i>국어 키워드</i><i>정보 정제 CSV</i><i>수학A TF-IDF</i><i>화학 정규화 데이터셋</i><i>수학B 센서 실측</i><i class="now">수학C 최적화·검증</i><i>정리 포스터</i>
+  </div>
+  <div class="tools">
+    <a class="ext" href="https://gwondalhyeon.github.io/math-webapps/artificial-intelligence-math/contour-game.html" target="_blank" rel="noopener">
+      <span class="txt"><b>길 잃은 등산객</b><small>1차시 도입. 등고선만 보고 최저점 찾기</small></span>
+      <span class="go">열기 ↗</span></a>
+    <a class="ext" href="https://mathlove22.github.io/3d-decent/" target="_blank" rel="noopener">
+      <span class="txt"><b>경사하강법 3D 시각화</b><small>2차시 도입. 곡면 위를 굴러 내려가는 공</small></span>
+      <span class="go">열기 ↗</span></a>
+    <a class="ext" href="https://www.i-am.ai/gradient-descent.html" target="_blank" rel="noopener">
+      <span class="txt"><b>해저 보물찾기 (I AM A.I.)</b><small>부록. 출발 위치에 따라 보물과 가짜 골짜기가 갈린다</small></span>
+      <span class="go">열기 ↗</span></a>
+    <a class="ext" href="https://www.youtube.com/watch?v=8861RzFOFs8" target="_blank" rel="noopener">
+      <span class="txt"><b>영상: 경사하강법 (20분)</b><small>수업 전후 복습용 한국어 기초 강의</small></span>
+      <span class="go">열기 ↗</span></a>
+  </div>
+</div>
+
+<!-- ================= 1차시 ================= -->
+<main class="wrap">
+<section id="p1" role="tabpanel" aria-labelledby="t1">
+  <div class="lesson-head">
+    <div class="t">Lesson 1 · 50분</div>
+    <h2>틀린 정도를 하나의 수로 나타내기</h2>
+    <p>예측이 얼마나 틀렸는지 눈대중으로 말하면 모둠마다 답이 다르다. 오차를 한 개의 수로 묶고, 그 수를 줄이는 방향을 미분으로 결정한다.</p>
+    <div class="meta-row">
+      <span class="chip">[12인수04-03]</span>
+      <span class="chip">[12미적Ⅰ-02-05]</span>
+      <span class="chip">MSE</span>
+      <span class="chip">미분계수의 부호</span>
+      <span class="chip">학습률 α</span>
+    </div>
+  </div>
+
+  <div class="step0">
+    <div class="t">0단계 · 5분 · 먼저 몸으로</div>
+    <h4>길 잃은 등산객</h4>
+    <figure class="ill"><a class="imglink" href="https://gwondalhyeon.github.io/math-webapps/artificial-intelligence-math/contour-game.html" target="_blank" rel="noopener"><img src="img/fog.jpg" alt="안개가 걷히지 않으면 보이는 것은 발밑의 경사뿐이다. 등고선 게임이 놓인 상황이 이와 같다." loading="lazy"><span class="go">등고선 게임 열기 ↗</span></a><figcaption>안개가 걷히지 않으면 보이는 것은 발밑의 경사뿐이다. 등고선 게임이 놓인 상황이 이와 같다.</figcaption></figure>
+    <p>안개 속에서 주변 등고선만 보인다. 가장 낮은 계곡까지 몇 걸음에 내려갈 수 있을까? 난이도를 <b class="k">Hard(3×3)</b>로 놓고 세 판을 하되, 매번 <b>스텝 수</b>를 적어 두자.</p>
+    <a class="ext" href="https://gwondalhyeon.github.io/math-webapps/artificial-intelligence-math/contour-game.html" target="_blank" rel="noopener" style="max-width:520px">
+      <span class="ico">🏔️</span>
+      <span class="txt"><b>길 잃은 등산객 게임</b><small>화살표·WASD 또는 스와이프로 이동 · 「정답 공개」로 전체 지형 확인</small></span>
+      <span class="go">열기 ↗</span></a>
+    <ol>
+      <li><b>Easy(7×7) → Hard(3×3)</b> 순서로 난이도를 바꿔 보고, 시야가 좁을수록 무엇이 어려워지는지 말해 보자.</li>
+      <li>게임이 끝나면 <b>「정답 공개」</b>를 눌러 전체 지형을 확인한다. 내가 도착한 곳이 정말 <b>가장 낮은 곳</b>이었나?</li>
+      <li>방향을 정할 때 실제로 무엇을 보았는가? 전체 지도인가, 지금 서 있는 칸 주변의 기울기인가?</li>
+    </ol>
+    <h4 style="font-size:15px;margin:18px 0 6px">이어서 해 볼 것: 해저 보물찾기</h4>
+    <figure class="ill"><a class="imglink" href="https://www.i-am.ai/gradient-descent.html" target="_blank" rel="noopener"><img src="img/sea.jpg" alt="왼쪽 골짜기가 오른쪽보다 깊다. 어느 쪽에서 탐침을 내리기 시작했느냐가 결과를 가른다." loading="lazy"><span class="go">해저 보물찾기 열기 ↗</span></a><figcaption>왼쪽 골짜기가 오른쪽보다 깊다. 어느 쪽에서 탐침을 내리기 시작했느냐가 결과를 가른다.</figcaption></figure>
+    <p>배에서 탐침을 내려 해저에서 가장 깊은 곳의 보물을 찾는 게임이다. 바닥 전체는 보이지 않고 탐침이 닿은 지점의 경사만 알 수 있다. <b class="k">화면 왼쪽에서 탐색을 시작하면 보물이 있는 가장 깊은 곳</b>에 닿지만, 오른쪽에서 시작하면 보물 없는 얕은 골짜기에 갇힌다. 왜 그런지는 부록 ①에서 다룬다.</p>
+    <a class="ext" href="https://www.i-am.ai/gradient-descent.html" target="_blank" rel="noopener" style="max-width:520px;margin-bottom:12px">
+      <span class="txt"><b>I AM A.I. — Gradient Descent</b><small>오스트리아 과학 교육 프로젝트. 영어·독일어</small></span>
+      <span class="go">열기 ↗</span></a>
+    <div class="note" style="margin-bottom:0">경사하강법도 같은 방식으로 움직인다. 전체 지형을 볼 수 없을 때 발밑의 기울기만으로 한 걸음씩 내려간다. 오늘은 그 한 걸음을 수식으로 쓰는 법을 배운다. 2번 질문의 답이 「아니오」였다면 그 경험은 <a href="#" onclick="document.getElementById('t5').click();return false;" style="color:var(--rust);font-weight:600">부록 ①의 극솟값</a>에서 다시 다룬다.</div>
+  </div>
+
+  <h3 class="sub" data-n="1-1">가속 침식 실험 데이터</h3>
+  <figure class="ill sm"><img src="img/pier.jpg" alt="교각 표면이 깎여 나간 깊이를 주마다 측정했다. 철근 피복이 사라지면 부식이 시작된다." loading="lazy"><figcaption>교각 표면이 깎여 나간 깊이를 주마다 측정했다. 철근 피복이 사라지면 부식이 시작된다.</figcaption></figure>
+  <figure class="ill sm"><a class="imglink" href="https://www.youtube.com/watch?v=8861RzFOFs8" target="_blank" rel="noopener"><img src="img/inspect.jpg" alt="교량 점검" loading="lazy"><span class="go">영상으로 경사하강법 복습하기 ↗</span></a>
+  <figcaption>침식 깊이는 사람이 현장에서 재던 값이다. 이 수업은 그 측정을 모델로 옮긴다.</figcaption></figure>
+  <p>화학 수업에서 만든 가상 센서로 콘크리트 시편을 산성 분무 챔버에 넣고 5주 동안 침식 깊이를 측정했다. 1주는 실제 환경의 약 2년에 해당하도록 가속한 조건이다.</p>
+  <div class="tw"><table>
+    <thead><tr><th>노출 주차 $x$</th><th class="num">1</th><th class="num">2</th><th class="num">3</th><th class="num">4</th><th class="num">5</th><th class="num">합</th></tr></thead>
+    <tbody>
+      <tr><td>침식 깊이 $y$ (mm)</td><td class="num">1.5</td><td class="num">2.1</td><td class="num">2.9</td><td class="num">2.9</td><td class="num">3.6</td><td class="num">13.0</td></tr>
+      <tr><td><span class="mono">xy</span></td><td class="num">1.5</td><td class="num">4.2</td><td class="num">8.7</td><td class="num">11.6</td><td class="num">18.0</td><td class="num">44.0</td></tr>
+      <tr><td><span class="mono">x²</span></td><td class="num">1</td><td class="num">4</td><td class="num">9</td><td class="num">16</td><td class="num">25</td><td class="num">55</td></tr>
+    </tbody>
+  </table></div>
+  <p>처음에는 가장 단순한 모델, 원점을 지나는 직선 $y=ax$부터 시작한다. 시공 직후에는 침식이 0이라고 본 것이다. 기울기 $a$는 <b class="k">주당 침식 속도(mm/주)</b>라는 분명한 뜻을 가진다.</p>
+
+  <div class="q">
+    <span class="lab">질문</span>
+    <p>예측이 얼마나 틀렸는지를 어떻게 <b>하나의 수</b>로 나타낼 수 있을까?</p>
+  </div>
+
+  <h3 class="sub" data-n="1-2">평균제곱오차(MSE)</h3>
+  <p>각 점에서 예측값 $ax_i$와 실제값 $y_i$의 차를 오차라 한다. 오차를 그냥 더하면 양수와 음수가 상쇄되어 "오차 0"이라는 거짓 결론이 나온다. 그래서 제곱하여 더하고 개수로 나눈다.</p>
+  <div class="eq">$$L(a)=\frac{1}{n}\sum_{i=1}^{n}\bigl(a x_i-y_i\bigr)^2$$
+    <small>제곱은 부호를 없애면서 큰 오차에 더 큰 벌점을 준다. 교각 침식 예측에서 1mm 오차 다섯 개보다 5mm 오차 한 개가 더 위험하므로, 이 성질은 우연한 편의가 아니라 안전 공학의 요구에 맞는 선택이다.</small>
+  </div>
+  <div class="pf"><span class="lab">전개</span>
+    <p>괄호를 풀면 $\sum$ 세 개만 남는다. 데이터가 몇 개든 계산은 이 세 수에서 끝난다.</p>
+    $$\begin{aligned}
+    L(a)&=\frac1n\sum\bigl(a^2x_i^2-2ax_iy_i+y_i^2\bigr)\\[2pt]
+    &=\frac{\sum x_i^2}{n}a^2-\frac{2\sum x_iy_i}{n}a+\frac{\sum y_i^2}{n}
+    \end{aligned}$$
+    <p>표의 값 $\sum x_i^2=55$, $\sum x_iy_i=44$, $\sum y_i^2=36.44$, $n=5$를 넣으면 $L(a)=11a^2-17.6a+7.288$이다. <span class="qed">∎</span></p>
+    </div>
+    <p>즉 손실은 $a$에 대한 <b class="k">이차함수</b>다.</p>
+  <div class="eq">$$L(a)=\Bigl(\tfrac{\textstyle\sum x_i^2}{n}\Bigr)a^2
+-2\Bigl(\tfrac{\textstyle\sum x_iy_i}{n}\Bigr)a+\tfrac{\textstyle\sum y_i^2}{n}
+=11a^{2}-17.6\,a+7.288$$
+    <small>아래로 볼록한 포물선이므로 최솟값을 갖는 점이 반드시 하나 있다. 그 점이 우리가 찾는 최적의 침식 속도다.</small>
+  </div>
+
+  <div class="lab">
+    <div class="lab-head"><span class="tag">탐구 1</span><h4>손실 지형 둘러보기</h4>
+      <p>슬라이더로 침식 속도 a를 바꾸면 왼쪽의 직선이 움직이고, 오른쪽 포물선 위의 점도 함께 움직인다. 손실이 가장 작아지는 a를 눈으로 찾아보자.</p></div>
+    <div class="two">
+      <div><div class="canvas-box"><canvas id="c1a" height="300"></canvas></div></div>
+      <div><div class="canvas-box"><canvas id="c1b" height="300"></canvas></div></div>
+    </div>
+    <div class="legend"><span><i style="background:var(--steel)"></i>측정값</span><span><i style="background:var(--rust)"></i>예측 직선</span><span><i style="background:var(--ink-soft)"></i>오차(잔차)</span></div>
+    <div class="ctrls">
+      <div class="ctrl"><label for="s1">침식 속도 a</label><input type="range" id="s1" min="0" max="2" step="0.01" value="1.6"><output id="o1">1.60</output></div>
+      <div class="presets"><button type="button" data-a="0.8">최적값 0.8로</button></div>
+    </div>
+    <div class="readout">
+      <div class="stat"><div class="l">손실 L(a)</div><div class="v" id="v1L">—</div></div>
+      <div class="stat"><div class="l">기울기 L′(a)</div><div class="v" id="v1g">—</div></div>
+      <div class="stat"><div class="l">가장 큰 오차</div><div class="v" id="v1e">—</div></div>
+    </div>
+    <div class="verdict" id="v1msg"></div>
+  </div>
+
+  <h3 class="sub" data-n="1-3">미분으로 내려갈 방향 정하기</h3>
+  <p>손실을 줄이려면 a를 늘려야 할지 줄여야 할지 알아야 한다. 안개 낀 산에서 발밑의 기울기만으로 내려갈 방향을 찾는 것과 같은 상황이다. 이차함수를 미분하면</p>
+  <div class="eq">$$L'(a)=2\Bigl(\tfrac{\textstyle\sum x_i^2}{n}\Bigr)a-2\,\tfrac{\textstyle\sum x_iy_i}{n}=22a-17.6$$</div>
+  <p>기울기가 <b>양수</b>면 지금 지점은 오르막이므로 a를 <b>줄여야</b> 하고, 기울기가 <b>음수</b>면 a를 <b>늘려야</b> 한다. 두 경우를 한 줄로 쓰면 다음과 같다. 기울기의 반대 방향으로 움직이므로 부호가 음수다.</p>
+  <div class="eq">$$a_{k+1}=a_k-\alpha\,L'(a_k)$$
+    <small>α(알파)는 한 걸음의 크기를 정하는 <b>학습률</b>이다. 보폭이라고 생각하면 된다. α가 양수인 한, 이 갱신은 항상 손실이 작아지는 쪽을 향한다.</small>
+  </div>
+  <div class="def"><span class="lab">정리 · 원점을 지나는 직선의 최적 기울기</span>
+    <p>$L'(a)=0$에서 다음을 얻는다.</p>
+    $$a^{\ast}=\frac{\sum x_iy_i}{\sum x_i^{2}}=\frac{44}{55}=0.8,\qquad L(a^{\ast})=0.248$$
+    <p>$L''(a)=\dfrac{2\sum x_i^{2}}{n}=22>0$이므로 이 점은 극솟점이고, 이차함수이므로 최솟점이기도 하다.</p>
+    </div>
+
+    <div class="note"><b>왜 한 번에 답을 안 쓰는가?</b> 이 문제는 $L'(a)=0$, 곧 $a=17.6/22=0.8$로 바로 풀린다. 그러나 실제 인공지능 모델의 매개변수는 수백만 개이고 손실함수는 이차함수가 아니다. 방정식을 풀 수 없을 때도 쓸 수 있는 방법이 필요하다. 그래서 <b>조금씩 반복해서 내려가는</b> 경사하강법을 배우는 것이다.</div>
+
+  <div class="lab">
+    <div class="lab-head"><span class="tag">탐구 2</span><h4>한 걸음씩 내려가기</h4>
+      <p>학습률을 고른 뒤 「한 걸음」을 눌러 보자. 걸음마다 a가 어떻게 갱신되는지, 손실이 정말 줄어드는지 표로 쌓인다. α를 크게 하면 무슨 일이 일어나는지 꼭 확인할 것.</p></div>
+    <div class="canvas-box"><canvas id="c2" height="330"></canvas></div>
+    <div class="ctrls">
+      <div class="ctrl"><label>학습률 α</label>
+        <div class="presets" id="p2a">
+          <button type="button" data-al="0.005">0.005</button>
+          <button type="button" data-al="0.022727" aria-pressed="true">1/44</button>
+          <button type="button" data-al="0.045455">1/22</button>
+          <button type="button" data-al="0.090909">1/11</button>
+          <button type="button" data-al="0.12">0.12</button>
+        </div>
+      </div>
+      <div class="ctrl"><label for="s2a">출발 a₀</label><input type="range" id="s2a" min="-1" max="2" step="0.1" value="2"><output id="o2a">2.0</output></div>
+      <button class="act" type="button" id="b2step">한 걸음</button>
+      <button class="act ghost" type="button" id="b2run">10걸음 자동</button>
+      <button class="act ghost" type="button" id="b2reset">처음으로</button>
+    </div>
+    <div class="readout">
+      <div class="stat"><div class="l">현재 a</div><div class="v" id="v2a">2.000</div></div>
+      <div class="stat"><div class="l">손실 L</div><div class="v" id="v2L">16.088</div></div>
+      <div class="stat"><div class="l">최적값과의 거리</div><div class="v" id="v2d">1.200</div></div>
+      <div class="stat"><div class="l">걸음 수</div><div class="v" id="v2n">0</div></div>
+    </div>
+    <div class="verdict" id="v2msg"></div>
+    <div class="tw"><table><thead><tr><th>걸음</th><th class="num">a</th><th class="num">L′(a)</th><th class="num">α·L′(a)</th><th class="num">L(a)</th></tr></thead><tbody id="tb2"></tbody></table></div>
+  </div>
+
+  <h3 class="sub" data-n="1-4">α = 1/44일 때 일어나는 일</h3>
+  <p>학습률을 $1/44$로 잡으면 갱신식이 간단해진다. 직접 정리해 보자.</p>
+  <div class="eq">$$a_{k+1}=a_k-\tfrac{1}{44}\bigl(22a_k-17.6\bigr)=\tfrac12 a_k+0.4$$</div>
+  <p>출발값 $a_0=2$에서 시작하면 2 → 1.4 → 1.1 → 0.95 → … 로 움직인다. 최적값 0.8과의 거리를 적어 보면 1.2 → 0.6 → 0.3 → 0.15, 매 걸음 <b class="k">정확히 절반</b>이다. 손실의 초과분 $L(a)-0.248=11(a-0.8)^2$은 매 걸음 <b class="k">4분의 1</b>로 줄어든다.</p>
+  <div class="pf"><span class="lab">왜 절반씩 줄어드는가</span>
+    <p>갱신식에서 양변에 $a^{\ast}$를 빼고 $L'(a)=L''\,(a-a^{\ast})$를 쓰면</p>
+    $$a_{k+1}-a^{\ast}=\bigl(1-\alpha L''\bigr)\,(a_k-a^{\ast})$$
+    <p>즉 최적값까지의 거리는 <b class="k">공비 $1-\alpha L''$인 등비수열</b>이다.
+    $\alpha=\tfrac1{44}$, $L''=22$이면 공비가 $\tfrac12$이므로 거리가 매 걸음 절반이 되고,
+    손실의 초과분 $L(a_k)-L(a^{\ast})=11(a_k-a^{\ast})^2$은 $\tfrac14$씩 줄어든다. <span class="qed">∎</span></p>
+    </div>
+
+    <div class="tw"><table>
+    <thead><tr><th>걸음 n</th><th class="num">a<sub>n</sub></th><th class="num">a<sub>n</sub> − 0.8</th><th class="num">L(a<sub>n</sub>)</th><th class="num">초과분 L − 0.248</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td class="num">2</td><td class="num">1.2</td><td class="num">16.088</td><td class="num">15.84</td></tr>
+      <tr><td>1</td><td class="num">1.4</td><td class="num">0.6</td><td class="num">4.208</td><td class="num">3.96</td></tr>
+      <tr><td>2</td><td class="num">1.1</td><td class="num">0.3</td><td class="num">1.238</td><td class="num">0.99</td></tr>
+      <tr><td>3</td><td class="blank">0.95</td><td class="blank">0.15</td><td class="blank">0.4955</td><td class="blank">0.2475</td></tr>
+      <tr><td>4</td><td class="blank">?</td><td class="blank">?</td><td class="blank">?</td><td class="blank">?</td></tr>
+      <tr class="hit"><td>∞</td><td class="num">0.8</td><td class="num">0</td><td class="num">0.248</td><td class="num">0</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note"><b>수열로 읽기</b> — $a_n-0.8$은 공비 <span class="mono">1/2</span>인 등비수열이다. 즉 $a_n=0.8+1.2\cdot(1/2)^n$. 경사하강법이 "언젠가 도달한다"가 아니라 <b>얼마나 빨리 가까워지는가</b>까지 계산되는 알고리즘임을 보여 준다.</div>
+
+  <div class="q">
+    <span class="lab">생각해 볼 문제</span>
+    <p>α = 1/22로 잡으면 단 한 걸음에 정확히 최적값에 도달한다. 그런데 실제 인공지능은 왜 그 값을 쓰지 않을까?</p>
+    <p>손실을 0으로 만드는 모델이 과연 가장 좋은 모델일까? 측정값 자체에 오차가 있다면?</p>
+  </div>
+
+  <h3 class="sub" data-n="1-5">1차시 정리</h3>
+  <ul>
+    <li>오차를 제곱하여 평균한 <b>MSE</b>가 "틀린 정도"를 하나의 수로 만든다.</li>
+    <li>손실함수를 미분한 <b>기울기의 반대 방향</b>이 손실이 줄어드는 방향이다.</li>
+    <li>갱신식 $a\leftarrow a-\alpha L'(a)$의 α는 보폭이며, 너무 크면 건너뛰고 너무 작으면 못 간다.</li>
+    <li>남은 문제: 시공 초기 결함 때문에 <b>침식이 0에서 시작하지 않는다면</b>? → 2차시</li>
+  </ul>
+</section>
+
+<!-- ================= 2차시 ================= -->
+<section id="p2" role="tabpanel" aria-labelledby="t2" hidden>
+  <div class="lesson-head">
+    <div class="t">Lesson 2 · 50분</div>
+    <h2>두 매개변수를 동시에 최적화하기</h2>
+    <p>직선을 위아래로 옮길 자유를 주면 조절할 손잡이가 두 개가 된다. 손실은 이변수 함수가 되고, 내려갈 방향은 벡터가 된다.</p>
+    <div class="meta-row">
+      <span class="chip">[12인수04-04]</span>
+      <span class="chip">편미분 ∂</span>
+      <span class="chip">그래디언트 ∇L</span>
+      <span class="chip">에폭</span>
+      <span class="chip">하이퍼파라미터</span>
+    </div>
+  </div>
+
+  <div class="step0">
+    <div class="t">0단계 · 5분 · 먼저 눈으로</div>
+    <h4>3D로 보는 경사하강</h4>
+    <figure class="ill"><a class="imglink" href="https://mathlove22.github.io/3d-decent/" target="_blank" rel="noopener"><img src="img/bowl.jpg" alt="변수가 둘이 되면 손실은 곡면이 되고, 점은 그 위를 굴러 내려가는 공이 된다." loading="lazy"><span class="go">3D 시각화에서 볼록 함수 돌려보기 ↗</span></a><figcaption>변수가 둘이 되면 손실은 곡면이 되고, 점은 그 위를 굴러 내려가는 공이 된다.</figcaption></figure>
+    <p>1차시에서는 포물선 위의 점 하나가 움직였다. 변수가 둘이 되면 그 점은 <b class="k">곡면 위의 공</b>이 된다. 아래 도구에서 공이 굴러 내려가는 경로를 보고, 함수 세 가지를 모두 눌러 보자.</p>
+    <a class="ext" href="https://mathlove22.github.io/3d-decent/" target="_blank" rel="noopener" style="max-width:520px">
+      <span class="ico">⛰️</span>
+      <span class="txt"><b>경사하강법 3D 시각화</b><small>드래그=회전, 스크롤=확대 · 학습률·모멘텀·속도 조절 가능</small></span>
+      <span class="go">열기 ↗</span></a>
+    <ol>
+      <li><b>볼록 함수</b> — 어디서 출발해도 같은 바닥에 도착하는가? 화면의 「기울기 X, 기울기 Y」 두 수가 오늘 배울 <b>편미분</b>이다.</li>
+      <li><b>계곡 함수</b> — 경로가 좌우로 꺾이며 내려간다. 왜 곧장 내려가지 못할까? (탐구 3에서 같은 현상을 등고선으로 본다)</li>
+      <li><b>언덕 함수</b> — 출발 위치를 바꾸면 도착점이 달라지는지 확인한다.</li>
+      <li><b>모멘텀(β)</b>을 0 → 0.9로 올리면 공의 움직임이 어떻게 달라지는가? 이 손잡이의 정체는 부록 ②에서 밝힌다.</li>
+    </ol>
+  </div>
+
+  <h3 class="sub" data-n="2-1">원점을 지나야 한다는 가정의 대가</h3>
+  <p>1차시 모델 $y=ax$의 최선은 <span class="mono">a = 0.8</span>, 손실 <span class="mono">0.248</span>이었다. 그런데 이 모델은 "주당 0.8mm씩 침식된다"고 말한다. 실제 데이터를 보면 1주차에 이미 1.5mm가 깎여 있다. 양생 불량으로 생긴 <b class="k">초기 결함</b>을 모델이 침식 속도에 전가한 것이다. 절편 b를 허용하자.</p>
+  <div class="eq">$$L(a,b)=\frac{1}{n}\sum_{i=1}^{n}\bigl(ax_i+b-y_i\bigr)^{2}
+=11a^{2}+6ab+b^{2}-17.6\,a-5.2\,b+7.288$$
+    <small>a는 침식 속도(mm/주), b는 노출 0주차의 초기 침식 깊이(mm)다. 두 변수의 함수이므로 그래프는 그릇 모양 곡면이고, 등고선은 길쭉한 타원이다.</small>
+  </div>
+
+  <h3 class="sub" data-n="2-2">한 번에 한 방향만 보기: 편미분</h3>
+  <p>b를 상수로 보고 a에 대해서만 미분하면 a 방향의 기울기를 얻는다. 반대로 하면 b 방향의 기울기다. 이것이 <b class="k">편미분</b>이다.</p>
+  <div class="eq">$$\frac{\partial L}{\partial a}=\frac{2}{n}\sum x_i\bigl(ax_i+b-y_i\bigr)=22a+6b-17.6,
+\qquad
+\frac{\partial L}{\partial b}=\frac{2}{n}\sum \bigl(ax_i+b-y_i\bigr)=6a+2b-5.2$$</div>
+  <p>두 편미분을 성분으로 묶은 벡터 $\nabla L=\left(\frac{\partial L}{\partial a},\frac{\partial L}{\partial b}\right)$를 <b class="k">그래디언트</b>라 한다. 이 벡터는 등고선에 수직이며 가장 가파른 <b>증가</b> 방향을 가리킨다. 따라서 내려가려면 그 반대로 간다.</p>
+  <div class="eq">$$\begin{pmatrix}a_{k+1}\\ b_{k+1}\end{pmatrix}
+=\begin{pmatrix}a_k\\ b_k\end{pmatrix}-\alpha\,\nabla L(a_k,b_k)$$</div>
+  <div class="def"><span class="lab">정규방정식</span>
+    <p>$\partial L/\partial a=\partial L/\partial b=0$을 행렬로 쓰면 다음과 같다.</p>
+    $$\begin{pmatrix}\sum x_i^{2} & \sum x_i\\[2pt] \sum x_i & n\end{pmatrix}
+    \begin{pmatrix}a\\ b\end{pmatrix}
+    =\begin{pmatrix}\sum x_iy_i\\ \sum y_i\end{pmatrix}
+    \quad\Longrightarrow\quad
+    \begin{pmatrix}55&15\\ 15&5\end{pmatrix}\begin{pmatrix}a\\ b\end{pmatrix}
+    =\begin{pmatrix}44\\ 13\end{pmatrix}$$
+    <p>계수행렬의 행렬식이 $55\cdot5-15^2=50\ne0$이므로 해가 하나로 정해진다.</p>
+    </div>
+    <p>두 편미분을 동시에 0으로 놓으면 연립방정식 $22a+6b=17.6$, $6a+2b=5.2$를 얻고, 풀면 <b class="k">a = 0.5, b = 1.1</b>, 그때 손실은 <b class="k">0.028</b>이다. 1차시의 0.248에서 약 9분의 1로 줄었다. 해석하면 침식 속도는 주당 0.5mm이고, 시공 직후부터 이미 1.1mm의 초기 결함이 있었다는 뜻이다. 절편을 허용하는 순간 <b>구조 진단의 결론 자체가 달라진다.</b></p>
+
+  <figure class="ill"><a class="imglink" href="https://mathlove22.github.io/3d-decent/" target="_blank" rel="noopener"><img src="img/ravine.jpg" alt="좁고 긴 협곡" loading="lazy"><span class="go">3D 시각화에서 계곡 함수 돌려보기 ↗</span></a>
+    <figcaption>바닥은 거의 평평하고 양쪽 벽은 가파른 협곡. 공은 벽을 오가며 조금씩 내려간다. 아래 등고선에서 보게 될 지그재그가 이 지형에서 나온다.</figcaption></figure>
+
+  <div class="lab">
+    <div class="lab-head"><span class="tag">탐구 3</span><h4>등고선 위를 걷는 경사하강</h4>
+      <p>왼쪽은 손실 등고선 (a, b) 평면, 오른쪽은 그때의 추세선이다. 출발점을 클릭해 바꿀 수 있다. 「에폭 1회」는 한 걸음, 「50에폭」은 자동 반복이다. 타원이 길쭉하기 때문에 경로가 지그재그로 꺾이는 모습을 관찰하라.</p></div>
+    <div class="two">
+      <div><div class="canvas-box"><canvas id="c3a" height="320"></canvas></div></div>
+      <div><div class="canvas-box"><canvas id="c3b" height="320"></canvas></div></div>
+    </div>
+    <div class="legend"><span><i style="background:var(--moss)"></i>최적점 (0.5, 1.1)</span><span><i style="background:var(--rust)"></i>이동 경로</span><span><i style="background:var(--steel)"></i>현재 위치·추세선</span></div>
+    <div class="ctrls">
+      <div class="ctrl"><label for="s3a">학습률 α</label><input type="range" id="s3a" min="0.002" max="0.1" step="0.002" value="0.02"><output id="o3a">0.020</output></div>
+      <button class="act" type="button" id="b3step">에폭 1회</button>
+      <button class="act ghost" type="button" id="b3run">50에폭</button>
+      <button class="act ghost" type="button" id="b3reset">처음으로</button>
+      <div class="ctrl"><label for="ck3" style="cursor:pointer">x를 표준화</label><input type="checkbox" id="ck3"></div>
+    </div>
+    <div class="readout">
+      <div class="stat"><div class="l">a (침식 속도)</div><div class="v" id="v3a">2.000</div></div>
+      <div class="stat"><div class="l">b (초기 결함)</div><div class="v" id="v3b">1.000</div></div>
+      <div class="stat"><div class="l">손실 L(a,b)</div><div class="v" id="v3L">23.888</div></div>
+      <div class="stat"><div class="l">에폭</div><div class="v" id="v3n">0</div></div>
+    </div>
+    <div class="verdict" id="v3msg"></div>
+  </div>
+
+  <div class="note"><b>표준화 체크박스의 의미</b> — x를 $z=(x-3)/\sqrt{2}$로 바꾸면 등고선의 길쭉한 타원이 거의 원이 된다. 원에서는 그래디언트가 곧바로 중심을 향하므로 지그재그가 사라지고 훨씬 큰 학습률을 안전하게 쓸 수 있다. 화학 수업에서 CO₂ 분압·pH·노출 시간을 Min-Max 정규화한 이유가 바로 이것이다. <b>정규화는 데이터 전처리의 예절이 아니라 최적화의 필수 조건이다.</b></div>
+
+  <h3 class="sub" data-n="2-3">하이퍼파라미터: 모델이 배우지 않는 수</h3>
+  <p>a와 b는 데이터로부터 학습된다. 그러나 학습률 α와 반복 횟수(에폭)는 <b>우리가 정해 주는 수</b>다. 이렇게 사람이 손으로 정하는 값을 하이퍼파라미터라 한다. 아래 표는 탐구 2·3에서 직접 확인할 수 있는 결과다.</p>
+  <div class="tw"><table>
+    <thead><tr><th>학습률 α</th><th>갱신 배율 (1 − 22α)</th><th>결과</th><th>해석</th></tr></thead>
+    <tbody>
+      <tr><td class="num">0.005</td><td class="num">0.89</td><td>수렴 (매우 느림)</td><td>에폭을 많이 써야 함</td></tr>
+      <tr><td class="num">1/44 ≈ 0.0227</td><td class="num">0.5</td><td>안정 수렴</td><td>거리가 매 걸음 절반</td></tr>
+      <tr class="hit"><td class="num">1/22 ≈ 0.0455</td><td class="num">0</td><td>1걸음에 도달</td><td>이차함수에서만 가능한 이상적 보폭</td></tr>
+      <tr><td class="num">1/11 ≈ 0.0909</td><td class="num">−1</td><td>영원히 진동</td><td>2 ↔ −0.4 왕복, 손실이 줄지 않음</td></tr>
+      <tr><td class="num">0.12</td><td class="num">−1.64</td><td>발산</td><td>진동 폭이 커지며 폭발</td></tr>
+    </tbody>
+  </table></div>
+  <div class="def"><span class="lab">헤세 행렬과 임계 학습률</span>
+    <p>이변수 손실의 2계 도함수를 모으면 다음 행렬이 된다.</p>
+    $$H=\begin{pmatrix}
+    \dfrac{\partial^{2}L}{\partial a^{2}} & \dfrac{\partial^{2}L}{\partial a\,\partial b}\\[8pt]
+    \dfrac{\partial^{2}L}{\partial a\,\partial b} & \dfrac{\partial^{2}L}{\partial b^{2}}
+    \end{pmatrix}
+    =\frac{2}{n}\begin{pmatrix}\sum x_i^{2} & \sum x_i\\ \sum x_i & n\end{pmatrix}
+    =\begin{pmatrix}22&6\\ 6&2\end{pmatrix}$$
+    <p>이 행렬의 고윳값은 $\lambda_{\max}=23.66$, $\lambda_{\min}=0.338$이다.
+    큰 쪽은 가장 가파른 방향의 휘어짐, 작은 쪽은 가장 완만한 방향의 휘어짐이고,
+    둘의 비 $\kappa=\lambda_{\max}/\lambda_{\min}=70.0$을 <b class="k">조건수</b>라 한다.</p>
+    $$0<\alpha<\frac{2}{\lambda_{\max}}=0.0845$$
+    <p>조건수가 크면 안전한 학습률은 가장 가파른 방향이 정하는데, 그 보폭으로는 완만한 방향이
+    거의 움직이지 않는다. 등고선 위의 지그재그는 여기서 나온다.</p>
+    <p><b>표준화하면 왜 좋아지는가.</b> $z=(x-\bar x)/\sigma$로 바꾸면 $\sum z_i=0$,
+    $\frac1n\sum z_i^{2}=1$이므로</p>
+    $$H=\frac{2}{n}\begin{pmatrix}\sum z_i^{2} & 0\\ 0 & n\end{pmatrix}=2I,
+    \qquad \kappa=1,\qquad \alpha<1$$
+    <p>등고선이 원이 되고 임계 학습률이 $0.0845$에서 $1$로 커진다.</p>
+    </div>
+
+    <p>진동과 발산의 경계는 $|1-22\alpha|=1$, 곧 $\alpha=2/22=1/11$이다. 여기서 22는 <span class="mono">L″(a)</span>, 즉 손실함수의 휘어짐 정도다. <b class="k">손실 곡면이 급하게 휘어 있을수록 보폭을 작게 잡아야 한다</b>는 결론은 식 한 줄에서 나온다.</p>
+
+  <div class="q">
+    <span class="lab">생각해 볼 문제</span>
+    <p>"학습이 안 돼요"라고 할 때, 문제는 데이터인가 모델인가 하이퍼파라미터인가? 셋을 구분하려면 무엇을 확인해야 할까?</p>
+    <p>절편 b를 허용했더니 침식 속도가 0.8에서 0.5로 줄었다. 어느 쪽 수를 교량 안전 보고서에 쓸 것인가? 그 선택에는 누구의 책임이 걸려 있는가?</p>
+  </div>
+
+  <h3 class="sub" data-n="2-4">2차시 정리</h3>
+  <ul>
+    <li>변수가 둘이면 기울기도 둘이다. 한 변수를 고정하고 미분하는 것이 <b>편미분</b>.</li>
+    <li>두 편미분을 묶은 <b>그래디언트</b>의 반대 방향이 가장 가파른 내리막이다.</li>
+    <li>학습률의 안전 범위는 손실 곡면의 휘어짐 $L''$이 정한다: $0<\alpha<2/L''$.</li>
+    <li>데이터 <b>표준화</b>는 등고선을 둥글게 만들어 최적화를 빠르고 안정적으로 만든다.</li>
+  </ul>
+</section>
+
+<!-- ================= 3차시 ================= -->
+<section id="p3" role="tabpanel" aria-labelledby="t3" hidden>
+  <div class="lesson-head">
+    <div class="t">Lesson 3 · 50분</div>
+    <h2>이 모델을 믿어도 되는가</h2>
+    <p>손실이 줄었다는 말은 "예전보다 덜 틀렸다"는 뜻일 뿐이다. 모델이 쓸 만한지 판단하려면 기준이 필요하다. 그리고 손실이 0인 모델이 가장 위험할 수 있다.</p>
+    <div class="meta-row">
+      <span class="chip">[12인수05-02]</span>
+      <span class="chip">결정계수 R²</span>
+      <span class="chip">과대적합</span>
+      <span class="chip">일반화</span>
+      <span class="chip">AI 윤리</span>
+    </div>
+  </div>
+
+  <h3 class="sub" data-n="3-1">기준선은 평균이다</h3>
+  <figure class="ill sm"><a class="imglink" href="https://developers.google.com/machine-learning/crash-course/linear-regression/loss?hl=ko" target="_blank" rel="noopener"><img src="img/scale.jpg" alt="기준이 없으면 무겁다 가볍다를 말할 수 없다. 평균만 답하는 모델이 그 기준 추 노릇을 한다." loading="lazy"><span class="go">Google 「선형 회귀: 손실」 읽기 ↗</span></a><figcaption>기준이 없으면 무겁다 가볍다를 말할 수 없다. 평균만 답하는 모델이 그 기준 추 노릇을 한다.</figcaption></figure>
+  <p>손실 0.028은 큰가 작은가? 비교할 대상이 없으면 답할 수 없다. 무조건 평균을 답하는 모델을 기준으로 삼자. 침식 깊이의 평균은 $\bar y=2.6$mm다.</p>
+  <div class="eq">$$\mathrm{SST}=\sum_{i=1}^{n}(y_i-\bar y)^2=2.64,\qquad
+\mathrm{SSE}=\sum_{i=1}^{n}(y_i-\hat y_i)^2=0.14$$
+$$R^{2}=1-\frac{\mathrm{SSE}}{\mathrm{SST}}=1-\frac{0.14}{2.64}=0.947$$
+    <small>R²는 "평균만 쓰는 모델에 비해 오차를 몇 퍼센트나 줄였는가"다. 0.947은 침식 깊이의 변동 중 94.7%를 노출 시간으로 설명했다는 뜻이다.</small>
+  </div>
+
+  <div class="pf"><span class="lab">왜 1에서 빼는가</span>
+    <p>최소제곱으로 찾은 직선에서는 잔차 $e_i=y_i-\hat y_i$가 $\sum e_i=0$,
+    $\sum x_ie_i=0$을 만족한다. 이 두 식을 쓰면 제곱합이 깔끔하게 갈라진다.</p>
+    $$\underbrace{\sum (y_i-\bar y)^2}_{\mathrm{SST}}
+    =\underbrace{\sum (\hat y_i-\bar y)^2}_{\text{모델이 설명한 몫}}
+    +\underbrace{\sum (y_i-\hat y_i)^2}_{\mathrm{SSE}}$$
+    <p>따라서 $R^2=1-\mathrm{SSE}/\mathrm{SST}$는 전체 변동 중 모델이 설명한 몫의 비율이다.
+    평균만 쓰는 모델은 $\mathrm{SSE}=\mathrm{SST}$이므로 $R^2=0$이 된다. <span class="qed">∎</span></p>
+    </div>
+
+    <div class="lab">
+    <div class="lab-head"><span class="tag">탐구 4</span><h4>R² 분해해 보기</h4>
+      <p>모델을 바꾸면 SSE가 바뀌고 R²가 바뀐다. 각 점에서 세로로 그려진 막대가 그 점의 오차다. 막대 면적의 합이 SSE라고 보면 된다.</p></div>
+    <div class="two">
+      <div><div class="canvas-box"><canvas id="c4a" height="300"></canvas></div></div>
+      <div><div class="canvas-box"><canvas id="c4b" height="300"></canvas></div></div>
+    </div>
+    <div class="ctrls">
+      <div class="presets" id="p4m">
+        <button type="button" data-m="mean">평균만 (y = 2.6)</button>
+        <button type="button" data-m="lin0">y = 0.8x</button>
+        <button type="button" data-m="lin" aria-pressed="true">y = 0.5x + 1.1</button>
+        <button type="button" data-m="poly4">4차 다항식</button>
+      </div>
+    </div>
+    <div class="readout">
+      <div class="stat"><div class="l">SSE</div><div class="v" id="v4sse">0.14</div></div>
+      <div class="stat"><div class="l">SST</div><div class="v" id="v4sst">2.64</div></div>
+      <div class="stat good"><div class="l">R²</div><div class="v" id="v4r2">0.947</div></div>
+      <div class="stat"><div class="l">10주차 예측</div><div class="v" id="v4p10">6.1 mm</div></div>
+    </div>
+    <div class="verdict" id="v4msg"></div>
+  </div>
+
+  <h3 class="sub" data-n="3-2">R² = 1이라는 함정</h3>
+  <p>위 탐구에서 4차 다항식을 선택해 보라. 다섯 점을 모두 정확히 통과하므로 SSE = 0, <b>R² = 1</b>이다. 완벽해 보인다. 그런데 10주차 침식 깊이 예측값은 245mm다. 5주 동안 3.6mm가 깎인 교각에서 나올 수 있는 값이 아니다.</p>
+  <div class="pf"><span class="lab">왜 반드시 통과하는가</span>
+    <p>$n$개의 점을 $n-1$차 다항식 $p(x)=c_0+c_1x+\cdots+c_{n-1}x^{n-1}$로 맞추는 일은
+    다음 연립방정식을 푸는 일과 같다.</p>
+    $$\begin{pmatrix}
+    1&x_1&\cdots&x_1^{\,n-1}\\
+    1&x_2&\cdots&x_2^{\,n-1}\\
+    \vdots&&&\vdots\\
+    1&x_n&\cdots&x_n^{\,n-1}\end{pmatrix}
+    \begin{pmatrix}c_0\\ c_1\\ \vdots\\ c_{n-1}\end{pmatrix}
+    =\begin{pmatrix}y_1\\ y_2\\ \vdots\\ y_n\end{pmatrix}$$
+    <p>이 계수행렬(반데르몽드 행렬)의 행렬식은 $\prod_{i<j}(x_j-x_i)$이고,
+    $x$들이 서로 다르면 $0$이 아니다. 그래서 해가 반드시 하나 있다.
+    오차를 0으로 만드는 일이 <b>언제나 가능하다</b>는 뜻이며, 그래서 $R^2=1$은 자랑이 아니다. <span class="qed">∎</span></p>
+    </div>
+
+    <p>점 다섯 개는 4차 다항식의 계수 다섯 개를 정확히 결정한다. 모델이 데이터의 경향 대신 측정 노이즈까지 외운 상태이고, 이를 <b class="k">과대적합(overfitting)</b>이라 한다.</p>
+  <div class="note"><b>진단법</b> — 모델에게 보여 주지 않은 점으로 시험하면 암기와 학습이 구별된다. 아래 탐구 5에서 4주차 데이터를 숨기고 학습시킨 뒤, 그 점을 얼마나 잘 맞히는지 확인하라.</div>
+
+  <div class="lab">
+    <div class="lab-head"><span class="tag">탐구 5</span><h4>숨긴 점으로 시험하기 (훈련·검증 분리)</h4>
+      <p>4주차 측정값(3.0mm)을 학습에서 제외하고 나머지 4점으로만 모델을 만든다. 차수를 올리면 훈련 오차는 계속 줄지만, 숨긴 점의 예측 오차는 어느 순간부터 커진다.</p></div>
+    <div class="canvas-box"><canvas id="c5" height="320"></canvas></div>
+    <div class="legend"><span><i style="background:var(--steel)"></i>훈련용 4점</span><span><i style="background:var(--rust)"></i>숨긴 점 (4주차)</span><span><i style="background:var(--moss)"></i>학습된 모델</span></div>
+    <div class="ctrls">
+      <div class="ctrl"><label for="s5">모델 차수</label><input type="range" id="s5" min="1" max="3" step="1" value="1"><output id="o5">1차</output></div>
+    </div>
+    <div class="readout">
+      <div class="stat"><div class="l">훈련 R²</div><div class="v" id="v5tr">—</div></div>
+      <div class="stat"><div class="l">숨긴 점 예측</div><div class="v" id="v5p">—</div></div>
+      <div class="stat"><div class="l">검증 오차</div><div class="v" id="v5e">—</div></div>
+    </div>
+    <div class="verdict" id="v5msg"></div>
+  </div>
+
+  <h3 class="sub" data-n="3-3">보고서에 쓸 수 있는 문장으로</h3>
+  <p>최종 산출물은 숫자가 아니라 <b>판단이 가능한 문장</b>이다. 아래 틀을 채워 모둠별 신뢰도 리포트를 작성한다.</p>
+  <div class="tw"><table>
+    <thead><tr><th>항목</th><th>쓸 내용</th><th>우리 모둠 예시</th></tr></thead>
+    <tbody>
+      <tr><td>모델식</td><td>학습이 끝난 매개변수</td><td>침식 깊이 = 0.5 × 노출주차 + 1.1</td></tr>
+      <tr><td>설명력</td><td>R²와 그 뜻</td><td>R² = 0.947, 변동의 94.7% 설명</td></tr>
+      <tr><td>하이퍼파라미터</td><td>α, 에폭, 정규화 여부</td><td>α = 0.02, 300에폭, x 표준화</td></tr>
+      <tr><td>적용 한계</td><td>데이터 범위 밖 예측의 위험</td><td>5주차 이후는 외삽이므로 비선형 가속 가능</td></tr>
+      <tr><td>의사결정 제안</td><td>임계값과 점검 시기</td><td>침식 5mm 도달 예상 7.8주차 → 6주차 정밀 점검 권고</td></tr>
+    </tbody>
+  </table></div>
+  <p class="mono" style="font-size:13px;color:var(--ink-soft)">※ 임계값 계산: 0.5x + 1.1 = 5 ⟹ x = 7.8</p>
+
+  <div class="q">
+    <span class="lab">모의토론 논제</span>
+    <p>R²가 0.95인 모델이 "3년 내 보수 필요"라고 경고했다. 그러나 지자체 예산은 내년에 없다. 이 경고는 어떻게 다뤄져야 하는가?</p>
+    <p>예측이 틀려 사고가 났을 때, 책임은 모델을 만든 사람·데이터를 모은 사람·결정을 내린 사람 중 누구에게 있는가?</p>
+    <p>과대적합된 모델이 R² = 1을 내놓았을 때, 그 숫자만 보고 승인한 결재자의 책임은 무엇인가?</p>
+  </div>
+
+  <h3 class="sub" data-n="3-4">3차시 정리</h3>
+  <ul>
+    <li><b>R² = 1 − SSE/SST</b>는 평균 기준 모델보다 오차를 얼마나 줄였는지 나타낸다.</li>
+    <li>R²가 1에 가깝다는 사실만으로 좋은 모델이라고 할 수 없다. <b>숨긴 점</b>으로 시험해야 한다.</li>
+    <li>손실을 줄이는 일과 <b>일반화</b>는 다른 목표다. 실패(발산·과대적합)는 튜닝의 재료다.</li>
+    <li>모델의 결론은 수가 아니라 <b>점검 시기 권고</b>처럼 사람이 행동할 수 있는 문장이어야 한다.</li>
+  </ul>
+</section>
+
+<!-- ================= 과제 ================= -->
+<section id="p4" role="tabpanel" aria-labelledby="t4" hidden>
+  <div class="lesson-head">
+    <div class="t">Assignment</div>
+    <h2>실습 과제</h2>
+    <p>모둠(4인)마다 센서 조건이 다른 데이터를 받는다. 과제 1은 손으로, 과제 2는 Colab으로, 과제 3은 글로 수행한다.</p>
+    <div class="meta-row"><span class="chip">모둠 4인</span><span class="chip">역할: 계산·코딩·검증·기록</span><span class="chip">제출: 노트북 + 리포트 1장</span></div>
+  </div>
+
+  <div class="task">
+    <div class="no">과제 1 · 개인 · 1차시 직후</div>
+    <h4>손으로 네 걸음 내려가기</h4>
+    <div class="due">제출: 활동지 1면 · 계산기 사용 가능 · 소수 셋째 자리까지</div>
+    <ol>
+      <li>모둠 데이터로 <span class="mono">Σx, Σy, Σx², Σxy</span>를 구하고 <span class="mono">L(a) = (Σx²/n)a² − (2Σxy/n)a + (Σy²/n)</span>를 완성한다.</li>
+      <li>$L'(a)$를 구하고, $a_0=2$, <span class="mono">α = 1/44</span>로 세 걸음 갱신한 표를 채운다.</li>
+      <li>각 걸음의 손실이 줄어드는지 확인하고, 최적값과의 거리가 어떤 규칙으로 변하는지 한 문장으로 쓴다.</li>
+      <li>$L'(a)=0$을 직접 풀어 정확한 최적값을 구하고, 세 걸음 후의 값과 비교한다.</li>
+    </ol>
+  </div>
+
+  <div class="task">
+    <div class="no">과제 2 · 짝 활동 · 1~2차시 사이</div>
+    <h4>세 개의 손실함수로 반복 최적화하기</h4>
+    <div class="due">도구: 아래 탐구 7 시뮬레이터 · 제출: 실험 기록표 3개와 결론 3문장</div>
+    <p>손계산은 네 걸음에서 멈췄다. 시뮬레이터에서는 수십 걸음을 볼 수 있고, 단계마다 위치와 손실과 기울기가 표로 쌓인다. 수업에서 쓴 손실함수로 먼저 확인한 다음, 교과서에 나오지 않는 두 함수로 넘어간다.</p>
+
+    <h4 style="font-size:14.5px;margin:16px 0 6px;color:var(--steel)">실험 A. 학습률의 경계 찾기 <span style="color:var(--ink-soft);font-weight:400">(수업에서 쓴 손실함수)</span></h4>
+    <p>$L(a)=11a^2-17.6a+7.288$, 출발점 $a_0=2$로 고정하고 학습률만 바꾼다.</p>
+    <div class="tw"><table>
+      <thead><tr><th>학습률 α</th><th>20걸음 후 a</th><th>20걸음 후 손실</th><th>수렴 / 진동 / 발산</th><th class="num">갱신 배율 1 − 22α</th></tr></thead>
+      <tbody>
+        <tr><td class="num">0.005</td><td colspan="3"></td><td class="blank">?</td></tr>
+        <tr><td class="num">0.02</td><td colspan="3"></td><td class="blank">?</td></tr>
+        <tr><td class="num">0.045</td><td colspan="3"></td><td class="blank">?</td></tr>
+        <tr><td class="num">0.09</td><td colspan="3"></td><td class="blank">?</td></tr>
+        <tr><td class="num">0.12</td><td colspan="3"></td><td class="blank">?</td></tr>
+      </tbody>
+    </table></div>
+    <ol>
+      <li>수렴과 발산의 경계가 되는 학습률을 $|1-22\alpha|=1$에서 구하고, 시뮬레이터 화면에 표시된 임계 학습률과 맞는지 확인한다.</li>
+      <li>22는 이 손실함수의 $L''$이다. 경계값을 $2/L''$ 꼴로 다시 쓴다.</li>
+      <li>손실함수가 더 가파른 그릇 모양이라면 학습률은 어떻게 잡아야 하는가?</li>
+    </ol>
+
+    <h4 style="font-size:14.5px;margin:16px 0 6px;color:var(--steel)">실험 B. 출발점 바꾸기 <span style="color:var(--ink-soft);font-weight:400">(사차함수)</span></h4>
+    <p>$L(a)=a^4-3a^2+a+4$, 학습률 $\alpha=0.02$로 고정하고 출발점만 바꾼다.</p>
+    <div class="tw"><table>
+      <thead><tr><th>출발점 a₀</th><th>도달한 a</th><th>그때의 손실</th><th>전역 / 지역 / 발산</th></tr></thead>
+      <tbody>
+        <tr><td class="num">−2</td><td colspan="3"></td></tr>
+        <tr><td class="num">−0.5</td><td colspan="3"></td></tr>
+        <tr><td class="num">0</td><td colspan="3"></td></tr>
+        <tr><td class="num">0.5</td><td colspan="3"></td></tr>
+        <tr><td class="num">2.2</td><td colspan="3"></td></tr>
+      </tbody>
+    </table></div>
+    <ol>
+      <li>같은 함수에 같은 학습률인데 결과가 갈라졌다. 무엇이 달랐는가?</li>
+      <li>전역으로 가는 출발점과 지역으로 가는 출발점의 <b>경계</b>를 소수 둘째 자리까지 찾는다. 출발점을 조금씩 옮겨 가며 확인하면 된다.</li>
+      <li>그 경계는 $L'(a)=0$인 세 점 중 하나다. 어느 점이며, 그 점은 극솟값인가 극댓값인가?</li>
+      <li>출발점 0.5에서 학습률만 키우면 전역 최솟값으로 넘어갈 수 있는가? 직접 해 보고 답한다.</li>
+    </ol>
+
+    <h4 style="font-size:14.5px;margin:16px 0 6px;color:var(--steel)">실험 C. 골짜기가 여러 개일 때 <span style="color:var(--ink-soft);font-weight:400">(다봉함수)</span></h4>
+    <p>$L(a)=a\sin a+\tfrac{a^2}{5}+0.5a+7$을 고르고, 출발점을 −5부터 11까지 바꿔 가며 도달점이 몇 종류 나오는지 센다.</p>
+    <ol>
+      <li>서로 다른 도착점을 모두 적고, 그중 가장 낮은 곳을 고른다.</li>
+      <li>전역 최솟값을 놓치지 않으려면 어떻게 해야 할까. 시뮬레이터로 할 수 있는 가장 단순한 방법을 하나 제안한다.</li>
+      <li>로그 표에서 기울기가 0에 가까운데 손실은 아직 큰 구간을 찾아 걸음 번호를 적는다. 그 구간에서 a는 거의 움직이지 않는다. 부록 ②에서 다시 다룬다.</li>
+    </ol>
+    <div class="note" style="margin-bottom:0"><b>결론 3문장</b>: 학습률이 결과에 미치는 영향, 출발점이 결과에 미치는 영향, 이 둘을 우리 침식 모델에 어떻게 적용할지.</div>
+  </div>
+
+  <div class="lab">
+    <div class="lab-head"><span class="tag">탐구 7</span><h4>경사하강법 시뮬레이터</h4>
+      <p>곡선을 클릭해 출발점을 정하고, 학습률을 조절한 뒤 걸음을 진행한다. 화면 오른쪽에 걸음마다의 위치와 손실과 기울기가 쌓인다. 실험 A·B·C를 여기서 수행하면 된다.</p></div>
+    <div class="presets" id="p7f" style="margin-bottom:12px">
+      <button type="button" data-f="0" aria-pressed="true">수업 손실함수 11a² − 17.6a + 7.288</button>
+      <button type="button" data-f="1">사차함수 a⁴ − 3a² + a + 4</button>
+      <button type="button" data-f="2">다봉함수 a·sin a + a²/5 + 0.5a + 7</button>
+    </div>
+    <div class="two">
+      <div><div class="canvas-box"><canvas id="c7" height="310"></canvas></div></div>
+      <div>
+        <div class="tw" style="margin-top:0;max-height:310px;overflow-y:auto"><table>
+          <thead><tr><th>걸음</th><th class="num">a</th><th class="num">L(a)</th><th class="num">L′(a)</th></tr></thead>
+          <tbody id="tb7"></tbody>
+        </table></div>
+      </div>
+    </div>
+    <div class="ctrls">
+      <div class="ctrl"><label for="s7a">출발점 a₀</label><input type="range" id="s7a" min="-2" max="3" step="0.05" value="2"><output id="o7a">2.00</output></div>
+      <div class="ctrl"><label for="s7r">학습률 α</label><input type="range" id="s7r" min="0.002" max="0.14" step="0.002" value="0.02"><output id="o7r">0.020</output></div>
+      <button class="act" type="button" id="b7step">한 걸음</button>
+      <button class="act ghost" type="button" id="b7run">20걸음</button>
+      <button class="act ghost" type="button" id="b7reset">처음으로</button>
+    </div>
+    <div class="readout">
+      <div class="stat"><div class="l">현재 a</div><div class="v" id="v7a">2.000</div></div>
+      <div class="stat"><div class="l">손실 L</div><div class="v" id="v7L">—</div></div>
+      <div class="stat"><div class="l">기울기 L′</div><div class="v" id="v7g">—</div></div>
+      <div class="stat"><div class="l">임계 학습률</div><div class="v" id="v7c">—</div></div>
+    </div>
+    <div class="verdict" id="v7msg"></div>
+    <p style="font-size:12.5px;color:var(--ink-soft);margin-top:10px">같은 원리를 다른 함수로 다루는 도구로 권달현 선생님의 <a href="https://gwondalhyeon.github.io/math-webapps/artificial-intelligence-math/gradient-descent/" target="_blank" rel="noopener" style="color:var(--steel)">경사하강법 시뮬레이터</a>도 있다. 위 도구는 수업에서 쓴 손실함수와 임계 학습률 표시를 넣어 따로 만든 것이다.</p>
+  </div>
+
+  <div class="task">
+    <div class="no">과제 3 · 모둠 · 2~3차시</div>
+    <h4>Colab 노트북 완성 — 가상 센서 24주 데이터</h4>
+    <div class="due">파일: 경사하강법_실습_학생용.ipynb · 데이터: erosion_sensor24.csv</div>
+    <ol>
+      <li><b>#TODO 1</b> MSE 손실함수를 직접 구현한다 (라이브러리 금지).</li>
+      <li><b>#TODO 2</b> 편미분 두 개를 구현하고, 수치미분 결과와 일치하는지 검증한다.</li>
+      <li><b>#TODO 3</b> 경사하강법 반복문을 작성하고 손실 곡선을 그린다.</li>
+      <li><b>#TODO 4</b> α를 0.0001 / 0.001 / 0.01 / 0.1로 바꿔 수렴·발산을 비교한다. 발산하는 α를 반드시 하나 찾아 그래프로 남긴다.</li>
+      <li><b>#TODO 5</b> x를 표준화하기 전과 후의 수렴 에폭 수를 비교한다.</li>
+      <li><b>#TODO 6</b> pH와 평균기온을 입력에 추가해 다변수 모델로 확장하고 R²를 비교한다.</li>
+      <li><b>#TODO 7</b> 24주 데이터를 12개씩 나누어 차수 1~8의 훈련 R²와 검증 RMSE를 산출한다.</li>
+      <li><b>#TODO 8</b> <b class="k">모멘텀</b>을 직접 구현한다. β = 0, 0.5, 0.9, 0.99로 바꿔 수렴 에폭을 비교하고, β가 1에 가까울 때 무슨 일이 생기는지 그래프로 남긴다.</li>
+      <li><b>#TODO 9</b> <b class="k">조기 종료</b> — 에폭마다 훈련·검증 오차를 기록하고 검증 오차가 최저인 시점을 찾는다. 그 모델과 끝까지 학습한 모델의 검증 오차를 비교한다.</li>
+      <li><b>#TODO 10</b> 생성형 AI에게 코드 검토를 요청하고, <b>AI의 답변 중 수정하지 않은 부분과 그 이유</b>를 주석으로 남긴다.</li>
+    </ol>
+    <div class="note" style="margin-bottom:0"><b>AI 활용 규칙</b> — AI가 준 코드를 그대로 붙여 넣는 것은 허용하되, 왜 작동하는지 설명할 수 없는 코드는 제출할 수 없다. 검증은 사람의 몫이다.</div>
+  </div>
+
+  <div class="task">
+    <div class="no">과제 4 · 모둠 · 3차시 정리</div>
+    <h4>모델 신뢰도 리포트 (A4 1장)</h4>
+    <div class="due">구성: 모델식 · R² · 하이퍼파라미터 · 한계 · 의사결정 제안</div>
+    <ol>
+      <li>3차시 3-3의 다섯 항목 표를 우리 모둠 수치로 채운다.</li>
+      <li>과대적합을 의도적으로 한 번 만들고, 어떻게 진단했는지 그래프와 함께 설명한다.</li>
+      <li>침식 깊이 5mm를 임계값으로 보고 <b>정밀 점검 권고 시기</b>를 계산하여 제안한다.</li>
+      <li>모의토론 논제 하나를 골라 주장–근거–반론 형식으로 10줄 이내로 쓴다.</li>
+    </ol>
+  </div>
+
+  <h3 class="sub" data-n="활동 자료">이어서 해 볼 것 · 식물의 적정 생장 조건 찾기</h3>
+  <p>같은 데이터 과학을 다른 문제에 쓰면 어떻게 달라지는지 보려면 인공지능 융합프로젝트의 실습실을 열어 보자.
+  우리 수업이 <b class="k">연속값을 예측</b>하고 경사하강법으로 매개변수를 찾았다면, 그곳에서는
+  <b class="k">상태를 분류</b>하고 k-NN으로 가장 닮은 기록을 찾는다. 반려식물 6종의 적정 생장 조건을 데이터에서 읽어내고,
+  그 판정을 펌프와 식물등 제어로 옮기는 데까지 간다.</p>
+  <div class="tw"><table>
+    <thead><tr><th>견주어 보기</th><th>이 수업 (수학 C)</th><th>식물 실습실 (융합프로젝트 8회차)</th></tr></thead>
+    <tbody>
+      <tr><td>문제의 종류</td><td>회귀 — 침식 깊이라는 수를 예측</td><td>분류 — 정상·과습·건조 같은 상태를 판정</td></tr>
+      <tr><td>모델</td><td>직선 $y=ax+b$, 매개변수 두 개</td><td>k-NN, 매개변수 대신 이웃 $k$를 고른다</td></tr>
+      <tr><td>학습 방법</td><td>손실을 미분해 경사하강</td><td>학습이랄 것이 없다. 거리를 재서 투표한다</td></tr>
+      <tr><td>검증</td><td>결정계수 $R^2$</td><td>정확도와 혼동행렬</td></tr>
+      <tr><td>결론이 하는 일</td><td>점검 시기 권고</td><td>펌프·식물등·팬 자동 제어</td></tr>
+    </tbody>
+  </table></div>
+  <p>특히 <b>④ 모델 설계·평가</b> 칸의 혼동행렬을 눌러 보자. 정확도가 높은데도 쓸 수 없는 모델이 왜 생기는지,
+  3차시에서 다룬 「$R^2$가 높아도 믿을 수 없다」와 같은 이야기가 분류 쪽 언어로 나온다.
+  <b>⑤ 최적 조건 분석</b>은 데이터에서 식물마다의 적정 구간을 직접 읽어내는 활동이다.</p>
+  <div class="tools">
+    <a class="ext" href="../plant-knn/" target="_blank" rel="noopener">
+      <span class="txt"><b>k-NN 스마트 화분 실습실</b><small>① k-NN 직접 만들기 · ② 식물 고르기 · ③ 관계 시각화 · ④ 모델 설계와 혼동행렬 · ⑤ 최적 조건 분석 · ⑥ 자동화 시뮬레이터</small></span>
+      <span class="go">열기 ↗</span></a>
+  </div>
+
+  <h3 class="sub" data-n="평가">루브릭 요약</h3>
+  <div class="tw"><table>
+    <thead><tr><th>영역</th><th>상 (3점)</th><th>중 (2점)</th><th>하 (1점)</th></tr></thead>
+    <tbody>
+      <tr><td>지식·이해<br><span style="color:var(--ink-soft);font-size:12px">손실함수·경사하강법·R²</span></td><td>MSE의 제곱 이유, 그래디언트의 방향, R²의 기준선을 정확히 설명함</td><td>계산은 하나 학습률의 역할이나 R² 기준선 설명이 부분적임</td><td>손실과 오차를 구분하지 못함</td></tr>
+      <tr><td>과정·기능<br><span style="color:var(--ink-soft);font-size:12px">구현·튜닝·검증</span></td><td>발산 사례를 재현하고 표준화로 수렴을 개선하며 숨긴 점으로 과대적합을 진단함</td><td>코드는 작동하나 하이퍼파라미터 변경의 효과를 해석하지 못함</td><td>반복문 구현에 실패함</td></tr>
+      <tr><td>가치·태도<br><span style="color:var(--ink-soft);font-size:12px">실패 수용·AI 윤리</span></td><td>발산·과대적합을 튜닝의 단서로 다루고 예측 책임 문제에 근거를 들어 입장을 밝힘</td><td>결과는 해석하나 사회적·윤리적 연결이 약함</td><td>AI 결과를 검증 없이 수용함</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 class="sub" data-n="점검">제출 전 스스로 점검</h3>
+  <ul class="check">
+    <li><input type="checkbox" id="k1"><span><label for="k1">손실함수를 전개한 이차식의 계수를 손으로 확인했다</label></span></li>
+    <li><input type="checkbox" id="k2"><span><label for="k2">편미분 결과를 수치미분으로 교차 검증했다</label></span></li>
+    <li><input type="checkbox" id="k3"><span><label for="k3">발산하는 학습률을 실제로 찾아 그래프로 남겼다</label></span></li>
+    <li><input type="checkbox" id="k4"><span><label for="k4">표준화 전·후의 수렴 에폭 수를 비교했다</label></span></li>
+    <li><input type="checkbox" id="k5"><span><label for="k5">숨긴 점으로 과대적합을 진단했다</label></span></li>
+    <li><input type="checkbox" id="k6"><span><label for="k6">R²를 "평균 대비"라는 말로 설명할 수 있다</label></span></li>
+    <li><input type="checkbox" id="k7"><span><label for="k7">AI가 준 코드 중 내가 설명할 수 없는 줄은 없다</label></span></li>
+    <li><input type="checkbox" id="k8"><span><label for="k8">모델의 적용 한계를 리포트에 명시했다</label></span></li>
+    <li><input type="checkbox" id="k9"><span><label for="k9">시뮬레이터에서 발산하는 학습률과 지역 최솟값에 갇히는 초기값을 각각 찾았다</label></span></li>
+    <li><input type="checkbox" id="k10"><span><label for="k10">모멘텀 β를 바꿔 수렴 에폭을 비교하고, 조기 종료 지점을 찾았다</label></span></li>
+  </ul>
+</section>
+
+<!-- ================= 부록 ================= -->
+<section id="p5" role="tabpanel" aria-labelledby="t5" hidden>
+  <div class="lesson-head">
+    <div class="t">Appendix · 참고 자료</div>
+    <h2>경사하강법이 멈추는 세 가지 경우</h2>
+    <p>수업에서 다룬 손실함수는 그릇 모양이어서 어디서 출발하든 같은 바닥에 도착했다. 현실의 손실함수는 그렇지 않다. 멈춰야 할 곳에서 멈추지 못하거나, 멈추지 말아야 할 곳에서 멈춘다.</p>
+    <div class="meta-row"><span class="chip">극솟값</span><span class="chip">평탄 구간</span><span class="chip">과대적합</span><span class="chip">모멘텀</span><span class="chip">조기 종료</span></div>
+  </div>
+
+  <div class="lab">
+    <div class="lab-head"><span class="tag">한눈에</span><h4>증상으로 구분하기</h4>
+      <p>셋은 모두 「손실이 더 이상 줄지 않는다」처럼 보이지만, 원인도 처방도 다르다.</p></div>
+    <div class="tw"><table class="diag">
+      <thead><tr><th>곤경</th><th>무엇이 일어났나</th><th>손실 곡선의 모양</th><th>확인 방법</th><th>첫 번째 처방</th></tr></thead>
+      <tbody>
+        <tr><td>① 극솟값에<br>갇힘</td><td>주변보다 낮은 지점에 도착해 기울기가 0이 되었다. 그러나 더 낮은 곳이 다른 데 있다.</td><td>빠르게 내려간 뒤 완전히 평평</td><td>출발점을 바꿔 다시 학습시켜 본다</td><td>초기값 여러 개로 재시작</td></tr>
+        <tr><td>② 평탄 구간에서<br>정체</td><td>기울기가 거의 0인 넓은 지대를 지나는 중이다. 최적이 아닌데 멈춘 듯 보인다.</td><td>계단처럼 길게 수평</td><td>기울기 크기와 손실을 함께 본다</td><td>표준화 · 모멘텀</td></tr>
+        <tr><td>③ 과대적합</td><td>훈련 데이터의 노이즈까지 외웠다. 학습은 성공했는데 예측은 실패한다.</td><td>훈련은 계속 내려가고 검증은 올라감</td><td>숨긴 데이터로 시험한다</td><td>조기 종료 · 모델 단순화</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <h3 class="sub" data-n="①">극솟값과 최솟값</h3>
+  <p>기울기는 <b>국소 정보</b>다. 「주변보다 낮다」는 조건만 만족하면 경사하강법은 그 자리에서 멈춘다. 손실함수가 아래로 볼록하지 않으면 그런 지점이 여러 개 생긴다.</p>
+  <div class="eq">$$L'(a^{\ast})=0 \;\text{이고}\; L''(a^{\ast})>0 \;\Longrightarrow\; a^{\ast}\text{는 극솟점}$$
+    <small style="display:block">그러나 이런 점이 여럿일 수 있고, 그중 함숫값이 가장 작은 하나만 최솟점(전역)이다.</small>
+    <small>우리 수업의 L(a) = 11a² − 17.6a + 7.288은 이차함수여서 극솟값이 하나뿐이고, 그래서 어디서 출발해도 같은 답이 나왔다. 아래 사차함수에서는 사정이 달라진다.</small>
+  </div>
+  <p>실습 과제 2의 사차함수 $L(a)=a^4-3a^2+a+4$가 그 반례다. 임계점은 세 개이며, 그중 둘이 극솟값이다.</p>
+  <div class="tw"><table>
+    <thead><tr><th>임계점 a</th><th class="num">L′(a)</th><th class="num">L″(a)</th><th>판정</th><th class="num">손실 L(a)</th></tr></thead>
+    <tbody>
+      <tr class="hit"><td>−1.3008</td><td class="num">0</td><td class="num">+14.31</td><td>극솟값 · <b>전역 최솟값</b></td><td class="num">0.486</td></tr>
+      <tr><td>0.1699</td><td class="num">0</td><td class="num">−5.65</td><td>극댓값 (언덕마루)</td><td class="num">4.084</td></tr>
+      <tr><td>1.1309</td><td class="num">0</td><td class="num">+9.35</td><td>극솟값 · 지역에 불과</td><td class="num">2.930</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note">이 상황은 1차시 도입에서 한 두 게임과 같다. 등고선 게임에서 엉뚱한 골짜기에 도착했거나, 해저 보물찾기에서 오른쪽부터 탐색해 보물을 놓쳤다면 그것이 바로 지역 최솟값이다.</div>
+
+  <div class="lab">
+    <div class="lab-head"><span class="tag">탐구 6</span><h4>출발점 하나로 도착지가 갈린다</h4>
+      <p>곡선을 클릭해 출발점을 정하고 「굴려 보기」를 눌러 보자. 어느 골짜기에 도착하는지, 학습률을 키우면 무슨 일이 생기는지 확인하라.</p></div>
+    <div class="canvas-box"><canvas id="c6" height="330"></canvas></div>
+    <div class="ctrls">
+      <div class="ctrl"><label for="s6a">출발점 a₀</label><input type="range" id="s6a" min="-2.3" max="2.3" step="0.05" value="1.0"><output id="o6a">1.00</output></div>
+      <div class="ctrl"><label for="s6r">학습률 r</label><input type="range" id="s6r" min="0.005" max="0.2" step="0.005" value="0.02"><output id="o6r">0.020</output></div>
+      <button class="act" type="button" id="b6run">굴려 보기</button>
+      <button class="act ghost" type="button" id="b6reset">처음으로</button>
+    </div>
+    <div class="readout">
+      <div class="stat"><div class="l">도달한 a</div><div class="v" id="v6a">—</div></div>
+      <div class="stat"><div class="l">손실 L</div><div class="v" id="v6L">—</div></div>
+      <div class="stat"><div class="l">걸음 수</div><div class="v" id="v6n">0</div></div>
+    </div>
+    <div class="verdict" id="v6msg"></div>
+  </div>
+  <h4 style="font-size:16px;margin:22px 0 8px;color:var(--rust)">처방 — 전역 최솟값에 가까워지는 방법</h4>
+  <ul>
+    <li><b>여러 번 재시작</b> — 서로 다른 초기값으로 여러 번 학습시킨 뒤 가장 손실이 낮은 결과를 택한다. 가장 단순하고 가장 자주 쓰인다.</li>
+    <li><b>모멘텀</b> — 직전까지의 이동 방향을 관성처럼 누적한다. 얕은 골짜기는 그 관성으로 타고 넘는다. 3D 시각화의 β 슬라이더가 이것이다.</li>
+    <li><b>확률적 경사하강법(SGD)</b> — 매번 데이터의 일부만 써서 기울기를 구한다. 그 과정에서 생기는 흔들림이 얕은 골에서 빠져나오게 돕는다.</li>
+    <li><b>학습률 스케줄</b> — 처음에는 크게(멀리 탐색), 나중에는 작게(정밀 착륙). 「담금질(annealing)」이라고 부른다.</li>
+    <li><b>문제를 볼록하게 만들기</b> — 모델이나 좌표를 바꾸어 손실함수를 아래로 볼록하게 설계한다. 선형회귀가 사랑받는 이유다.</li>
+  </ul>
+  <figure class="ill"><a class="imglink" href="https://mathlove22.github.io/3d-decent/" target="_blank" rel="noopener"><img src="img/saddle.jpg" alt="안장점" loading="lazy"><span class="go">3D 시각화에서 언덕 함수 돌려보기 ↗</span></a>
+  <figcaption>안장점. 한 방향으로는 내리막, 직각 방향으로는 오르막이어서 기울기는 0이지만 최솟점이 아니다.</figcaption></figure>
+  <div class="note"><b>고차원에서는 이야기가 달라진다.</b> 매개변수가 수백만 개인 공간에서 「모든 방향으로 동시에 올라가는 점」은 매우 드물다. 그래서 깊은 신경망에서 진짜 문제는 극솟값보다 <b class="k">안장점</b>(어떤 방향은 내리막, 어떤 방향은 오르막)이며, 안장점 주변은 대개 ②의 평탄 구간이다.</div>
+
+  <h3 class="sub" data-n="②">평탄 구간</h3>
+  <figure class="ill"><a class="imglink" href="https://mathlove22.github.io/3d-decent/" target="_blank" rel="noopener"><img src="img/plateau.jpg" alt="고원은 거의 평평해 보이지만 아직 바닥이 아니다. 기울기가 작다고 도착한 것은 아니다." loading="lazy"><span class="go">3D 시각화에서 모멘텀 슬라이더 움직여보기 ↗</span></a><figcaption>고원은 거의 평평해 보이지만 아직 바닥이 아니다. 기울기가 작다고 도착한 것은 아니다.</figcaption></figure>
+  <p>기울기가 거의 0이면 갱신량 $\alpha L'(a)$도 거의 0이다. 학습이 멈춘 것처럼 보이지만, 손실은 아직 최적보다 높다. 이런 지대를 <b class="k">평탄 구간(plateau)</b>이라 한다.</p>
+  <div class="eq">$$\lVert \Delta\theta_k\rVert=\alpha\,\lVert\nabla L(\theta_k)\rVert
+\;\Longrightarrow\; \lVert\nabla L\rVert \text{가 } \tfrac{1}{100}\text{배면 한 걸음도 } \tfrac{1}{100}\text{배}$$</div>
+  <p><b>우리 수업에서도 실제로 일어났다.</b> 2차시의 손실함수는 등고선이 길쭉한 타원이었다. a 방향 곡률은 23.7인데 b 방향 곡률은 0.34, 약 70배 차이다. 그래서 a는 금세 자리를 잡지만 b는 바닥을 따라 아주 천천히 미끄러진다.</p>
+  <div class="tw"><table>
+    <thead><tr><th>에폭</th><th class="num">손실 L</th><th class="num">최적까지 남은 손실</th><th class="num">기울기 크기 |∇L|</th><th>상태</th></tr></thead>
+    <tbody>
+      <tr><td class="num">0</td><td class="num">6.678</td><td class="num">6.650</td><td class="num">33.57</td><td>급경사</td></tr>
+      <tr><td class="num">50</td><td class="num">0.0489</td><td class="num">0.0209</td><td class="num">0.120</td><td>벌써 거의 평평해 보인다</td></tr>
+      <tr><td class="num">200</td><td class="num">0.0307</td><td class="num">0.0027</td><td class="num">0.043</td><td>여전히 최적이 아니다</td></tr>
+      <tr class="hit"><td class="num">444</td><td class="num">0.0281</td><td class="num">0.0001</td><td class="num">0.008</td><td>이제야 도착</td></tr>
+    </tbody>
+  </table></div>
+  <p>50에폭에서 기울기는 이미 0.12까지 작아졌다. 손실 곡선만 보면 학습이 끝난 것 같다. 그러나 최적까지는 아직 394에폭이 남아 있었다.</p>
+  <h4 style="font-size:16px;margin:22px 0 8px;color:var(--rust)">처방 — 평탄 구간을 빠져나오는 방법</h4>
+  <div class="tw"><table class="diag">
+    <colgroup><col style="width:22%"><col><col style="width:22%"></colgroup>
+    <thead><tr><th>방법</th><th>원리</th><th class="num">우리 데이터에서 걸린 에폭</th></tr></thead>
+    <tbody>
+      <tr><td>기본 경사하강</td><td>매번 현재 기울기만 사용</td><td class="num">444</td></tr>
+      <tr><td><b>x 표준화</b></td><td>등고선을 둥글게 만들어 곡률 차이를 없앤다</td><td class="num">130</td></tr>
+      <tr class="hit"><td><b>모멘텀 β = 0.9</b></td><td>이전 이동을 관성으로 누적해 평탄 지대를 미끄러져 지난다 <span style="color:var(--ink-soft)">(β = 0.5면 219에폭, β = 0.99면 322에폭)</span></td><td class="num">75</td></tr>
+      <tr><td>표준화 + 큰 학습률</td><td>등고선이 둥글어지면 임계 학습률이 0.0845 → 1.0으로 커진다</td><td class="num">7</td></tr>
+    </tbody>
+  </table></div>
+  <div class="eq">$$v_{k+1}=\beta\,v_k+\nabla L(\theta_k),\qquad \theta_{k+1}=\theta_k-\alpha\,v_{k+1}$$
+    <small>β = 0이면 보통의 경사하강법이다. β = 0.9면 「지금까지 가던 방향」이 10배 가까이 누적되어, 기울기가 작은 곳에서도 계속 나아간다. 공이 굴러가던 관성으로 완만한 구간을 지나는 것과 같다.</small>
+  </div>
+  <ul>
+    <li><b>신경망에서의 원인</b> — 시그모이드 같은 활성함수는 입력이 크거나 작으면 출력이 0 또는 1에 달라붙는다(포화). 그 지점의 미분은 거의 0이어서 학습 신호가 사라진다. ReLU 계열 활성함수, 가중치 초기화 규칙, 배치 정규화가 모두 이 문제의 대응책이다.</li>
+    <li><b>진단 습관</b> — 손실만 보지 말고 <b>기울기의 크기</b>를 함께 기록하라. 손실이 평평한데 기울기가 0이 아니면 평탄 구간이고, 기울기도 0이면 극값에 도달한 것이다.</li>
+  </ul>
+
+  <h3 class="sub" data-n="③">과대적합</h3>
+  <p>매개변수의 개수가 데이터가 담은 정보량보다 많으면, 손실을 줄이는 가장 쉬운 길은 규칙을 배우는 것이 아니라 <b class="k">정답을 외우는 것</b>이다.</p>
+  <div class="eq">$$(\text{매개변수 수}) \ge (\text{데이터 점 수})
+\;\Longrightarrow\; \text{모든 점을 지나는 모델이 존재한다}$$
+    <small>5개의 점은 4차 다항식의 계수 5개를 정확히 결정한다. 그래서 R² = 1이 나오고, 10주차 예측은 245mm가 된다.</small>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>모델</th><th class="num">훈련 R²</th><th class="num">검증 RMSE</th><th>판정</th></tr></thead>
+    <tbody>
+      <tr class="hit"><td>1차 (직선)</td><td class="num">0.967</td><td class="num">0.656 mm</td><td>경향을 배웠다</td></tr>
+      <tr><td>4차</td><td class="num">0.971</td><td class="num">0.738 mm</td><td>조금씩 외우기 시작</td></tr>
+      <tr><td>6차</td><td class="num">0.972</td><td class="num">2.669 mm</td><td>노이즈를 배우는 중</td></tr>
+      <tr><td>8차</td><td class="num">0.980</td><td class="num">115.1 mm</td><td>완전히 암기</td></tr>
+    </tbody>
+  </table></div>
+  <p>훈련 R²는 0.967에서 0.980으로 올라갔지만, 보여 주지 않은 데이터의 오차는 0.66mm에서 115mm로 175배 나빠졌다.</p>
+  <h4 style="font-size:16px;margin:22px 0 8px;color:var(--rust)">처방 — 암기를 막는 방법</h4>
+  <ul>
+    <li><b>조기 종료(early stopping)</b> — 검증 오차가 최저가 되는 순간 학습을 멈춘다. 8차 모델도 1427에폭에서 멈추면 검증 RMSE 0.73mm로, 끝까지 학습시킨 1.27mm보다 낫다.</li>
+    <li><b>모델 단순화</b> — 차수를 낮추고 변수를 줄인다. 설명할 수 없는 변수는 넣지 않는다.</li>
+    <li><b>정칙화(regularization)</b> — 손실에 벌점을 더해 계수가 커지는 것을 막는다: $L+\lambda\sum w^2$. 덤으로 손실 곡면이 볼록해져 ①②에도 도움이 된다.</li>
+    <li><b>데이터 늘리기</b> — 가장 확실한 처방. 점이 많아지면 암기할 자유도가 사라진다.</li>
+    <li><b>교차검증</b> — 데이터를 여러 번 나누어 평균 성능으로 판단한다. 숨긴 점 하나의 운에 좌우되지 않는다.</li>
+  </ul>
+  <div class="note">R²는 훈련 데이터에 대한 설명력일 뿐이다. 보고서에는 반드시 <b>검증 데이터의 오차</b>와 <b>적용 범위</b>를 함께 적어야 한다. 이것이 3차시 신뢰도 리포트에 「적용 한계」 칸이 있는 이유다.</div>
+
+  <h3 class="sub" data-n="정리">세 곤경과 우리 수업</h3>
+  <div class="tw"><table class="diag" style="min-width:700px">
+    <thead><tr><th>곤경</th><th>수업에서 만난 장면</th><th>우리가 쓴 처방</th></tr></thead>
+    <tbody>
+      <tr><td>극솟값</td><td>등고선 게임에서 엉뚱한 골짜기에 도착 · 실습 과제 2 실험 B</td><td>출발점을 바꿔 여러 번 재시작</td></tr>
+      <tr><td>평탄 구간</td><td>b 방향이 느리게 수렴 (444에폭)</td><td>x 표준화(130에폭) · 모멘텀(75에폭)</td></tr>
+      <tr><td>과대적합</td><td>4차 다항식의 R² = 1, 10주차 예측 245mm</td><td>숨긴 점으로 검증 · 1차 모델 채택</td></tr>
+    </tbody>
+  </table></div>
+  <div class="q">
+    <span class="lab">마무리 질문</span>
+    <p>세 곤경은 모두 「손실이 줄지 않는다」는 같은 증상으로 나타나는데 처방은 정반대일 수 있다. 평탄 구간이면 학습률을 키우고, 과대적합이면 학습을 멈춰야 한다. AI가 「더 학습시키면 좋아집니다」라고 조언했을 때 무엇을 먼저 확인하겠는가?</p>
+  </div>
+
+  <h3 class="sub" data-n="심화">손실함수를 무엇으로 고를 것인가</h3>
+  <p>1차시에서 오차를 제곱한 이유를 두 가지로 들었다. 부호가 사라지고, 큰 오차에 큰 벌점이 간다는 것이었다. 그런데 제곱이 늘 최선은 아니다. 오차의 부호를 없애는 방법은 절댓값도 있다.</p>
+  <div class="tw"><table>
+    <thead><tr><th>이름</th><th>식</th><th>성격</th></tr></thead>
+    <tbody>
+      <tr><td>L1 손실 · 평균절대오차(MAE)</td><td class="mono">(1/n) Σ |실제값 − 예측값|</td><td>오차에 비례해 벌점. 이상치에 덜 끌린다</td></tr>
+      <tr class="hit"><td>L2 손실 · 평균제곱오차(MSE)</td><td class="mono">(1/n) Σ (실제값 − 예측값)²</td><td>큰 오차에 제곱으로 벌점. 미분이 매끄럽다</td></tr>
+      <tr><td>평균제곱근오차(RMSE)</td><td class="mono">√MSE</td><td>단위가 원래 값과 같아 해석하기 쉽다</td></tr>
+    </tbody>
+  </table></div>
+  <p>차이는 <b class="k">이상치</b>에서 드러난다. 센서가 한 번 오작동해 침식 깊이가 터무니없이 크게 찍혔다고 하자. MSE는 그 한 점의 오차를 제곱해 받아들이므로 직선을 이상치 쪽으로 끌어당긴다. MAE는 덜 끌린다. 어느 쪽이 옳은지는 상황에 달렸다. 이상치가 측정 오류라면 MAE가 안전하고, 이상치가 진짜 위험 신호라면 MSE가 그것을 놓치지 않는다.</p>
+  <div class="note">구조물 안전 진단에서는 「크게 틀린 한 번」이 치명적이므로 보통 제곱 계열을 쓴다. 다만 센서 오작동이 잦은 현장이라면 이상치를 먼저 걸러낸 뒤 MSE를 쓰는 편이 낫다. 손실함수를 고르는 일도 모델 설계의 일부다.</div>
+
+  <h3 class="sub" data-n="자료">더 읽고 볼 자료</h3>
+  <div class="tools thumbs">
+    <a class="ext" href="https://www.youtube.com/watch?v=8861RzFOFs8" target="_blank" rel="noopener">
+      <img src="img/t_video.jpg" alt="" loading="lazy">
+      <span class="txt"><b>영상 · 경사하강법 기초 (20분)</b><small>한국어 강의. 수업 전 예습이나 결석 보충에 쓸 수 있다</small></span>
+      <span class="go">열기 ↗</span></a>
+    <a class="ext" href="https://developers.google.com/machine-learning/crash-course/linear-regression/loss?hl=ko" target="_blank" rel="noopener">
+      <img src="img/t_google.jpg" alt="" loading="lazy">
+      <span class="txt"><b>Google 머신러닝 단기집중과정 · 선형 회귀: 손실</b><small>한국어. L1·L2, MAE·MSE·RMSE, 이상치 처리 비교</small></span>
+      <span class="go">열기 ↗</span></a>
+    <a class="ext" href="https://www.i-am.ai/gradient-descent.html" target="_blank" rel="noopener">
+      <img src="img/t_iamai.jpg" alt="" loading="lazy">
+      <span class="txt"><b>I AM A.I. · Gradient Descent</b><small>해저 보물찾기 게임과 지역 최솟값 해설</small></span>
+      <span class="go">열기 ↗</span></a>
+    <a class="ext" href="https://mathlove22.github.io/3d-decent/" target="_blank" rel="noopener">
+      <img src="img/t_3d.jpg" alt="" loading="lazy">
+      <span class="txt"><b>경사하강법 3D 시각화</b><small>모멘텀 슬라이더로 부록 ②를 다시 확인할 수 있다</small></span>
+      <span class="go">열기 ↗</span></a>
+    <a class="ext" href="../plant-knn/" target="_blank" rel="noopener">
+      <img src="img/t_plant.jpg" alt="" loading="lazy">
+      <span class="txt"><b>k-NN 스마트 화분 실습실</b><small>인공지능 융합프로젝트 8회차. 분류와 혼동행렬로 같은 질문을 다시 본다</small></span>
+      <span class="go">열기 ↗</span></a>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">
+  <p>대전대신고등학교 AI·융합교육 교사연구회 AI-DIVE · 수학 C (인공지능 수학, 미적분Ⅰ 연계) · 13~15차시 학생용 탐구 페이지</p>
+  <p>데이터는 화학 수업의 가속 침식 실험 조건을 따라 생성한 가상 센서 자료다. 실제 교량 안전 진단에는 사용할 수 없다.</p>
+</footer>
+
+<script>
+/* ---------- 공통 ---------- */
+const X=[1,2,3,4,5], Y=[1.5,2.1,2.9,2.9,3.6], N=5;
+const YBAR=2.6, SST=2.64;
+const L1=a=>11*a*a-17.6*a+7.288;          // y=ax
+const dL1=a=>22*a-17.6;
+const L2=(a,b)=>11*a*a+6*a*b+b*b-17.6*a-5.2*b+7.288;  // y=ax+b
+const dL2a=(a,b)=>22*a+6*b-17.6, dL2b=(a,b)=>6*a+2*b-5.2;
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt=(v,d=3)=>(!isFinite(v)?'∞':v.toFixed(d));
+
+function setup(cv,h){
+  const r=Math.max(1,window.devicePixelRatio||1);
+  const w=cv.clientWidth||cv.parentElement.clientWidth||320;
+  cv.width=Math.round(w*r); cv.height=Math.round(h*r);
+  cv.style.height=h+'px';
+  const g=cv.getContext('2d'); g.setTransform(r,0,0,r,0,0);
+  g.clearRect(0,0,w,h);
+  return {g,w,h};
+}
+/* 축 그리기: dom=[x0,x1,y0,y1] */
+function frame(g,w,h,dom,xl,yl,pad){
+  const p=pad||{l:44,r:12,t:14,b:30};
+  const C={ink:css('--ink'),soft:css('--ink-soft'),grid:css('--grid'),line:css('--line')};
+  const sx=v=>p.l+(v-dom[0])/(dom[1]-dom[0])*(w-p.l-p.r);
+  const sy=v=>h-p.b-(v-dom[2])/(dom[3]-dom[2])*(h-p.t-p.b);
+  g.strokeStyle=C.grid; g.lineWidth=1; g.font='11px ui-monospace,monospace'; g.fillStyle=C.soft;
+  const tick=(a,b)=>{const r=(b-a)/4.2,m=Math.pow(10,Math.floor(Math.log10(r)));
+    const s=[1,2,2.5,5,10].find(k=>k*m>=r)*m; return s;};
+  const stx=tick(dom[0],dom[1]), sty=tick(dom[2],dom[3]);
+  g.textAlign='center'; g.textBaseline='top';
+  for(let v=Math.ceil(dom[0]/stx)*stx; v<=dom[1]+1e-9; v+=stx){
+    g.beginPath(); g.moveTo(sx(v),p.t); g.lineTo(sx(v),h-p.b); g.stroke();
+    g.fillText(Math.abs(v)<1e-9?'0':(+v.toFixed(6)).toString(), sx(v), h-p.b+6);
+  }
+  g.textAlign='right'; g.textBaseline='middle';
+  for(let v=Math.ceil(dom[2]/sty)*sty; v<=dom[3]+1e-9; v+=sty){
+    g.beginPath(); g.moveTo(p.l,sy(v)); g.lineTo(w-p.r,sy(v)); g.stroke();
+    g.fillText((+v.toFixed(6)).toString(), p.l-7, sy(v));
+  }
+  g.strokeStyle=C.line; g.lineWidth=1.2;
+  g.beginPath(); g.moveTo(p.l,p.t); g.lineTo(p.l,h-p.b); g.lineTo(w-p.r,h-p.b); g.stroke();
+  g.fillStyle=C.soft; g.font='600 11px system-ui,sans-serif';
+  g.textAlign='right'; g.textBaseline='bottom'; g.fillText(xl, w-p.r, h-7);
+  g.textAlign='left'; g.textBaseline='top'; g.fillText(yl, p.l-38, 2);
+  return {sx,sy,p};
+}
+function dot(g,x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,6.284);g.fill();}
+
+/* ---------- 탐구 1 ---------- */
+function draw1(){
+  const a=+document.getElementById('s1').value;
+  document.getElementById('o1').textContent=a.toFixed(2);
+  const C={st:css('--steel'),ru:css('--rust'),sf:css('--ink-soft'),mo:css('--moss')};
+  // (가) 산점도
+  let cv=document.getElementById('c1a'); if(cv.clientWidth){
+    const {g,w,h}=setup(cv,300); const S=frame(g,w,h,[0,5.6,0,4.6],'노출 주차','mm');
+    g.strokeStyle=C.ru; g.lineWidth=2.4;
+    g.beginPath(); g.moveTo(S.sx(0),S.sy(0)); g.lineTo(S.sx(5.6),S.sy(a*5.6)); g.stroke();
+    g.setLineDash([3,3]); g.strokeStyle=C.sf; g.lineWidth=1.4;
+    X.forEach((x,i)=>{g.beginPath();g.moveTo(S.sx(x),S.sy(Y[i]));g.lineTo(S.sx(x),S.sy(a*x));g.stroke();});
+    g.setLineDash([]);
+    X.forEach((x,i)=>dot(g,S.sx(x),S.sy(Y[i]),4.6,C.st));
+    g.fillStyle=C.ru; g.font='600 12px ui-monospace,monospace'; g.textAlign='left'; g.textBaseline='bottom';
+    g.fillText('y = '+a.toFixed(2)+'x', S.p.l+8, 26);
+  }
+  // (나) 손실곡선
+  cv=document.getElementById('c1b'); if(cv.clientWidth){
+    const {g,w,h}=setup(cv,300); const S=frame(g,w,h,[0,2,0,20],'기울기 a','L(a)');
+    g.strokeStyle=C.st; g.lineWidth=2.2; g.beginPath();
+    for(let t=0;t<=200;t++){const v=t/100, y=L1(v); const px=S.sx(v),py=S.sy(Math.min(y,20));
+      t?g.lineTo(px,py):g.moveTo(px,py);} g.stroke();
+    // 최솟값 표시
+    g.setLineDash([4,3]); g.strokeStyle=C.mo; g.lineWidth=1.4;
+    g.beginPath(); g.moveTo(S.sx(0.8),S.sy(0)); g.lineTo(S.sx(0.8),S.sy(L1(0.8))); g.stroke(); g.setLineDash([]);
+    dot(g,S.sx(0.8),S.sy(L1(0.8)),4,C.mo);
+    // 접선
+    const y0=L1(a), s=dL1(a);
+    g.strokeStyle=C.ru; g.lineWidth=1.6; g.beginPath();
+    g.moveTo(S.sx(a-0.42),S.sy(y0-0.42*s)); g.lineTo(S.sx(a+0.42),S.sy(y0+0.42*s)); g.stroke();
+    dot(g,S.sx(a),S.sy(Math.min(y0,20)),5.4,C.ru);
+    g.fillStyle=C.mo; g.font='600 11px ui-monospace,monospace'; g.textAlign='center'; g.textBaseline='top';
+    g.fillText('a*=0.8', S.sx(0.8), S.sy(0)+4);
+  }
+  const g1=dL1(a), errs=X.map((x,i)=>Math.abs(a*x-Y[i]));
+  document.getElementById('v1L').textContent=fmt(L1(a));
+  document.getElementById('v1g').textContent=(g1>0?'+':'')+fmt(g1,2);
+  document.getElementById('v1e').textContent=fmt(Math.max(...errs),2)+' mm';
+  const m=document.getElementById('v1msg');
+  if(Math.abs(g1)<0.15){m.className='verdict good';m.textContent='기울기가 거의 0이다. 바닥에 도달했다 — 이 a가 최적의 침식 속도다.';}
+  else if(g1>0){m.className='verdict';m.textContent='기울기가 양수이므로 지금은 오르막이다. a를 줄이면 손실이 작아진다.';}
+  else {m.className='verdict';m.textContent='기울기가 음수이므로 내리막이다. a를 늘리면 손실이 작아진다.';}
+}
+
+/* ---------- 탐구 2 ---------- */
+let S2={a:2,n:0,al:1/44,hist:[2]};
+function draw2(){
+  const C={st:css('--steel'),ru:css('--rust'),mo:css('--moss'),sf:css('--ink-soft')};
+  const cv=document.getElementById('c2'); if(cv.clientWidth){
+    const {g,w,h}=setup(cv,330);
+    const lo=Math.min(-1.2,...S2.hist)-0.2, hi=Math.max(2.2,...S2.hist)+0.2;
+    const top=Math.min(70,Math.max(20,L1(lo),L1(hi)));
+    const S=frame(g,w,h,[lo,hi,0,top],'기울기 a','L(a)');
+    g.strokeStyle=C.st; g.lineWidth=2.2; g.beginPath();
+    for(let t=0;t<=300;t++){const v=lo+(hi-lo)*t/300,y=L1(v);
+      const py=S.sy(Math.min(y,top)); t?g.lineTo(S.sx(v),py):g.moveTo(S.sx(v),py);} g.stroke();
+    dot(g,S.sx(0.8),S.sy(L1(0.8)),4.5,C.mo);
+    // 경로
+    g.strokeStyle=C.ru; g.lineWidth=1.6; g.setLineDash([5,3]);
+    g.beginPath();
+    S2.hist.forEach((v,i)=>{const py=S.sy(Math.min(L1(v),top)); i?g.lineTo(S.sx(v),py):g.moveTo(S.sx(v),py);});
+    g.stroke(); g.setLineDash([]);
+    S2.hist.forEach((v,i)=>dot(g,S.sx(v),S.sy(Math.min(L1(v),top)),i===S2.hist.length-1?6:3.4,
+      i===S2.hist.length-1?C.ru:C.sf));
+    g.fillStyle=C.mo;g.font='600 11px ui-monospace,monospace';g.textAlign='center';g.textBaseline='top';
+    g.fillText('최적 0.8',S.sx(0.8),S.sy(L1(0.8))+8);
+  }
+  document.getElementById('v2a').textContent=fmt(S2.a);
+  document.getElementById('v2L').textContent=fmt(L1(S2.a));
+  document.getElementById('v2d').textContent=fmt(Math.abs(S2.a-0.8));
+  document.getElementById('v2n').textContent=S2.n;
+  const r=1-22*S2.al, m=document.getElementById('v2msg');
+  if(Math.abs(r)<1e-6){m.className='verdict good';m.textContent='α = 1/22. 갱신 배율이 0이므로 어디서 출발해도 단 한 걸음에 최적값에 도달한다.';}
+  else if(Math.abs(r)<1){m.className='verdict good';m.textContent='갱신 배율 '+r.toFixed(2)+'. |배율| < 1이므로 거리가 매 걸음 그만큼 줄어든다 → 수렴.';}
+  else if(Math.abs(r-(-1))<1e-3){m.className='verdict bad';m.textContent='α = 1/11. 갱신 배율이 정확히 −1이므로 두 값을 영원히 왕복한다. 손실이 전혀 줄지 않는다.';}
+  else {m.className='verdict bad';m.textContent='갱신 배율 '+r.toFixed(2)+'. |배율| > 1이므로 걸음마다 거리가 커진다 → 발산. 보폭이 지형보다 크다.';}
+  const tb=document.getElementById('tb2'); tb.innerHTML='';
+  S2.hist.slice(0,12).forEach((v,i)=>{
+    const tr=document.createElement('tr');
+    if(Math.abs(v-0.8)<0.01) tr.className='hit';
+    tr.innerHTML='<td>'+i+'</td><td class="num">'+fmt(v,4)+'</td><td class="num">'+fmt(dL1(v),3)+
+      '</td><td class="num">'+fmt(S2.al*dL1(v),4)+'</td><td class="num">'+fmt(L1(v),4)+'</td>';
+    tb.appendChild(tr);
+  });
+}
+function step2(){ if(S2.hist.length>40)return;
+  S2.a=S2.a-S2.al*dL1(S2.a); S2.n++; S2.hist.push(S2.a); draw2(); }
+function reset2(){ S2.a=+document.getElementById('s2a').value; S2.n=0; S2.hist=[S2.a]; draw2(); }
+
+/* ---------- 탐구 3 ---------- */
+let S3={a:2,b:1,n:0,hist:[[2,1]],std:false};
+// 표준화: z=(x-3)/sqrt(2) → L(a,b)=a^2+b^2-2*(Szy/n)a-2*ybar*b+Syy/n
+const Z=X.map(x=>(x-3)/Math.SQRT2);
+const SZY=Z.reduce((s,z,i)=>s+z*Y[i],0)/N;        // = 0.70710678*...
+const L3=(a,b,st)=>st? (a*a+b*b-2*SZY*a-2*YBAR*b+36.44/5) : L2(a,b);
+const g3a=(a,b,st)=>st? (2*a-2*SZY) : dL2a(a,b);
+const g3b=(a,b,st)=>st? (2*b-2*YBAR) : dL2b(a,b);
+const opt3=st=>st?[SZY,YBAR]:[0.5,1.1];
+function draw3(){
+  const st=S3.std, C={st:css('--steel'),ru:css('--rust'),mo:css('--moss'),sf:css('--ink-soft'),gr:css('--grid')};
+  const O=opt3(st);
+  const dom=st?[-1.2,2.6,0.2,4.0]:[-0.4,2.4,-0.6,2.2];
+  let cv=document.getElementById('c3a'); if(cv.clientWidth){
+    const {g,w,h}=setup(cv,320); const S=frame(g,w,h,dom,'a','b');
+    const Lmin=L3(O[0],O[1],st);
+    const lv=[0.05,0.2,0.6,1.5,3,6,10,16,24].map(v=>Lmin+v);
+    g.lineWidth=1.1;
+    lv.forEach((lev,k)=>{
+      g.strokeStyle=k%2? C.gr : css('--line');
+      // marching squares (간단 구현)
+      const nx=70,ny=58;
+      for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){
+        const a0=dom[0]+(dom[1]-dom[0])*i/nx, a1=dom[0]+(dom[1]-dom[0])*(i+1)/nx;
+        const b0=dom[2]+(dom[3]-dom[2])*j/ny, b1=dom[2]+(dom[3]-dom[2])*(j+1)/ny;
+        const v=[L3(a0,b0,st),L3(a1,b0,st),L3(a1,b1,st),L3(a0,b1,st)];
+        const pts=[], e=[[0,1,a0,b0,a1,b0],[1,2,a1,b0,a1,b1],[2,3,a1,b1,a0,b1],[3,0,a0,b1,a0,b0]];
+        e.forEach(([p,q,xa,ya,xb,yb])=>{
+          if((v[p]-lev)*(v[q]-lev)<0){const t=(lev-v[p])/(v[q]-v[p]);
+            pts.push([xa+(xb-xa)*t, ya+(yb-ya)*t]);}
+        });
+        if(pts.length>=2){g.beginPath();g.moveTo(S.sx(pts[0][0]),S.sy(pts[0][1]));
+          g.lineTo(S.sx(pts[1][0]),S.sy(pts[1][1]));g.stroke();}
+      }
+    });
+    // 경로
+    g.strokeStyle=C.ru; g.lineWidth=1.8; g.beginPath();
+    S3.hist.forEach((p,i)=>{i?g.lineTo(S.sx(p[0]),S.sy(p[1])):g.moveTo(S.sx(p[0]),S.sy(p[1]));});
+    g.stroke();
+    S3.hist.forEach((p,i)=>{if(i%2===0||i===S3.hist.length-1)dot(g,S.sx(p[0]),S.sy(p[1]),2.8,C.sf);});
+    dot(g,S.sx(O[0]),S.sy(O[1]),5.2,C.mo);
+    dot(g,S.sx(S3.a),S.sy(S3.b),5.6,C.st);
+    // 그래디언트 화살표
+    const ga=g3a(S3.a,S3.b,st), gb=g3b(S3.a,S3.b,st), nn=Math.hypot(ga,gb);
+    if(nn>1e-6){const k=0.3/nn;
+      g.strokeStyle=C.ru;g.lineWidth=2;g.beginPath();
+      g.moveTo(S.sx(S3.a),S.sy(S3.b));g.lineTo(S.sx(S3.a-ga*k),S.sy(S3.b-gb*k));g.stroke();}
+    g.fillStyle=C.mo;g.font='600 11px ui-monospace,monospace';g.textAlign='left';g.textBaseline='bottom';
+    g.fillText('최적 ('+O[0].toFixed(2)+', '+O[1].toFixed(2)+')',S.sx(O[0])+8,S.sy(O[1])-6);
+  }
+  cv=document.getElementById('c3b'); if(cv.clientWidth){
+    const {g,w,h}=setup(cv,320); const S=frame(g,w,h,[0,5.6,0,4.6],'노출 주차','mm');
+    const pred=x=>st? S3.a*((x-3)/Math.SQRT2)+S3.b : S3.a*x+S3.b;
+    g.strokeStyle=C.st;g.lineWidth=2.4;g.beginPath();
+    g.moveTo(S.sx(0),S.sy(pred(0)));g.lineTo(S.sx(5.6),S.sy(pred(5.6)));g.stroke();
+    g.strokeStyle=css('--moss');g.lineWidth=1.4;g.setLineDash([5,4]);g.beginPath();
+    g.moveTo(S.sx(0),S.sy(1.1));g.lineTo(S.sx(5.6),S.sy(0.5*5.6+1.1));g.stroke();g.setLineDash([]);
+    g.setLineDash([3,3]);g.strokeStyle=C.sf;g.lineWidth=1.3;
+    X.forEach((x,i)=>{g.beginPath();g.moveTo(S.sx(x),S.sy(Y[i]));g.lineTo(S.sx(x),S.sy(pred(x)));g.stroke();});
+    g.setLineDash([]);
+    X.forEach((x,i)=>dot(g,S.sx(x),S.sy(Y[i]),4.6,C.ru));
+    g.fillStyle=css('--moss');g.font='600 11px ui-monospace,monospace';g.textAlign='right';g.textBaseline='bottom';
+    g.fillText('최적 모델 y=0.5x+1.1',w-16,h-36);
+  }
+  document.getElementById('v3a').textContent=fmt(S3.a);
+  document.getElementById('v3b').textContent=fmt(S3.b);
+  document.getElementById('v3L').textContent=fmt(L3(S3.a,S3.b,st));
+  document.getElementById('v3n').textContent=S3.n;
+  const al=+document.getElementById('s3a').value, m=document.getElementById('v3msg');
+  const crit=st?1.0:0.0845;
+  if(!isFinite(S3.a)||Math.abs(S3.a)>1e3){m.className='verdict bad';m.textContent='발산했다. 학습률이 임계값보다 크다. 「처음으로」를 누르고 α를 줄여 보라.';}
+  else if(al>crit){m.className='verdict bad';m.textContent='α = '+al.toFixed(3)+' 는 임계 학습률 '+crit.toFixed(3)+'보다 크다. 에폭을 돌리면 발산한다.';}
+  else if(st){m.className='verdict good';m.textContent='표준화된 좌표에서는 등고선이 원에 가깝다. 그래디언트가 곧바로 중심을 향하므로 지그재그가 사라지고 α를 '+Math.round(crit/0.0845)+'배 크게 쓸 수 있다.';}
+  else {m.className='verdict';m.textContent='등고선이 길쭉한 타원이라 그래디언트가 최적점을 곧바로 가리키지 않는다. b 방향으로 느리게 끌려가는 지그재그를 확인하라.';}
+}
+function step3(){
+  const al=+document.getElementById('s3a').value, st=S3.std;
+  const ga=g3a(S3.a,S3.b,st), gb=g3b(S3.a,S3.b,st);
+  S3.a-=al*ga; S3.b-=al*gb; S3.n++;
+  if(S3.hist.length<400)S3.hist.push([S3.a,S3.b]);
+  draw3();
+}
+function reset3(){ const st=S3.std; S3.a=st?-0.6:2; S3.b=st?3.6:1; S3.n=0; S3.hist=[[S3.a,S3.b]]; draw3(); }
+
+/* ---------- 다항 회귀 (최소제곱, 가우스 소거) ---------- */
+function polyfit(xs,ys,deg){
+  const n=deg+1, A=[], B=[];
+  for(let i=0;i<n;i++){A.push(new Array(n).fill(0)); B.push(0);
+    for(let k=0;k<xs.length;k++){B[i]+=Math.pow(xs[k],i)*ys[k];
+      for(let j=0;j<n;j++)A[i][j]+=Math.pow(xs[k],i+j);}}
+  for(let i=0;i<n;i++){
+    let p=i; for(let r=i+1;r<n;r++) if(Math.abs(A[r][i])>Math.abs(A[p][i])) p=r;
+    [A[i],A[p]]=[A[p],A[i]]; [B[i],B[p]]=[B[p],B[i]];
+    if(Math.abs(A[i][i])<1e-12) continue;
+    for(let r=0;r<n;r++){ if(r===i) continue; const f=A[r][i]/A[i][i];
+      for(let c=i;c<n;c++)A[r][c]-=f*A[i][c]; B[r]-=f*B[i]; }
+  }
+  return B.map((v,i)=>v/A[i][i]);
+}
+const pv=(c,x)=>c.reduce((s,k,i)=>s+k*Math.pow(x,i),0);
+
+/* ---------- 탐구 4 ---------- */
+let M4='lin';
+function draw4(){
+  const C={st:css('--steel'),ru:css('--rust'),mo:css('--moss'),sf:css('--ink-soft')};
+  let f, label;
+  if(M4==='mean'){f=()=>YBAR; label='y = 2.6 (평균)';}
+  else if(M4==='lin0'){f=x=>0.8*x; label='y = 0.8x';}
+  else if(M4==='lin'){f=x=>0.5*x+1.1; label='y = 0.5x + 1.1';}
+  else {const c=polyfit(X,Y,4); f=x=>pv(c,x); label='4차 다항식';}
+  const res=X.map((x,i)=>Y[i]-f(x)), sse=res.reduce((s,e)=>s+e*e,0), r2=1-sse/SST;
+  let cv=document.getElementById('c4a'); if(cv.clientWidth){
+    const {g,w,h}=setup(cv,300); const S=frame(g,w,h,[0.4,5.6,0,5.2],'노출 주차','mm');
+    g.strokeStyle=C.mo;g.lineWidth=2.4;g.beginPath();
+    for(let t=0;t<=120;t++){const x=0.4+5.2*t/120,y=f(x);
+      const py=S.sy(Math.max(-1,Math.min(5.2,y))); t?g.lineTo(S.sx(x),py):g.moveTo(S.sx(x),py);} g.stroke();
+    g.strokeStyle=C.ru;g.lineWidth=7;g.globalAlpha=.35;
+    X.forEach((x,i)=>{g.beginPath();g.moveTo(S.sx(x),S.sy(Y[i]));g.lineTo(S.sx(x),S.sy(f(x)));g.stroke();});
+    g.globalAlpha=1;
+    X.forEach((x,i)=>dot(g,S.sx(x),S.sy(Y[i]),4.6,C.st));
+    g.fillStyle=C.mo;g.font='600 12px ui-monospace,monospace';g.textAlign='left';g.textBaseline='top';
+    g.fillText(label,S.p.l+8,16);
+  }
+  cv=document.getElementById('c4b'); if(cv.clientWidth){
+    const {g,w,h}=setup(cv,300);
+    const pad={l:52,r:14,t:26,b:34}, bw=(w-pad.l-pad.r)/2*0.52;
+    const mx=Math.max(SST,sse,0.001), sc=(h-pad.t-pad.b)/mx;
+    g.fillStyle=css('--ink-soft');g.font='600 11px system-ui,sans-serif';g.textAlign='center';g.textBaseline='top';
+    const bar=(cx,v,col,t1,t2)=>{
+      const hh=Math.max(1,v*sc);
+      g.fillStyle=col;g.fillRect(cx-bw/2,h-pad.b-hh,bw,hh);
+      g.fillStyle=css('--ink');g.font='600 13px ui-monospace,monospace';g.textBaseline='bottom';
+      g.fillText(v.toFixed(3),cx,h-pad.b-hh-6);
+      g.fillStyle=css('--ink-soft');g.font='600 11px system-ui,sans-serif';g.textBaseline='top';
+      g.fillText(t1,cx,h-pad.b+7); g.fillText(t2,cx,h-pad.b+21);
+    };
+    g.strokeStyle=css('--line');g.beginPath();g.moveTo(pad.l-18,h-pad.b);g.lineTo(w-pad.r,h-pad.b);g.stroke();
+    bar(pad.l+bw*0.9, SST, css('--ink-soft'),'SST = 2.64','평균만 쓸 때');
+    bar(pad.l+(w-pad.l-pad.r)*0.62, sse, sse<0.3?css('--moss'):css('--rust'),'SSE','우리 모델');
+    g.fillStyle=css('--ink');g.font='800 15px system-ui,sans-serif';g.textAlign='right';g.textBaseline='top';
+    g.fillText('R² = '+r2.toFixed(3), w-pad.r, 8);
+  }
+  document.getElementById('v4sse').textContent=sse.toFixed(3);
+  document.getElementById('v4r2').textContent=r2.toFixed(3);
+  document.getElementById('v4p10').textContent=f(10).toFixed(1)+' mm';
+  const m=document.getElementById('v4msg');
+  if(M4==='mean'){m.className='verdict';m.textContent='SSE = SST이므로 R² = 0. 평균 모델은 기준선 그 자체다. R²는 이 기준선과의 비교다.';}
+  else if(M4==='lin0'){m.className='verdict';m.textContent='원점을 지나게 강제하면 오차가 커진다. R² 0.530 — 변동의 절반밖에 설명하지 못한다.';}
+  else if(M4==='lin'){m.className='verdict good';m.textContent='절편을 허용한 최적 모델. R² 0.947이며 10주차 예측 6.1mm도 물리적으로 타당하다.';}
+  else {m.className='verdict bad';m.textContent='SSE = 0, R² = 1. 그러나 10주차 예측값을 보라. 다섯 점을 암기했을 뿐 경향을 배우지 못했다 — 과대적합이다.';}
+}
+
+/* ---------- 탐구 5 ---------- */
+function draw5(){
+  const deg=+document.getElementById('s5').value;
+  document.getElementById('o5').textContent=deg+'차';
+  const trX=[1,2,3,5], trY=[1.5,2.1,2.9,3.6], teX=4, teY=2.9;
+  const c=polyfit(trX,trY,deg), f=x=>pv(c,x);
+  const res=trX.map((x,i)=>trY[i]-f(x)), sse=res.reduce((s,e)=>s+e*e,0);
+  const tb=trY.reduce((s,v)=>s+v,0)/4, sst=trY.reduce((s,v)=>s+(v-tb)*(v-tb),0);
+  const r2=1-sse/sst, pred=f(teX), err=Math.abs(pred-teY);
+  const C={st:css('--steel'),ru:css('--rust'),mo:css('--moss')};
+  const cv=document.getElementById('c5'); if(cv.clientWidth){
+    const {g,w,h}=setup(cv,320); const S=frame(g,w,h,[0.6,5.6,0,5.4],'노출 주차','mm');
+    g.strokeStyle=C.mo;g.lineWidth=2.4;g.beginPath();
+    for(let t=0;t<=160;t++){const x=0.6+5*t/160,y=f(x);
+      const py=S.sy(Math.max(-0.5,Math.min(5.4,y))); t?g.lineTo(S.sx(x),py):g.moveTo(S.sx(x),py);} g.stroke();
+    g.setLineDash([3,3]);g.strokeStyle=C.ru;g.lineWidth=1.6;
+    g.beginPath();g.moveTo(S.sx(teX),S.sy(teY));g.lineTo(S.sx(teX),S.sy(Math.min(5.4,pred)));g.stroke();g.setLineDash([]);
+    trX.forEach((x,i)=>dot(g,S.sx(x),S.sy(trY[i]),5,C.st));
+    dot(g,S.sx(teX),S.sy(teY),6.4,C.ru);
+    g.strokeStyle=C.ru;g.lineWidth=1.6;g.beginPath();g.arc(S.sx(teX),S.sy(teY),10,0,6.284);g.stroke();
+    g.fillStyle=C.ru;g.font='600 11px ui-monospace,monospace';g.textAlign='center';g.textBaseline='top';
+    g.fillText('숨긴 점',S.sx(teX),S.sy(teY)+15);
+  }
+  document.getElementById('v5tr').textContent=r2.toFixed(4);
+  document.getElementById('v5p').textContent=pred.toFixed(2)+' mm';
+  document.getElementById('v5e').textContent=err.toFixed(2)+' mm';
+  const m=document.getElementById('v5msg');
+  if(deg===1){m.className='verdict good';m.textContent='훈련 R² 0.967, 검증 오차 0.29mm. 네 점을 완전히 통과하지는 못했지만, 숨긴 점을 가장 잘 맞혔다.';}
+  else if(deg===2){m.className='verdict';m.textContent='훈련 R²는 0.992로 올랐는데 검증 오차는 0.39mm로 커졌다. 이미 노이즈를 배우기 시작했다.';}
+  else {m.className='verdict bad';m.textContent='훈련 R² = 1 (네 점을 완전히 통과). 그러나 숨긴 점은 '+err.toFixed(2)+'mm나 틀렸다. 훈련 점수만 보면 속는다.';}
+}
+
+/* ---------- 탐구 6 : 사차함수 극솟값 ---------- */
+const L4=a=>a*a*a*a-3*a*a+a+4, dL4=a=>4*a*a*a-6*a+1;
+const GLOB=-1.3008, LOC=1.1309;
+let S6={a:1,n:0,hist:[1]};
+function draw6(){
+  const C={st:css('--steel'),ru:css('--rust'),mo:css('--moss'),sf:css('--ink-soft')};
+  const cv=document.getElementById('c6'); if(!cv||!cv.clientWidth)return;
+  const {g,w,h}=setup(cv,330); const S=frame(g,w,h,[-2.3,2.3,0,10],'매개변수 a','L(a)');
+  g.strokeStyle=C.st; g.lineWidth=2.6; g.beginPath();
+  for(let t=0;t<=300;t++){const v=-2.3+4.6*t/300,y=L4(v);
+    const py=S.sy(Math.min(y,10)); t?g.lineTo(S.sx(v),py):g.moveTo(S.sx(v),py);} g.stroke();
+  [[GLOB,C.mo,'전역 최솟값'],[LOC,C.ru,'지역 최솟값']].forEach(([p,col,lab])=>{
+    dot(g,S.sx(p),S.sy(L4(p)),6,col);
+    g.fillStyle=col;g.font='600 11px ui-monospace,monospace';g.textAlign='center';g.textBaseline='top';
+    g.fillText(lab+' '+L4(p).toFixed(2),S.sx(p),S.sy(L4(p))+10);
+  });
+  g.strokeStyle=C.ru; g.lineWidth=1.5; g.setLineDash([4,3]); g.beginPath();
+  S6.hist.forEach((v,i)=>{const y=Math.min(L4(v),10);
+    i?g.lineTo(S.sx(v),S.sy(y)):g.moveTo(S.sx(v),S.sy(y));}); g.stroke(); g.setLineDash([]);
+  S6.hist.forEach((v,i)=>{if(Math.abs(v)<=2.35)dot(g,S.sx(v),S.sy(Math.min(L4(v),10)),
+    i===S6.hist.length-1?6:3,i===S6.hist.length-1?C.ru:C.sf);});
+  const fin=S6.a, bad=!isFinite(fin)||Math.abs(fin)>5;
+  document.getElementById('v6a').textContent=bad?'발산':fmt(fin);
+  document.getElementById('v6L').textContent=bad?'∞':fmt(L4(fin));
+  document.getElementById('v6n').textContent=S6.n;
+  const m=document.getElementById('v6msg');
+  if(bad){m.className='verdict bad';m.textContent='발산했다. 사차함수는 바깥쪽에서 기울기가 매우 가파르다 — 멀리서 출발하거나 학습률이 크면 한 걸음에 튕겨 나간다.';}
+  else if(Math.abs(fin-GLOB)<0.05){m.className='verdict good';m.textContent='전역 최솟값에 도착했다 (a = −1.30, L = 0.49). 가장 낮은 골짜기다.';}
+  else if(Math.abs(fin-LOC)<0.05){m.className='verdict bad';m.textContent='지역 최솟값에 갇혔다 (a = 1.13, L = 2.93). 기울기는 0이지만 더 낮은 곳이 왼쪽에 있다 — 알고리즘은 그것을 알 방법이 없다.';}
+  else {m.className='verdict';m.textContent='아직 이동 중이다. 「굴려 보기」를 한 번 더 누르거나 학습률을 키워 보자.';}
+}
+function run6(){
+  const r=+document.getElementById('s6r').value;
+  for(let i=0;i<120;i++){
+    if(!isFinite(S6.a)||Math.abs(S6.a)>1e4)break;
+    S6.a=S6.a-r*dL4(S6.a); S6.n++;
+    if(S6.hist.length<400)S6.hist.push(S6.a);
+  }
+  draw6();
+}
+function reset6(){S6.a=+document.getElementById('s6a').value;S6.n=0;S6.hist=[S6.a];draw6();}
+
+/* ---------- 탐구 7 : 손실함수 3종 시뮬레이터 ---------- */
+const F7=[
+ {L:a=>11*a*a-17.6*a+7.288, d:a=>22*a-17.6, dom:[-0.6,2.6], ymax:18,
+  mins:[{a:0.8,t:'최솟값'}], crit:2/22, lo:-2, hi:3, st:0.05, rmax:0.14, r0:0.02, a0:2},
+ {L:a=>a*a*a*a-3*a*a+a+4, d:a=>4*a*a*a-6*a+1, dom:[-2.3,2.3], ymax:10,
+  mins:[{a:-1.3008,t:'전역'},{a:1.1309,t:'지역'}], crit:null, lo:-2.3, hi:2.3, st:0.05, rmax:0.1, r0:0.02, a0:1},
+ {L:a=>a*Math.sin(a)+a*a/5+0.5*a+7, d:a=>Math.sin(a)+a*Math.cos(a)+0.4*a+0.5, dom:[-6,12], ymax:36,
+  mins:[{a:-4.6353,t:'전역'},{a:-0.2109},{a:4.4110},{a:10.6281}], crit:null, lo:-5, hi:11, st:0.1,
+  rmax:0.3, r0:0.05, a0:7}
+];
+let S7={f:0,a:2,n:0,path:[2]};
+const d2of=(f,a)=>{const h=1e-4;return (F7[f].d(a+h)-F7[f].d(a-h))/(2*h);};
+function draw7(){
+  const F=F7[S7.f], C={st:css('--steel'),ru:css('--rust'),mo:css('--moss'),sf:css('--ink-soft')};
+  const cv=document.getElementById('c7');
+  if(cv&&cv.clientWidth){
+    const {g,w,h}=setup(cv,310); const S=frame(g,w,h,[F.dom[0],F.dom[1],0,F.ymax],'매개변수 a','L(a)');
+    g.strokeStyle=C.st; g.lineWidth=2.5; g.beginPath();
+    for(let t=0;t<=360;t++){const v=F.dom[0]+(F.dom[1]-F.dom[0])*t/360,y=F.L(v);
+      const py=S.sy(Math.min(Math.max(y,0),F.ymax)); t?g.lineTo(S.sx(v),py):g.moveTo(S.sx(v),py);} g.stroke();
+    F.mins.forEach(m=>{const col=m.t==='지역'?C.ru:C.mo;
+      dot(g,S.sx(m.a),S.sy(F.L(m.a)),m.t?6:4.5,col);
+      if(m.t){g.fillStyle=col;g.font='600 11px ui-monospace,monospace';g.textAlign='center';g.textBaseline='top';
+        g.fillText(m.t+' '+F.L(m.a).toFixed(2),S.sx(m.a),S.sy(F.L(m.a))+9);}});
+    g.strokeStyle=C.ru;g.lineWidth=1.4;g.setLineDash([4,3]);g.beginPath();
+    S7.path.forEach((v,i)=>{const y=Math.min(Math.max(F.L(v),0),F.ymax);
+      i?g.lineTo(S.sx(v),S.sy(y)):g.moveTo(S.sx(v),S.sy(y));});g.stroke();g.setLineDash([]);
+    S7.path.forEach((v,i)=>{if(v>=F.dom[0]&&v<=F.dom[1])
+      dot(g,S.sx(v),S.sy(Math.min(Math.max(F.L(v),0),F.ymax)),i===S7.path.length-1?6:3,
+        i===S7.path.length-1?C.ru:C.sf);});
+  }
+  const a=S7.a, bad=!isFinite(a)||Math.abs(a)>1e4, L=F.L(a), gr=F.d(a);
+  document.getElementById('v7a').textContent=bad?'발산':fmt(a);
+  document.getElementById('v7L').textContent=bad?'∞':fmt(L);
+  document.getElementById('v7g').textContent=bad?'∞':fmt(gr,2);
+  const d2=F.crit?22:d2of(S7.f,a), crit=F.crit||(d2>0?2/d2:null);
+  document.getElementById('v7c').textContent=crit?fmt(crit,3):'—';
+  const al=+document.getElementById('s7r').value, m=document.getElementById('v7msg');
+  if(bad){m.className='verdict bad';m.textContent='발산했다. 학습률이 임계값보다 크거나, 기울기가 매우 가파른 지점에서 출발했다.';}
+  else if(Math.abs(gr)<0.01){
+    const near=F.mins.reduce((p,q)=>Math.abs(q.a-a)<Math.abs(p.a-a)?q:p);
+    if(near.t==='지역'){m.className='verdict bad';
+      m.textContent='기울기가 0이 되어 멈췄다. 그런데 여기는 지역 최솟값이다. 더 낮은 골짜기가 왼쪽에 있지만 알고리즘은 그것을 알 수 없다.';}
+    else {m.className='verdict good';m.textContent='기울기가 0에 가깝다. 손실 '+fmt(L)+'인 골짜기 바닥에 도착했다.';}
+  }
+  else if(crit&&al>crit){m.className='verdict bad';
+    m.textContent='현재 지점의 임계 학습률은 '+fmt(crit,3)+'이다. 지금 학습률 '+al.toFixed(3)+'로는 걸음이 지나쳐 손실이 커진다.';}
+  else {m.className='verdict';
+    m.textContent='걸음 '+S7.n+'회, 기울기 '+fmt(gr,2)+'. 기울기의 '+(gr>0?'반대쪽(왼쪽)':'반대쪽(오른쪽)')+'으로 이동하는 중이다.';}
+  const tb=document.getElementById('tb7'); tb.innerHTML='';
+  S7.path.slice(-14).forEach((v,i)=>{
+    const n0=S7.path.length-Math.min(14,S7.path.length)+i;
+    const tr=document.createElement('tr');
+    const at=F.mins.some(mn=>Math.abs(mn.a-v)<0.01);
+    if(at)tr.className='hit';
+    tr.innerHTML='<td>'+n0+'</td><td class="num">'+fmt(v,4)+'</td><td class="num">'+fmt(F.L(v),4)+
+      '</td><td class="num">'+fmt(F.d(v),3)+'</td>';
+    tb.appendChild(tr);});
+}
+function step7(k){
+  const al=+document.getElementById('s7r').value, F=F7[S7.f];
+  for(let i=0;i<k;i++){
+    if(!isFinite(S7.a)||Math.abs(S7.a)>1e4)break;
+    S7.a=S7.a-al*F.d(S7.a); S7.n++;
+    if(S7.path.length<600)S7.path.push(S7.a);
+  }
+  draw7();
+}
+function reset7(){S7.a=+document.getElementById('s7a').value;S7.n=0;S7.path=[S7.a];draw7();}
+function setF7(i){
+  S7.f=i; const F=F7[i];
+  const sa=document.getElementById('s7a'), sr=document.getElementById('s7r');
+  sa.min=F.lo; sa.max=F.hi; sa.step=F.st; sa.value=F.a0;
+  sr.max=F.rmax; sr.value=F.r0;
+  document.getElementById('o7a').textContent=(+F.a0).toFixed(2);
+  document.getElementById('o7r').textContent=(+F.r0).toFixed(3);
+  reset7();
+}
+
+/* ---------- 탭 & 이벤트 ---------- */
+const tabs=[...document.querySelectorAll('[role=tab]')];
+tabs.forEach(t=>t.addEventListener('click',()=>{
+  tabs.forEach(o=>{o.setAttribute('aria-selected',String(o===t));
+    document.getElementById(o.getAttribute('aria-controls')).hidden=(o!==t);});
+  window.scrollTo({top:0,behavior:'instant'}); redrawAll();
+  if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise();
+}));
+document.getElementById('s1').addEventListener('input',draw1);
+document.querySelector('[data-a="0.8"]').addEventListener('click',()=>{
+  document.getElementById('s1').value=0.8; draw1();});
+document.getElementById('p2a').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  [...e.currentTarget.children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  S2.al=+b.dataset.al; reset2();});
+document.getElementById('s2a').addEventListener('input',e=>{
+  document.getElementById('o2a').textContent=(+e.target.value).toFixed(1); reset2();});
+document.getElementById('b2step').addEventListener('click',step2);
+document.getElementById('b2run').addEventListener('click',()=>{for(let i=0;i<10;i++)step2();});
+document.getElementById('b2reset').addEventListener('click',reset2);
+document.getElementById('s3a').addEventListener('input',e=>{
+  document.getElementById('o3a').textContent=(+e.target.value).toFixed(3); draw3();});
+document.getElementById('b3step').addEventListener('click',step3);
+document.getElementById('b3run').addEventListener('click',()=>{for(let i=0;i<50;i++)step3();});
+document.getElementById('b3reset').addEventListener('click',reset3);
+document.getElementById('ck3').addEventListener('change',e=>{
+  S3.std=e.target.checked;
+  document.getElementById('s3a').max=S3.std?1:0.1;
+  document.getElementById('s3a').step=S3.std?0.02:0.002;
+  document.getElementById('s3a').value=S3.std?0.3:0.02;
+  document.getElementById('o3a').textContent=(S3.std?0.3:0.02).toFixed(3);
+  reset3();});
+document.getElementById('c3a').addEventListener('click',e=>{
+  const r=e.currentTarget.getBoundingClientRect();
+  const dom=S3.std?[-1.2,2.6,0.2,4.0]:[-0.4,2.4,-0.6,2.2];
+  const p={l:44,r:12,t:14,b:30};
+  const a=dom[0]+(e.clientX-r.left-p.l)/(r.width-p.l-p.r)*(dom[1]-dom[0]);
+  const b=dom[2]+(r.height-p.b-(e.clientY-r.top))/(r.height-p.t-p.b)*(dom[3]-dom[2]);
+  if(a>dom[0]&&a<dom[1]&&b>dom[2]&&b<dom[3]){S3.a=a;S3.b=b;S3.n=0;S3.hist=[[a,b]];draw3();}});
+document.getElementById('p4m').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  [...e.currentTarget.children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  M4=b.dataset.m; draw4();});
+document.getElementById('s5').addEventListener('input',draw5);
+document.getElementById('s6a').addEventListener('input',e=>{
+  document.getElementById('o6a').textContent=(+e.target.value).toFixed(2); reset6();});
+document.getElementById('s6r').addEventListener('input',e=>{
+  document.getElementById('o6r').textContent=(+e.target.value).toFixed(3); draw6();});
+document.getElementById('b6run').addEventListener('click',run6);
+document.getElementById('b6reset').addEventListener('click',reset6);
+document.getElementById('c6').addEventListener('click',e=>{
+  const r=e.currentTarget.getBoundingClientRect(), p={l:44,r:12};
+  const a=-2.3+(e.clientX-r.left-p.l)/(r.width-p.l-p.r)*4.6;
+  if(a>-2.3&&a<2.3){document.getElementById('s6a').value=a.toFixed(2);
+    document.getElementById('o6a').textContent=a.toFixed(2); reset6();}});
+
+document.getElementById('p7f').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  [...e.currentTarget.children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  setF7(+b.dataset.f);});
+document.getElementById('s7a').addEventListener('input',e=>{
+  document.getElementById('o7a').textContent=(+e.target.value).toFixed(2); reset7();});
+document.getElementById('s7r').addEventListener('input',e=>{
+  document.getElementById('o7r').textContent=(+e.target.value).toFixed(3); draw7();});
+document.getElementById('b7step').addEventListener('click',()=>step7(1));
+document.getElementById('b7run').addEventListener('click',()=>step7(20));
+document.getElementById('b7reset').addEventListener('click',reset7);
+document.getElementById('c7').addEventListener('click',e=>{
+  const F=F7[S7.f], r=e.currentTarget.getBoundingClientRect(), p={l:44,r:12};
+  const a=F.dom[0]+(e.clientX-r.left-p.l)/(r.width-p.l-p.r)*(F.dom[1]-F.dom[0]);
+  if(a>F.dom[0]&&a<F.dom[1]){
+    const sa=document.getElementById('s7a');
+    sa.value=Math.min(Math.max(a,+sa.min),+sa.max);
+    document.getElementById('o7a').textContent=(+sa.value).toFixed(2); reset7();}});
+
+function redrawAll(){draw1();draw2();draw3();draw4();draw5();draw6();draw7();}
+window.addEventListener('resize',()=>{clearTimeout(window.__rt);window.__rt=setTimeout(redrawAll,120);});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+document.fonts&&document.fonts.ready.then(redrawAll);
+redrawAll();
+</script>

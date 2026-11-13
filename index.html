@@ -1,0 +1,149 @@
+<!DOCTYPE html><html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI·융합교육 교사연구회 자료실 · AI-DIVE</title>
+<meta name="description" content="대전대신고등학교 AI·융합교육 교사연구회(AI-DIVE)의 다교과 융합 수업 자료. 경사하강법 3차시 수업자료와 k-NN 스마트 화분 실습실.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Gothic+A1:wght@500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --paper:#FBFAF7; --ink:#1A1A18; --ink2:#5F5D56; --rule:#D9D5CB; --rule2:#EDE9E0;
+  --accent:#7B2D26; --link:#1B3A5C; --panel:#FFFEFB;
+  --serif:'Noto Serif KR',Georgia,serif; --sans:'Gothic A1','Malgun Gothic',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --paper:#15171A; --ink:#E7E4DD; --ink2:#A09C92; --rule:#2F3338; --rule2:#23262A;
+  --accent:#D98B74; --link:#8FB8DE; --panel:#1A1D21; color-scheme:dark;
+}}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:16.5px;
+  line-height:1.9;margin:0}
+.wrap{max-width:1000px;margin:0 auto;padding-left:max(18px,env(safe-area-inset-left,0px));
+  padding-right:max(18px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-weight:700;line-height:1.35;margin:0;text-wrap:balance}
+p{margin:0 0 14px;max-width:720px}
+a{color:var(--link)}
+header{border-bottom:2px solid var(--ink);padding-block:44px 26px}
+.eyebrow{font-family:var(--sans);font-size:11.5px;letter-spacing:.16em;color:var(--ink2)}
+h1{font-size:clamp(27px,5vw,40px);letter-spacing:-.02em;margin:14px 0 16px}
+.lede{font-size:17px;max-width:680px}
+.meta{font-family:var(--sans);font-size:12.5px;color:var(--ink2);margin-top:20px;
+  padding-top:14px;border-top:1px solid var(--rule);max-width:720px}
+section{padding-block:34px}
+h2{font-size:21px;margin:0 0 6px;padding-top:16px;border-top:1px solid var(--ink)}
+h2 + p.sub{font-family:var(--sans);font-size:13.5px;color:var(--ink2);margin-bottom:22px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:28px 24px;margin:20px 0}
+@media (max-width:720px){.cards{grid-template-columns:1fr}}
+.card{min-width:0;text-decoration:none;display:block}
+.card img{display:block;width:100%;height:auto;border:1px solid var(--rule);margin-bottom:12px}
+.card:hover img{border-color:var(--link)}
+.card b{display:block;font-family:var(--sans);font-size:15.5px;color:var(--ink);margin-bottom:5px}
+.card:hover b{color:var(--link)}
+.card small{display:block;font-family:var(--sans);font-size:13px;color:var(--ink2);line-height:1.6}
+.card .go{display:inline-block;margin-top:8px;font:500 11.5px/1 var(--mono);color:var(--link)}
+table{border-collapse:collapse;width:100%;font-family:var(--sans);font-size:14px;margin:16px 0}
+th,td{padding:8px 12px;text-align:left;border:0}
+th:last-child,td:last-child{text-align:right;white-space:nowrap}
+thead th{border-top:1.5px solid var(--ink);border-bottom:1px solid var(--ink);font-weight:700}
+tbody td{border-bottom:1px solid var(--rule2)}
+tbody tr:last-child td{border-bottom:1.5px solid var(--ink)}
+.note{font-size:14.5px;color:var(--ink2);border-left:2px solid var(--rule);padding:2px 0 2px 16px;
+  margin:20px 0;max-width:720px}
+footer{border-top:1px solid var(--ink);padding-block:26px 44px;font-family:var(--sans);
+  font-size:12.5px;color:var(--ink2)}
+footer p{max-width:720px}
+</style></head><body>
+
+<header><div class="wrap">
+  <div class="eyebrow">대전대신고등학교 · 2026 AI·융합교육 교사연구회</div>
+  <h1>AI-DIVE 수업 자료실</h1>
+  <p class="lede">역사·국어·정보·수학·과학 일곱 교과가 하나의 재난 데이터를 이어받아 분석하는
+  14차시 융합 수업입니다. 앞 교과의 산출물이 다음 교과의 입력이 되고, 마지막에 예측 모델과
+  점검 권고로 끝납니다. 그중 공개 가능한 자료를 모았습니다.</p>
+  <div class="meta">AI-DIVE (AI-Data, Inquiry, Value, Education) · TPACK-AI와 AI-IBL 적용 ·
+  한국과학창의재단 2026년 AI·융합교육 교사연구회</div>
+</div></header>
+
+<main class="wrap">
+
+<section>
+  <h2>바로 열어 보는 수업 페이지</h2>
+  <p class="sub">둘 다 설치 없이 브라우저에서 바로 돌아갑니다. 계산은 모두 학생 기기 안에서 일어납니다.</p>
+  <div class="cards">
+    <a class="card" href="gradient-descent/">
+      <img src="gradient-descent/img/banner.jpg" alt="경사하강법 탐구실">
+      <b>경사하강법 탐구실 · 수학 C (13~15차시)</b>
+      <small>손실함수와 경사하강법, 결정계수로 모델을 검증하는 3차시. 탐구 도구 일곱 개와
+      극솟값·평탄 구간·과대적합을 다룬 부록이 함께 들어 있습니다.</small>
+      <span class="go">열기 →</span>
+    </a>
+    <a class="card" href="plant-knn/">
+      <img src="gradient-descent/img/t_plant.jpg" alt="k-NN 스마트 화분 실습실">
+      <b>k-NN 스마트 화분 실습실 · 융합프로젝트 8회차</b>
+      <small>k-NN을 손으로 만들어 식물의 적정 생장 조건을 찾고, 그 판정을 펌프와 식물등 제어로
+      옮깁니다. 회귀와 분류를 견주어 보는 연계 자료입니다.</small>
+      <span class="go">열기 →</span>
+    </a>
+  </div>
+  <div class="note">두 페이지는 서로 짝입니다. 경사하강법 쪽은 <b>연속값을 예측</b>하고 손실을 미분해
+  매개변수를 찾습니다. 화분 쪽은 <b>상태를 분류</b>하고 가장 닮은 기록에 투표합니다.
+  검증 지표도 결정계수와 혼동행렬로 갈라집니다.</div>
+</section>
+
+<section>
+  <h2>내려받는 자료</h2>
+  <p class="sub">한글 문서는 맑은 고딕 기준으로 조판했습니다. 학교 양식에 맞춰 고쳐 쓰셔도 됩니다.</p>
+  <table>
+    <thead><tr><th>자료</th><th>내용</th><th>파일</th></tr></thead>
+    <tbody>
+      <tr><td>수업지도안</td><td>13~15차시 세안. 도입·전개·정리, 평가 루브릭, 참고 자료</td>
+        <td><a href="materials/수업지도안_경사하강법_3차시.hwpx">hwpx</a> ·
+            <a href="materials/수업지도안_경사하강법_3차시.html">html</a></td></tr>
+      <tr><td>활동지 (학생용)</td><td>활동 0~11. 손계산, 시뮬레이터 실험, 신뢰도 리포트</td>
+        <td><a href="materials/활동지_학생용.hwpx">hwpx</a> ·
+            <a href="materials/활동지_학생용.html">html</a></td></tr>
+      <tr><td>활동지 (교사용)</td><td>모둠 A~F 정답표, 오개념 대응표, 시간 배분</td>
+        <td><a href="materials/활동지_교사용(정답·지도).hwpx">hwpx</a> ·
+            <a href="materials/활동지_교사용(정답·지도).html">html</a></td></tr>
+      <tr><td>수업 PPT</td><td>51슬라이드. 발표자 노트 47개 포함</td>
+        <td><a href="materials/수업PPT_경사하강법_3차시.pptx">pptx</a></td></tr>
+      <tr><td>Colab 노트북</td><td>MSE·편미분·경사하강·표준화·다변수·과대적합·모멘텀·조기 종료</td>
+        <td><a href="materials/경사하강법_실습_학생용.ipynb">학생용</a> ·
+            <a href="materials/경사하강법_실습_교사용(정답).ipynb">교사용</a></td></tr>
+      <tr><td>데이터</td><td>5주 손계산용, 24주 다변수 실습용 (가상 센서)</td>
+        <td><a href="materials/data/erosion_core5.csv">core5</a> ·
+            <a href="materials/data/erosion_sensor24.csv">sensor24</a></td></tr>
+      <tr><td>융합프로젝트 PPT</td><td>센싱 데이터를 활용한 인공지능 프로젝트 (식물 환경 진단)</td>
+        <td><a href="materials/3-1_센싱 데이터를 활용한 인공지능 프로젝트.pptx">pptx</a></td></tr>
+      <tr><td>그래프 원본</td><td>수업 자료에 쓰인 계산 결과 그래프 17종</td>
+        <td><a href="materials/figures/">figures</a></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>수업 설계</h2>
+  <p class="sub">14차시 파이프라인에서 이 저장소가 담은 구간</p>
+  <table>
+    <thead><tr><th>차시</th><th>교과</th><th>산출물</th></tr></thead>
+    <tbody>
+      <tr><td>1~2</td><td>역사</td><td>하천 재난 연표와 원인 범주표</td></tr>
+      <tr><td>3~4</td><td>국어</td><td>보도 키워드 CSV</td></tr>
+      <tr><td>5~6</td><td>정보</td><td>정제된 말뭉치</td></tr>
+      <tr><td>7~8</td><td>수학 A</td><td>TF-IDF 가중치 행렬</td></tr>
+      <tr><td>9~10</td><td>과학</td><td>탄산화 메커니즘과 정규화 데이터셋</td></tr>
+      <tr><td>11~12</td><td>수학 B</td><td>센서 실측 시계열</td></tr>
+      <tr><td><b>13~15</b></td><td><b>수학 C</b></td><td><b>침식 예측 모델과 신뢰도 리포트 (이 저장소)</b></td></tr>
+    </tbody>
+  </table>
+</section>
+
+</main>
+
+<footer><div class="wrap">
+  <p>대전대신고등학교 AI·융합교육 교사연구회 (AI-DIVE) · 수학 C 수업자 하진수 ·
+  한국과학창의재단 2026년 AI·융합교육 교사연구회 지원</p>
+  <p>수업 자료는 출처를 밝히면 자유롭게 쓰고 고치실 수 있습니다 (CC BY-NC-SA 4.0).
+  데이터는 수업용으로 생성한 가상 센서 자료이며 실제 구조물 진단에 쓸 수 없습니다.</p>
+</div></footer>
+</body></html>
