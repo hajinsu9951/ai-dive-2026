@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>학생 우수 사례 보고서 · AI-DIVE</title>
+<meta name="description" content="AI-DIVE 수업에서 다듬은 데이터→수학 모델→검증→제안 흐름을 정규 수업과 지역 문제 탐구로 넓힌 학생 사례 보고서">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#F7F9FB;--navy:#14213D;--blue:#1F4E79;--orange:#F77F00;--orange-ink:#A84F00;--orange-soft:#FFF3E4;--green-ink:#14663B;--green-soft:#D5F5E3;--text:#1a1a2e;--sub:#4A5562;--line:#DDE7F0}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Pretendard','Malgun Gothic',sans-serif;line-height:1.65;word-break:keep-all}
+a{color:var(--blue)}
+.top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:10px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.top a{font-weight:700;text-decoration:none;font-size:14px}.top .logo{color:var(--navy);font-weight:900;margin-right:auto}
+.wrap{max-width:1080px;margin:0 auto;padding:22px 16px 60px}
+h1{font-size:clamp(26px,4vw,36px);margin:6px 0 6px;color:var(--navy);letter-spacing:-.5px}
+.lead{color:var(--sub);margin:0 0 6px}
+.note{font-size:13.5px;color:var(--sub);background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+h2{font-size:21px;color:var(--navy);margin:34px 0 4px;border-left:5px solid var(--orange);padding-left:10px}
+h2+p{color:var(--sub);margin:0 0 12px;font-size:14.5px}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
+.toc a{font-size:13px;font-weight:700;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 11px;text-decoration:none;color:var(--navy)}
+article{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0;display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:16px}
+article.nothumb{grid-template-columns:1fr}
+article:target{outline:3px solid var(--orange);outline-offset:2px}
+.thumb img{width:100%;border-radius:10px;border:1px solid var(--line);display:block}
+.thumb small{display:block;font-size:12px;color:var(--sub);margin-top:4px}
+.kpi{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;background:var(--navy);color:#fff;border-radius:10px;padding:16px;min-height:150px}
+.kpi b{font-size:30px;line-height:1.1;letter-spacing:-.5px}.kpi span{font-size:13px;color:#C9D3EA}
+h3{margin:0 0 4px;font-size:19px;color:var(--navy)}
+.tags{margin:0 0 8px}.tag{display:inline-block;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--orange-soft);color:var(--orange-ink);margin:2px 4px 2px 0}
+.tag.g{background:var(--green-soft);color:var(--green-ink)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{width:118px;text-align:left;vertical-align:top;color:var(--navy);padding:6px 8px 6px 0;white-space:nowrap}
+td{padding:6px 0;border-bottom:1px solid #EEF2F6}
+tr:last-child td{border-bottom:0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btns a{font-size:14px;font-weight:800;text-decoration:none;border-radius:9px;padding:7px 13px;background:var(--navy);color:#fff}
+.btns a.o{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+iframe{width:100%;height:520px;border:1px solid var(--line);border-radius:10px;margin-top:10px;background:#fff}
+@media (max-width:720px){article{grid-template-columns:1fr}th{width:88px;white-space:normal}iframe{height:420px}}
+</style></head>
+<body>
+<nav class="top"><a class="logo" href="../">AI-DIVE · 재난, 데이터로 읽다</a><a href="../#cases">← 수업 아카이브의 학생 사례</a><a href="#regular">정규 수업 전이</a><a href="#archive">우리 동네 AI 모델</a><a href="#web">학생 웹페이지</a></nav>
+<main class="wrap">
+<h1>학생 우수 사례 보고서</h1>
+<p class="lead">AI-DIVE에서 다듬은 <b>데이터 → 수학 모델 → 검증 → 제안</b> 흐름이 정규 수업과 지역 문제 탐구에서 어떻게 이어졌는지, 학생 보고서의 핵심을 정리했습니다.</p>
+<p class="note">학생 이름·학번은 싣지 않습니다. 보고서 원문은 학교 계정 클래스룸에 보관하며, 공개용 그림은 이름이 없는 부분만 잘라 실었습니다. 학생이 만든 웹페이지는 원본 그대로 열어 볼 수 있습니다.</p>
+<div class="toc"><a href="#rain3h">3시간 뒤 비 예측</a><a href="#leak1h">누전 1시간 예보</a><a href="#drain">빗물받이 우선순위</a><a href="#transformer">변압기 과부하</a><a href="#firesensor">화재예방센서 이상 탐지</a><a href="#rainstore">임시 빗물저류 후보지</a><a href="#cmcs">안전 통학경로</a><a href="#poisson">통학로 위험 포아송 회귀</a><a href="#quake">지진 대피소 배정</a><a href="#aed">AED 골든타임</a></div>
+
+<h2 id="regular">정규 수업으로 전이 — 2026 인공지능 수학 1-1·1-2 프로젝트</h2>
+<p>2학년 105명 제출작 가운데 실제 데이터 출처, 수학적 모델, 정량 평가, 한계 고백, 구체적 제안을 모두 갖춘 작품입니다.</p>
+
+<article id="rain3h"><div class="kpi"><b>AUC 0.930</b><span>F1 0.679 · 정확도 0.928 (시험 2015)</span></div><div>
+<h3>3시간 뒤, 대전에 비가 올까?</h3><div class="tags"><span class="tag">재난·기상</span><span class="tag g">로지스틱 회귀 · 신경망</span></div>
+<table><tr><th>탐구 질문</th><td>지금의 기상 관측값으로 3시간 뒤 대전의 강수 여부를 예측할 수 있는가?</td></tr>
+<tr><th>데이터</th><td>기상청 ASOS 대전 시간자료 26,280행 — 공식 일강수량과 100% 대조해 검증한 뒤 3시간 간격 8,757표본으로 구성</td></tr>
+<tr><th>수학·AI 모델</th><td>로지스틱 회귀와 12-8-1 신경망을 직접 구현</td></tr>
+<tr><th>검증 결과</th><td>시험(2015) 정확도 0.928 · F1 0.679 · AUC 0.930</td></tr>
+<tr><th>스스로 밝힌 한계</th><td>새로 시작하는 비는 재현율이 10%에 그친다 — 지속되는 비와 시작되는 비를 구분해야 함</td></tr></table></div></article>
+
+<article id="leak1h"><div class="kpi"><b>헛경고 −40%</b><span>145회 → 87회 · F1 0.710</span></div><div>
+<h3>누전 1시간 예보 AI</h3><div class="tags"><span class="tag">재난·전기화재</span><span class="tag g">경사하강법 퍼셉트론</span></div>
+<table><tr><th>탐구 질문</th><td>센서 값으로 1시간 뒤 누전 위험을 미리 알릴 수 있는가?</td></tr>
+<tr><th>데이터</th><td>대전광역시 재난안전 전기·화재 센서 데이터(센서 181개, 251,862시간)</td></tr>
+<tr><th>정답 기준</th><td>법정 기준(누설전류 1mA)을 정답으로 삼음</td></tr>
+<tr><th>수학·AI 모델</th><td>경사하강법으로 학습하는 퍼셉트론</td></tr>
+<tr><th>검증 결과</th><td>F1 0.710, 헛경고 145회 → 87회(40% 감소)</td></tr>
+<tr><th>산출</th><td>판정 웹앱 완성</td></tr></table></div></article>
+
+<article id="drain"><div class="kpi"><b>오경보 13.1%</b><span>33.0% → 13.1% · 재현율 유지</span></div><div>
+<h3>통학로 빗물받이 정비 우선순위</h3><div class="tags"><span class="tag">재난·침수</span><span class="tag g">로지스틱 분류기(L2)</span></div>
+<table><tr><th>탐구 질문</th><td>어느 빗물받이부터 정비해야 통학로 침수를 줄일 수 있는가?</td></tr>
+<tr><th>데이터</th><td>HEC-22 측구식·SWMM 격자 포집식으로 만든 모의 조건 2,880행</td></tr>
+<tr><th>수학·AI 모델</th><td>로지스틱 분류기(L2 정규화, 1,200회 학습)</td></tr>
+<tr><th>검증 결과</th><td>재현율을 유지한 채 오경보 33.0% → 13.1%</td></tr>
+<tr><th>스스로 밝힌 한계</th><td>모든 수치가 모의실험 결과임을 명시</td></tr></table></div></article>
+
+<article id="transformer"><div class="kpi"><b>재현율 0.674</b><span>다음 해 여름 · 정확도 0.815</span></div><div>
+<h3>폭염 속 노후 아파트 변압기 과부하 예측</h3><div class="tags"><span class="tag">재난·폭염</span><span class="tag g">행렬곱 · 편미분 경사하강법</span></div>
+<table><tr><th>탐구 질문</th><td>폭염일에 노후 단지 변압기가 과부하될 날을 미리 알 수 있는가?</td></tr>
+<tr><th>데이터</th><td>AI 허브 전력소비 데이터(449가구 2년)로 가상 단지 7,320일 표본 구성</td></tr>
+<tr><th>수학·AI 모델</th><td>행렬곱과 편미분으로 유도한 경사하강법</td></tr>
+<tr><th>검증 결과</th><td>다음 해 여름 평가 정확도 0.815, 재현율 0.674</td></tr>
+<tr><th>스스로 찾은 함정</th><td>'정확도 99%·재현율 0%' — 드문 사건에서 정확도만 보면 안 된다</td></tr></table></div></article>
+
+<article id="firesensor"><div class="kpi"><b>재현율 96.4%</b><span>정밀도 98.2% (시험)</span></div><div>
+<h3>대전 화재예방센서 이상 탐지</h3><div class="tags"><span class="tag">재난·화재</span><span class="tag g">로지스틱 회귀</span></div>
+<table><tr><th>탐구 질문</th><td>전기 측정값에서 화재 위험 이상 신호를 골라낼 수 있는가?</td></tr>
+<tr><th>데이터</th><td>대전 스마트시티 챌린지 전기측정 50,000행</td></tr>
+<tr><th>수학·AI 모델</th><td>로지스틱 회귀, 검증 자료로 임계값 선택</td></tr>
+<tr><th>검증 결과</th><td>시험 재현율 96.4%, 정밀도 98.2%</td></tr>
+<tr><th>스스로 밝힌 한계</th><td>정답이 실제 화재가 아닌 경보 단계라는 점</td></tr></table></div></article>
+
+<h2 id="archive">「우리 동네를 데이터로 읽다」 지역 문제 AI 모델 — 안전·재난 우수작</h2>
+<p>학생이 직접 지역 문제를 고르고 공공데이터로 수학 모델을 세운 아카이브에서 안전·재난 주제를 골랐습니다.</p>
+
+<article id="rainstore"><div class="thumb"><img src="img/rainstore.jpg" alt="보고서 표지 — 집중호우 취약지역 임시 빗물저류 후보지 우선순위 추천 AI 모델" loading="lazy"><small>보고서 표지(이름 부분 제외)</small></div><div>
+<h3>집중호우 취약지역 임시 빗물저류 후보지 우선순위 추천 AI</h3><div class="tags"><span class="tag">재난·침수</span><span class="tag g">z-점수 · K-평균</span></div>
+<table><tr><th>탐구 질문</th><td>도심 침수를 배수시설 확충이 아닌 공공공간의 방재적 재배치 문제로 다시 보고, 대전 서구 공원 140곳·고교 17곳을 임시 빗물저류 후보지로 분석</td></tr>
+<tr><th>데이터</th><td>공공데이터포털 공원현황·고등학교 위치·자연재해위험지구·주민등록인구, 기상청 일강수량. 좌표가 없는 부분은 행정동 기반 위험접근성 등급으로 대체</td></tr>
+<tr><th>탐구 과정</th><td>단위가 다른 변수를 하나의 점수로 합치는 방법을 스스로 묻고 z-점수 표준화를 도출. 운동장 면적 자료가 없자 완전모델에서 빼고 보조점수로 분리</td></tr>
+<tr><th>수학적 원리</th><td>우선순위 지수 R = 0.35·z(위험접근성) + 0.35·z(면적) + 0.20·z(인구) − 0.10·z(이용제약)을 특징벡터와 가중치벡터의 내적으로 이해. K-평균 목적함수 J = ΣΣ‖x − 중심‖²</td></tr>
+<tr><th>검증</th><td>실루엣 0.395, 군집 내 제곱합 230.955. 분리도가 뚜렷하지 않아 예측 모델이 아닌 '1차 후보지 선별 도구'로 정직하게 자리매김</td></tr></table></div></article>
+
+<article id="cmcs"><div class="thumb"><img src="img/cmcs.jpg" alt="보고서 요약 — 어린이 이동제약점수 기반 안전 통학경로 추천" loading="lazy"><small>보고서 요약 부분</small></div><div>
+<h3>어린이 이동제약점수(CMCS) 기반 안전 통학경로 추천 AI</h3><div class="tags"><span class="tag">안전·통학</span><span class="tag g">그래프 · RCSP · ACO</span></div>
+<table><tr><th>탐구 질문</th><td>가장 짧은 길이 늘 안전한 길은 아니다 — 대전 보행 도로망에서 위험을 최소화하는 통학경로를 추천할 수 있는가?</td></tr>
+<tr><th>데이터</th><td>TAAS 어린이 사고 다발지역, 신호등·횡단보도·과속방지턱·어린이보호구역, OSMnx 보행 도로망(노드 48,767·엣지 139,634)</td></tr>
+<tr><th>탐구 과정</th><td>Dijkstra·Pulse를 제안했으나 연산량 문제로 ACO-Pareto RCSP로 다시 설계. CMCS 가중치는 통계 근거를 합성해 데이터로 도출</td></tr>
+<tr><th>수학적 원리</th><td>자원제약 최단경로 min C(P) s.t. L(P) ≤ B, 파레토 지배의 부등식 증명, 안전비용 sₑ = lₑ(0.05 + CMCSₑ)</td></tr>
+<tr><th>검증</th><td>다중 출발·도착 8쌍에서 우회율 만족 100%·RCSP 인증 100%, 위험 감소 평균 8.24%. 최적성 주장은 RCSP로 한정</td></tr></table></div></article>
+
+<article id="poisson"><div class="thumb"><img src="img/poisson.jpg" alt="탐구 포스터 일부 — 포아송 분포 가정 검증과 회귀 결과" loading="lazy"><small>탐구 포스터 중 분석 부분</small></div><div>
+<h3>보차혼용 통학로 위험의 포아송 회귀 분석</h3><div class="tags"><span class="tag">안전·통학</span><span class="tag g">포아송 회귀 · 최대우도</span></div>
+<table><tr><th>탐구 질문</th><td>통학로 위험은 학생 행동(스마트폰·이어폰) 때문인가, 통학로 구조 때문인가?</td></tr>
+<tr><th>데이터</th><td>직접 설계한 설문(N = 116)의 위험 경험 횟수(가산자료). 결과로 결과를 예측하는 순환 변수를 스스로 찾아 제거</td></tr>
+<tr><th>탐구 과정</th><td>종속변수가 0 이상의 가산자료임을 근거로 선형·로지스틱을 배제하고 포아송을 선택. 우도 곱이 0으로 사라지는 문제를 로그우도로 해결</td></tr>
+<tr><th>수학적 원리</th><td>이항분포에서 p = λ/n, n → ∞ 극한으로 P(Y = k) = e^(−λ)λ^k / k! 유도, 로그우도 ℓ(β) = Σ[yᵢ(Xᵢβ) − exp(Xᵢβ)]</td></tr>
+<tr><th>검증</th><td>직접 구현한 경사하강이 glm과 오차 0.05 이내로 일치. 학습률별 발산·지그재그·수렴 관찰, '환경 > 행동' 가설 기각까지 정직하게 보고</td></tr></table></div></article>
+
+<h2 id="web">학생이 만든 웹페이지 — 직접 눌러 보는 재난 대응 모델</h2>
+<p>분석 결과를 시민이 직접 조작해 볼 수 있는 웹으로 옮긴 작품입니다. 지도·데이터가 들어 있어 처음 열 때 몇 초 걸릴 수 있습니다.</p>
+
+<article id="quake"><div class="thumb"><a href="web/quake-shelter.html"><img src="img/quake-shelter.jpg" alt="지진 대피소 배정 시뮬레이션 화면" loading="lazy"></a><small>클릭하면 학생 웹페이지가 열립니다</small></div><div>
+<h3>지진 대피소 배정 시뮬레이션</h3><div class="tags"><span class="tag">재난·지진</span><span class="tag g">도로망 그래프 · 다익스트라</span></div>
+<table><tr><th>문제</th><td>지진이 나면 우리 동네 사람들은 어느 대피소로, 얼마나 걸려 가게 될까?</td></tr>
+<tr><th>모델</th><td>대전 유성구 온천1동·원신흥동 건물 출발점을 C3 차등 허용시간 모델 결과에 따라 대피소에 배정하고, 도로망 그래프에서 복원한 다익스트라 경로로 이동을 시각화</td></tr>
+<tr><th>볼 수 있는 것</th><td>대피소별 실시간 수용 현황·혼잡률, 평균 이동시간, 장시간 대피 구간을 줄이는 추가 대피공간 후보지</td></tr></table>
+<div class="btns"><a href="web/quake-shelter.html">학생 웹페이지 열기 →</a></div></div></article>
+
+<article id="aed"><div class="thumb"><a href="web/aed-goldentime.html"><img src="img/aed-goldentime.jpg" alt="골든타임 서울 AED 인터랙티브 첫 화면" loading="lazy"></a><small>클릭하면 학생 웹페이지가 열립니다</small></div><div>
+<h3>골든타임 — 서울 AED 인터랙티브</h3><div class="tags"><span class="tag">재난·응급</span><span class="tag g">커버리지 최적화 · greedy</span></div>
+<table><tr><th>문제</th><td>심장이 멈추면 4분 안에 AED가 닿아야 한다 — 서울의 AED는 심정지가 일어나는 곳·시각에 제때 닿는가?</td></tr>
+<tr><th>데이터</th><td>서울소방재난본부 119 신고(심정지 97,810건, 2017–2024), 국립중앙의료원 AED 12,125개, 통계청 SGIS, OpenStreetMap</td></tr>
+<tr><th>결과</th><td>도보 150m 커버율 낮 37.6% · 밤 22.2%. 야간 사각지대는 증설 시 55%, 재배치 시 77%까지 회복 — 개수보다 위치가 중요함을 보여 줌</td></tr>
+<tr><th>직접 해 보기</th><td>지도를 눌러 골든타임 재기, 시각을 바꿔 야간 공백 보기, AED 30개를 직접 놓아 알고리즘과 겨루기</td></tr></table>
+<div class="btns"><a href="web/aed-goldentime.html">학생 웹페이지 열기 →</a></div></div></article>
+
+<p class="note" style="margin-top:24px">← <a href="../#cases">수업 아카이브로 돌아가기</a> · 본 자료는 2026년 교육부·17개 시도교육청의 재원으로 한국과학창의재단의 지원을 받아 수행되었음</p>
+</main>
+</body></html>
