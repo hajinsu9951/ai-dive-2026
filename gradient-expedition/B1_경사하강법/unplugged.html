@@ -1,0 +1,307 @@
+<!doctype html><html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>언플러그드 활동 묶음</title>
+<link rel="stylesheet" href="../lib/fonts/fonts.css">
+<style>
+/* 인수B-1 언플러그드(종이) 활동 묶음. 화면에서는 A4 미리보기, 인쇄하면 A4 한 장씩 흑백에 가깝게.
+   표의 수치는 모두 계산 스크립트로 만든 값(손으로 옮기지 않음). */
+:root{
+  --paper:#f5f0e6; --card:#fffdf8; --ink:#22303f; --muted:#5f6876; --line:#ddd3c1;
+  --slate:#4d6b88; --clay:#c25f35; --sage:#6d8a5b; --gold:#c99a2e; --goldtx:#8a6512; --bad:#b8402f; --chip:#ece4d4;
+  --f-disp:"Do Hyeon","Gothic A1","Malgun Gothic",system-ui,sans-serif;
+  --f-body:"Gothic A1","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--paper:#161c22;--card:#1e262e;--ink:#e8e2d6;--muted:#a3acb6;--line:#33404c;--slate:#86a7c7;--clay:#ec8a5f;--sage:#a3bf8f;--gold:#e0b84f;--goldtx:#e9c56a;--bad:#f0806e;--chip:#26313b;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#161c22;--card:#1e262e;--ink:#e8e2d6;--muted:#a3acb6;--line:#33404c;--slate:#86a7c7;--clay:#ec8a5f;--sage:#a3bf8f;--gold:#e0b84f;--goldtx:#e9c56a;--bad:#f0806e;--chip:#26313b;color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--f-body)}
+button{font:inherit}
+.toolbar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.toolbar b{font-family:var(--f-disp);font-weight:400;font-size:22px;line-height:1.1}
+.toolbar .hint{color:var(--muted);font-size:13px;flex:1;min-width:200px}
+.toolbar .pbtn{min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--clay);color:#fff;font-weight:700;cursor:pointer}
+.toolbar a{color:var(--slate);font-weight:700;font-size:14px}
+.toc{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px 0;max-width:calc(210mm + 32px);margin:0 auto}
+.toc a{display:inline-flex;align-items:center;min-height:36px;padding:2px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-size:13px}
+.sheets{padding:16px;display:grid;gap:18px;justify-content:center}
+
+/* 종이 한 장: 화면에서도 늘 흰 종이(밝은 토큰) */
+.page{--ink:#22303f;--muted:#5f6876;--line:#bdb3a2;--slate:#4d6b88;--clay:#c25f35;--sage:#6d8a5b;--goldtx:#8a6512;--chip:#ece4d4;
+  width:210mm;min-height:297mm;padding:14mm;background:#fff;color:var(--ink);box-shadow:0 2px 14px rgba(0,0,0,.18);
+  font-size:10pt;line-height:1.45;overflow:hidden;color-scheme:light}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;border-bottom:2px solid var(--ink);padding-bottom:4px;margin-bottom:3mm}
+.ph .k{font:700 8pt var(--f-body);color:var(--clay);letter-spacing:.04em}
+.ph h1{font-family:var(--f-disp);font-weight:400;font-size:19pt;line-height:1.1;margin:0}
+.ph h1 small{font-size:12pt;color:var(--muted)}
+.who{font-size:8.5pt;color:var(--muted);white-space:nowrap}
+.who > span:not(.katex){display:inline-block;border-bottom:1px solid var(--muted);min-width:11mm;margin:0 3px 0 2px}
+.who > span.nm{min-width:22mm}
+h2{font-family:var(--f-disp);font-weight:400;font-size:13pt;margin:3mm 0 1.5mm;line-height:1.2}
+p{margin:1mm 0}
+.mono{font-family:var(--f-mono)}
+.note{font-size:8.5pt;color:var(--muted)}
+.box{border:1.2px solid var(--line);border-radius:5px;padding:2mm 3mm;margin:1.5mm 0}
+.box.rule{border-color:var(--ink)}
+.box ol,.box ul{margin:.5mm 0;padding-left:5mm}
+.box li{margin:.3mm 0}
+.lv{display:inline-block;border:1.3px solid currentColor;border-radius:999px;padding:0 6px;font:800 8pt/1.45 var(--f-body);margin-right:4px;vertical-align:1px;white-space:nowrap}
+.lv.b{color:var(--slate)}
+.lv.c{color:var(--clay)}
+.st{display:inline-block;background:var(--ink);color:#fff;border-radius:3px;padding:0 5px;font:700 8pt/1.5 var(--f-body);margin-right:4px;vertical-align:1px}
+.q{margin:2mm 0 0;break-inside:avoid}
+.q > p:first-child{margin-top:0}
+.ans{border:1px solid var(--line);border-radius:4px;margin-top:1mm}
+.ans.lbl{position:relative}
+.opt{display:inline-block;margin-right:5mm;white-space:nowrap}
+.opt::before{content:"";display:inline-block;width:3.2mm;height:3.2mm;border:1.2px solid var(--ink);border-radius:50%;margin-right:1.2mm;vertical-align:-0.5mm}
+.blank{display:inline-block;min-width:16mm;border-bottom:1px solid var(--ink);margin:0 1mm}
+.blank.w{min-width:30mm}
+table.t{width:100%;border-collapse:collapse;font-size:9pt;line-height:1.3}
+.t th,.t td{border:1px solid var(--line);padding:1mm 1.2mm;text-align:center;vertical-align:middle}
+.t th{font-weight:700;border-bottom:1.6px solid var(--ink);font-size:8.5pt}
+.t td.l{text-align:left}
+.t .ex{color:var(--slate);font-weight:600}
+.t tr.hot td{font-weight:800}
+.t .mk{font-size:8pt;color:var(--clay);font-weight:800}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+.cols3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3mm}
+.cut{border:1.4px dashed var(--muted);border-radius:3px;position:relative;padding:1.5mm 2mm}
+.cut::before{content:"✂";position:absolute;top:-2.4mm;left:2mm;background:#fff;font-size:9pt;line-height:1;padding:0 .6mm;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm}
+.card{height:30mm;display:flex;flex-direction:column;justify-content:space-between}
+.card .no{font:800 13pt var(--f-mono)}
+.card .xy{font:600 11.5pt/1.5 var(--f-mono)}
+.card .tag{font-size:7pt;color:var(--muted)}
+.etac{display:grid;grid-template-columns:repeat(7,1fr);gap:2.5mm;margin-top:1.5mm}
+.etac .cut{height:15mm;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:12pt}
+.etac .cut small{font-size:7pt;color:var(--muted)}
+.etac .ch{border-color:var(--clay)}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:2mm}
+.flow .f{border:1px solid var(--line);border-radius:4px;padding:1mm 1.6mm;height:24.5mm;font-size:7.8pt;line-height:1.35;color:var(--muted)}
+.flow .f b{color:var(--ink);display:block;font-size:8.5pt}
+.blk{border:1.4px solid var(--ink);border-radius:6px;padding:1.6mm 2.4mm;margin-bottom:2.2mm;break-inside:avoid}
+.blk h3{margin:0 0 1mm;font-size:10pt}
+.blk h3 small{font-weight:500;color:var(--muted);font-size:8.5pt}
+.mine{border:1.6px solid var(--ink);border-radius:4px;padding:1mm 1.6mm;height:16.5mm;margin-top:1.6mm;font-size:8.5pt}
+.mine b{font-family:var(--f-disp);font-weight:400;font-size:10pt}
+.self{display:grid;grid-template-columns:auto 1fr 1fr;gap:1mm 3mm;font-size:8.5pt;margin-top:1.4mm;align-items:center}
+.self .opt{margin-right:3mm}
+.tc{font-size:8.6pt;line-height:1.4}
+.tc h2{font-size:11.5pt;margin:2.4mm 0 1mm}
+.tc ul{margin:.5mm 0;padding-left:4.5mm}
+.tc li{margin:.2mm 0}
+.tc .t{font-size:8pt}
+.tc .t th,.tc .t td{padding:.6mm .8mm}
+svg text{font-family:var(--f-body)}
+@media (max-width:820px){
+  .sheets{padding:8px 0}
+  .page{width:100%;min-height:0;padding:16px}
+  .tw{overflow-x:auto}
+}
+@page{size:A4;margin:14mm}
+@media print{
+  .toolbar,.toc{display:none}
+  html,body{background:#fff}
+  .sheets{padding:0;display:block}
+  .page{width:auto;min-height:0;padding:0;box-shadow:none;overflow:visible;page-break-after:always;break-after:page;
+    --ink:#111;--muted:#3a3a3a;--line:#8a8a8a;--slate:#1d1d1d;--clay:#1d1d1d;--sage:#1d1d1d;--goldtx:#1d1d1d;--chip:#fff}
+  .page:last-child{page-break-after:auto;break-after:auto}
+  .st{background:none;color:#111;border:1.2px solid #111}
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <b>기울기 원정대 · 언플러그드 활동 묶음</b>
+  <span class="hint">인수B-1 경사하강법과 학습률 · 컴퓨터 없이 종이로 하는 활동 · A4 세로, 여백 14mm로 인쇄됩니다.</span>
+  <a href="index.html">← 기울기 원정대로 돌아가기</a>
+  <button class="pbtn" type="button" onclick="window.print()">인쇄하기</button>
+</div>
+<nav class="toc" aria-label="쪽 목록">
+  <a href="#p1">1 보물찾기 · GM 지도</a><a href="#p2">2 보물찾기 · 대원 기록지</a><a href="#p3">3 골프 기록표 · 기본</a><a href="#p4">4 골프 · 도전</a>
+  <a href="#p5">5 상자 뽑기 · 카드</a><a href="#p6">6 상자 뽑기 · 기록표</a><a href="#p7">7 상자 뽑기 · 비교</a><a href="#p8">8 차시 마무리 서술형</a><a href="#p9">9–10 교사용</a>
+</nav>
+<main class="sheets">
+
+<!-- ===== 1. 종이 해저 보물찾기 : GM ===== -->
+<section class="page" id="p1">
+  <div class="ph"><div><div class="k">언플러그드 ① · 2차시 해저 탐사선 · 4차시 함정 골짜기 연계 · 2인 1조</div><h1>종이 해저 보물찾기 <small>게임 마스터(GM) 비밀 지도</small></h1></div><div class="who">GM용 · 대원에게 보이지 않게!</div></div>
+  <div class="box rule">
+    <b>GM 진행 순서</b>
+    <ol>
+      <li>이 종이를 반으로 접어 대원에게 보이지 않게 든다. 처음 한 판은 <b>A판</b>, 역할을 바꾼 다음 판은 <b>B판</b>(좌우가 뒤집힌 다른 바다)으로 한다.</li>
+      <li>대원이 \(w\) 값(\(-2.0\)부터 \(2.0\)까지, \(0.1\) 단위)을 말하면 그 줄을 찾아 <b>「깊이 ○○○ m, 기울기 ○○」만</b> 읽어 준다. 해석이나 힌트는 말하지 않는다.</li>
+      <li>탐침은 <b>8번</b>. 같은 곳을 다시 재도 1번으로 센다. 구역 밖의 값은 다시 고르게 한다(탐침을 쓰지 않음).</li>
+      <li>대원이 「⚓ 보물 건지기! \(w=\)○○」라고 외치면 판정한다. 탐침을 다 쓰기 전에 외쳐도 된다.</li>
+    </ol>
+    <p><b>판정</b> · A판 보물 \(w=-1.3\) (1151 m): \(w=-1.4,\,-1.3,\,-1.2\)이면 성공. B판 보물 \(w=1.3\): \(w=1.2,\,1.3,\,1.4\)이면 성공.<br>
+    <b>점수</b> · 성공 10점 + 남은 탐침 1개당 1점. <b>얕은 골짜기</b>(A판 \(w=1.1\) 부근, B판 \(w=-1.1\) 부근)에서 건지면 「함정!」 0점.</p>
+  </div>
+  <p class="note">표 보는 법: <span class="mk" style="color:var(--clay);font-weight:800">★</span> 보물(가장 깊은 골짜기 바닥) · <span style="color:var(--clay);font-weight:800">☆</span> 얕은 골짜기 바닥(함정) · <span style="color:var(--clay);font-weight:800">▲</span> 바닥 봉우리. 기울기 \(+\)는 오른쪽으로 갈수록 바닥이 높아진다(얕아진다)는 뜻.</p>
+  <div class="cols2"><table class="t"><thead><tr><th rowspan="2" style="width:13mm">\(w\)</th><th colspan="2">A판</th><th colspan="2">B판</th></tr><tr><th>깊이 (m)</th><th>기울기</th><th>깊이 (m)</th><th>기울기</th></tr></thead><tbody><tr><td>−2.0</td><td>600<span class="mk"></span></td><td>−19.0</td><td>200<span class="mk"></span></td><td>−21.0</td></tr><tr><td>−1.9</td><td>770<span class="mk"></span></td><td>−15.0</td><td>390<span class="mk"></span></td><td>−17.0</td></tr><tr><td>−1.8</td><td>902<span class="mk"></span></td><td>−11.5</td><td>542<span class="mk"></span></td><td>−13.5</td></tr><tr><td>−1.7</td><td>1002<span class="mk"></span></td><td>−8.5</td><td>662<span class="mk"></span></td><td>−10.5</td></tr><tr><td>−1.6</td><td>1073<span class="mk"></span></td><td>−5.8</td><td>753<span class="mk"></span></td><td>−7.8</td></tr><tr><td>−1.5</td><td>1119<span class="mk"></span></td><td>−3.5</td><td>819<span class="mk"></span></td><td>−5.5</td></tr><tr><td>−1.4</td><td>1144<span class="mk"></span></td><td>−1.6</td><td>864<span class="mk"></span></td><td>−3.6</td></tr><tr class="hot"><td>−1.3</td><td>1151<span class="mk">★</span></td><td>0.0</td><td>891<span class="mk"></span></td><td>−2.0</td></tr><tr><td>−1.2</td><td>1145<span class="mk"></span></td><td>+1.3</td><td>905<span class="mk"></span></td><td>−0.7</td></tr><tr><td>−1.1</td><td>1127<span class="mk"></span></td><td>+2.3</td><td>907<span class="mk">☆</span></td><td>+0.3</td></tr><tr><td>−1.0</td><td>1100<span class="mk"></span></td><td>+3.0</td><td>900<span class="mk"></span></td><td>+1.0</td></tr><tr><td>−0.9</td><td>1067<span class="mk"></span></td><td>+3.5</td><td>887<span class="mk"></span></td><td>+1.5</td></tr><tr><td>−0.8</td><td>1031<span class="mk"></span></td><td>+3.8</td><td>871<span class="mk"></span></td><td>+1.8</td></tr><tr><td>−0.7</td><td>993<span class="mk"></span></td><td>+3.8</td><td>853<span class="mk"></span></td><td>+1.8</td></tr><tr><td>−0.6</td><td>955<span class="mk"></span></td><td>+3.7</td><td>835<span class="mk"></span></td><td>+1.7</td></tr><tr><td>−0.5</td><td>919<span class="mk"></span></td><td>+3.5</td><td>819<span class="mk"></span></td><td>+1.5</td></tr><tr><td>−0.4</td><td>885<span class="mk"></span></td><td>+3.1</td><td>805<span class="mk"></span></td><td>+1.1</td></tr><tr><td>−0.3</td><td>856<span class="mk"></span></td><td>+2.7</td><td>796<span class="mk"></span></td><td>+0.7</td></tr><tr><td>−0.2</td><td>832<span class="mk"></span></td><td>+2.2</td><td>792<span class="mk">▲</span></td><td>+0.2</td></tr><tr><td>−0.1</td><td>813<span class="mk"></span></td><td>+1.6</td><td>793<span class="mk"></span></td><td>−0.4</td></tr><tr><td>0.0</td><td>800<span class="mk"></span></td><td>+1.0</td><td>800<span class="mk"></span></td><td>−1.0</td></tr></tbody></table><table class="t"><thead><tr><th rowspan="2" style="width:13mm">\(w\)</th><th colspan="2">A판</th><th colspan="2">B판</th></tr><tr><th>깊이 (m)</th><th>기울기</th><th>깊이 (m)</th><th>기울기</th></tr></thead><tbody><tr><td>0.1</td><td>793<span class="mk"></span></td><td>+0.4</td><td>813<span class="mk"></span></td><td>−1.6</td></tr><tr><td>0.2</td><td>792<span class="mk">▲</span></td><td>−0.2</td><td>832<span class="mk"></span></td><td>−2.2</td></tr><tr><td>0.3</td><td>796<span class="mk"></span></td><td>−0.7</td><td>856<span class="mk"></span></td><td>−2.7</td></tr><tr><td>0.4</td><td>805<span class="mk"></span></td><td>−1.1</td><td>885<span class="mk"></span></td><td>−3.1</td></tr><tr><td>0.5</td><td>819<span class="mk"></span></td><td>−1.5</td><td>919<span class="mk"></span></td><td>−3.5</td></tr><tr><td>0.6</td><td>835<span class="mk"></span></td><td>−1.7</td><td>955<span class="mk"></span></td><td>−3.7</td></tr><tr><td>0.7</td><td>853<span class="mk"></span></td><td>−1.8</td><td>993<span class="mk"></span></td><td>−3.8</td></tr><tr><td>0.8</td><td>871<span class="mk"></span></td><td>−1.8</td><td>1031<span class="mk"></span></td><td>−3.8</td></tr><tr><td>0.9</td><td>887<span class="mk"></span></td><td>−1.5</td><td>1067<span class="mk"></span></td><td>−3.5</td></tr><tr><td>1.0</td><td>900<span class="mk"></span></td><td>−1.0</td><td>1100<span class="mk"></span></td><td>−3.0</td></tr><tr><td>1.1</td><td>907<span class="mk">☆</span></td><td>−0.3</td><td>1127<span class="mk"></span></td><td>−2.3</td></tr><tr><td>1.2</td><td>905<span class="mk"></span></td><td>+0.7</td><td>1145<span class="mk"></span></td><td>−1.3</td></tr><tr class="hot"><td>1.3</td><td>891<span class="mk"></span></td><td>+2.0</td><td>1151<span class="mk">★</span></td><td>0.0</td></tr><tr><td>1.4</td><td>864<span class="mk"></span></td><td>+3.6</td><td>1144<span class="mk"></span></td><td>+1.6</td></tr><tr><td>1.5</td><td>819<span class="mk"></span></td><td>+5.5</td><td>1119<span class="mk"></span></td><td>+3.5</td></tr><tr><td>1.6</td><td>753<span class="mk"></span></td><td>+7.8</td><td>1073<span class="mk"></span></td><td>+5.8</td></tr><tr><td>1.7</td><td>662<span class="mk"></span></td><td>+10.5</td><td>1002<span class="mk"></span></td><td>+8.5</td></tr><tr><td>1.8</td><td>542<span class="mk"></span></td><td>+13.5</td><td>902<span class="mk"></span></td><td>+11.5</td></tr><tr><td>1.9</td><td>390<span class="mk"></span></td><td>+17.0</td><td>770<span class="mk"></span></td><td>+15.0</td></tr><tr><td>2.0</td><td>200<span class="mk"></span></td><td>+21.0</td><td>600<span class="mk"></span></td><td>+19.0</td></tr></tbody></table></div>
+  <p class="note" style="margin-top:2mm">계산식(교사 확인용): 바닥 높이 \(\mathrm{SEA}(w)=w^4-3w^2+w+4\), 깊이 \(=(12-\mathrm{SEA}(w))\times 100\) m, 바닥 기울기 \(\mathrm{SEA}'(w)=4w^3-6w+1\). 깊이는 1 m, 기울기는 소수 첫째 자리에서 반올림. B판은 \(\mathrm{SEA}(-w)\)로 A판을 좌우로 뒤집은 지형. 연습용 가상 지형.</p>
+</section>
+
+<!-- ===== 1. 종이 해저 보물찾기 : 대원 ===== -->
+<section class="page" id="p2">
+  <div class="ph"><div><div class="k">언플러그드 ① · 2차시 S03 해저 탐사선</div><h1>종이 해저 보물찾기 <small>탐사 대원 기록지</small></h1></div><div class="who">반<span></span>번호<span></span>이름<span class="nm"></span> · <b>A판 / B판</b></div></div>
+  <div class="box rule" style="font-size:9pt">
+    바다 밑 <b>가장 깊은 곳</b>에 보물상자가 있다. 지형은 보이지 않는다. \(w\) 값(\(-2.0\)~\(2.0\), \(0.1\) 단위)을 말하면 GM이 그 자리의 <b>깊이</b>와 <b>바닥 기울기</b>를 알려 준다. <b>탐침 8번</b> 안에 「⚓ 보물 건지기!」를 외치자.<br>
+    <b>바닥 기울기</b> = 오른쪽으로 갈 때 바닥이 <b>높아지는</b> 정도. (기울기 1이면 오른쪽으로 \(0.1\) 갈 때 바닥이 약 10 m 높아진다.)
+  </div>
+  <div class="q"><p><span class="lv b">기본</span><span class="st">예측</span>탐침을 내렸더니 바닥 기울기가 \(+3.0\)이었다. 더 깊은 쪽은?
+    &nbsp;<span class="opt">◀ 왼쪽</span><span class="opt">▶ 오른쪽</span><span class="opt">알 수 없다</span></p>
+    <p>그렇게 생각한 이유: <span class="blank" style="min-width:120mm"></span></p></div>
+  <h2 style="margin-top:2mm">단면도 <span class="note" style="font-family:var(--f-body)">탐침마다 깊이에 점을 찍고, 기울기 방향을 짧은 선분으로 그려 넣으세요.</span></h2>
+  <svg viewBox="0 0 182 66" width="100%" role="img" aria-label="빈 해저 단면도 격자: 가로 w는 −2부터 2, 세로는 깊이 0 m부터 1200 m" style="display:block"><line x1="16.00" y1="7" x2="16.00" y2="59" stroke="#8f8f8f" stroke-width="0.28"/><text x="16.00" y="63" font-size="2.9" text-anchor="middle" fill="#333">−2.0</text><line x1="20.05" y1="7" x2="20.05" y2="59" stroke="#cfcfcf" stroke-width="0.15"/><line x1="24.10" y1="7" x2="24.10" y2="59" stroke="#cfcfcf" stroke-width="0.15"/><line x1="28.15" y1="7" x2="28.15" y2="59" stroke="#cfcfcf" stroke-width="0.15"/><line x1="32.20" y1="7" x2="32.20" y2="59" stroke="#cfcfcf" stroke-width="0.15"/><line x1="36.25" y1="7" x2="36.25" y2="59" stroke="#8f8f8f" stroke-width="0.28"/><text x="36.25" y="63" font-size="2.9" text-anchor="middle" fill="#333">−1.5</text><line x1="40.30" y1="7" x2="40.30" y2="59" stroke="#cfcfcf" stroke-width="0.15"/><line x1="44.35" y1="7" x2="44.35" y2="59" stroke="#cfcfcf" stroke-width="0.15"/><line x1="48.40" y1="7" x2="48.40" y2="59" stroke="#cfcfcf" stroke-width="0.15"/><line x1="52.45" y1="7" x2="52.45" y2="59" stroke="#cfcfcf" stroke-width="0.15"/><line x1="56.50" y1="7" x2="56.50" y2="59" stroke="#8f8f8f" stroke-width="0.28"/><text x="56.50" y="63" font-size="2.9" text-anchor="middle" fill="#333">−1.0</text><line x1="60.55" y1="7" x2="60.55" y2="59" stroke="#cfcfcf" stroke-width="0.15"/><line x1="64.60" y1="7" x2="64.60" y2="59" stroke="#cfcfcf" stroke-width="0.15"/><line x1="68.65" y1="7" x2="68.65" y2="59" stroke="#cfcfcf" stroke-width="0.15"/><line x1="72.70" y1="7" x2="72.70" y2="59" stroke="#cfcfcf" stroke-width="0.15"/><line x1="76.75" y1="7" x2="76.75" y2="59" stroke="#8f8f8f" stroke-width="0.28"/><text x="76.75" y="63" font-size="2.9" text-anchor="middle" fill="#333">−0.5</text><line x1="80.80" y1="7" x2="80.80" y2="59" stroke="#cfcfcf" stroke-width="0.15"/><line x1="84.85" y1="7" x2="84.85" y2="59" stroke="#cfcfcf" stroke-width="0.15"/><line x1="88.90" y1="7" x2="88.90" y2="59" stroke="#cfcfcf" stroke-width="0.15"/><line x1="92.95" y1="7" x2="92.95" y2="59" stroke="#cfcfcf" stroke-width="0.15"/><line x1="97.00" y1="7" x2="97.00" y2="59" stroke="#8f8f8f" stroke-width="0.28"/><text x="97.00" y="63" font-size="2.9" text-anchor="middle" fill="#333">0.0</text><line x1="101.05" y1="7" x2="101.05" y2="59" stroke="#cfcfcf" stroke-width="0.15"/><line x1="105.10" y1="7" x2="105.10" y2="59" stroke="#cfcfcf" stroke-width="0.15"/><line x1="109.15" y1="7" x2="109.15" y2="59" stroke="#cfcfcf" stroke-width="0.15"/><line x1="113.20" y1="7" x2="113.20" y2="59" stroke="#cfcfcf" stroke-width="0.15"/><line x1="117.25" y1="7" x2="117.25" y2="59" stroke="#8f8f8f" stroke-width="0.28"/><text x="117.25" y="63" font-size="2.9" text-anchor="middle" fill="#333">0.5</text><line x1="121.30" y1="7" x2="121.30" y2="59" stroke="#cfcfcf" stroke-width="0.15"/><line x1="125.35" y1="7" x2="125.35" y2="59" stroke="#cfcfcf" stroke-width="0.15"/><line x1="129.40" y1="7" x2="129.40" y2="59" stroke="#cfcfcf" stroke-width="0.15"/><line x1="133.45" y1="7" x2="133.45" y2="59" stroke="#cfcfcf" stroke-width="0.15"/><line x1="137.50" y1="7" x2="137.50" y2="59" stroke="#8f8f8f" stroke-width="0.28"/><text x="137.50" y="63" font-size="2.9" text-anchor="middle" fill="#333">1.0</text><line x1="141.55" y1="7" x2="141.55" y2="59" stroke="#cfcfcf" stroke-width="0.15"/><line x1="145.60" y1="7" x2="145.60" y2="59" stroke="#cfcfcf" stroke-width="0.15"/><line x1="149.65" y1="7" x2="149.65" y2="59" stroke="#cfcfcf" stroke-width="0.15"/><line x1="153.70" y1="7" x2="153.70" y2="59" stroke="#cfcfcf" stroke-width="0.15"/><line x1="157.75" y1="7" x2="157.75" y2="59" stroke="#8f8f8f" stroke-width="0.28"/><text x="157.75" y="63" font-size="2.9" text-anchor="middle" fill="#333">1.5</text><line x1="161.80" y1="7" x2="161.80" y2="59" stroke="#cfcfcf" stroke-width="0.15"/><line x1="165.85" y1="7" x2="165.85" y2="59" stroke="#cfcfcf" stroke-width="0.15"/><line x1="169.90" y1="7" x2="169.90" y2="59" stroke="#cfcfcf" stroke-width="0.15"/><line x1="173.95" y1="7" x2="173.95" y2="59" stroke="#cfcfcf" stroke-width="0.15"/><line x1="178.00" y1="7" x2="178.00" y2="59" stroke="#8f8f8f" stroke-width="0.28"/><text x="178.00" y="63" font-size="2.9" text-anchor="middle" fill="#333">2.0</text><line x1="16" y1="7.00" x2="178" y2="7.00" stroke="#8f8f8f" stroke-width="0.28"/><text x="14.8" y="8.00" font-size="2.7" text-anchor="end" fill="#333">0</text><line x1="16" y1="11.33" x2="178" y2="11.33" stroke="#cfcfcf" stroke-width="0.15"/><line x1="16" y1="15.67" x2="178" y2="15.67" stroke="#8f8f8f" stroke-width="0.28"/><text x="14.8" y="16.67" font-size="2.7" text-anchor="end" fill="#333">200</text><line x1="16" y1="20.00" x2="178" y2="20.00" stroke="#cfcfcf" stroke-width="0.15"/><line x1="16" y1="24.33" x2="178" y2="24.33" stroke="#8f8f8f" stroke-width="0.28"/><text x="14.8" y="25.33" font-size="2.7" text-anchor="end" fill="#333">400</text><line x1="16" y1="28.67" x2="178" y2="28.67" stroke="#cfcfcf" stroke-width="0.15"/><line x1="16" y1="33.00" x2="178" y2="33.00" stroke="#8f8f8f" stroke-width="0.28"/><text x="14.8" y="34.00" font-size="2.7" text-anchor="end" fill="#333">600</text><line x1="16" y1="37.33" x2="178" y2="37.33" stroke="#cfcfcf" stroke-width="0.15"/><line x1="16" y1="41.67" x2="178" y2="41.67" stroke="#8f8f8f" stroke-width="0.28"/><text x="14.8" y="42.67" font-size="2.7" text-anchor="end" fill="#333">800</text><line x1="16" y1="46.00" x2="178" y2="46.00" stroke="#cfcfcf" stroke-width="0.15"/><line x1="16" y1="50.33" x2="178" y2="50.33" stroke="#8f8f8f" stroke-width="0.28"/><text x="14.8" y="51.33" font-size="2.7" text-anchor="end" fill="#333">1000</text><line x1="16" y1="54.67" x2="178" y2="54.67" stroke="#cfcfcf" stroke-width="0.15"/><line x1="16" y1="59.00" x2="178" y2="59.00" stroke="#8f8f8f" stroke-width="0.28"/><text x="14.8" y="60.00" font-size="2.7" text-anchor="end" fill="#333">1200</text><line x1="16" y1="7" x2="178" y2="7" stroke="#333" stroke-width="0.5"/><text x="17" y="5.4" font-size="2.8" fill="#333">수면 (0 m) · 세로: 깊이 (m)</text><text x="178" y="5.4" font-size="2.8" text-anchor="end" fill="#333">가로:  w (탐사 위치)</text></svg>
+  <div class="tw"><table class="t" style="margin-top:1.5mm">
+    <thead><tr><th style="width:11mm">탐침</th><th style="width:16mm">\(w\)</th><th style="width:20mm">깊이 (m)</th><th style="width:18mm">기울기</th><th>다음에 갈 방향(◀ / ▶)과 그 이유</th></tr></thead>
+    <tbody><tr><td>1</td><td style="height:7.3mm"></td><td></td><td></td><td></td></tr><tr><td>2</td><td style="height:7.3mm"></td><td></td><td></td><td></td></tr><tr><td>3</td><td style="height:7.3mm"></td><td></td><td></td><td></td></tr><tr><td>4</td><td style="height:7.3mm"></td><td></td><td></td><td></td></tr><tr><td>5</td><td style="height:7.3mm"></td><td></td><td></td><td></td></tr><tr><td>6</td><td style="height:7.3mm"></td><td></td><td></td><td></td></tr><tr><td>7</td><td style="height:7.3mm"></td><td></td><td></td><td></td></tr><tr><td>8</td><td style="height:7.3mm"></td><td></td><td></td><td></td></tr></tbody>
+  </table></div>
+  <p style="margin-top:1.5mm">⚓ <b>보물 건지기</b> \(w=\)<span class="blank"></span> 결과: <span class="opt">성공</span><span class="opt">함정</span><span class="opt">실패</span> 점수<span class="blank"></span></p>
+  <div class="q"><p><span class="lv b">기본</span><span class="st">관찰</span>기울기의 부호가 \(-\)에서 \(+\)로 바뀐 두 탐침은 \(w=\)<span class="blank"></span>과 \(w=\)<span class="blank"></span> 사이였다. 그 사이 바닥은 어떤 모양일까?</p><div class="ans" style="height:8mm"></div></div>
+  <div class="q"><p><span class="lv b">기본</span><span class="st">설명</span>기울기의 <b>부호</b>만 보고 더 깊은 쪽을 고를 수 있는 까닭을 설명하세요.</p><div class="ans" style="height:10mm"></div></div>
+  <div class="q"><p><span class="lv c">도전</span><span class="st">적용</span>어떤 대원은 얕은 골짜기(A판 \(w\approx1.1\), 깊이 907 m)에서 기울기가 \(-\)에서 \(+\)로 바뀌는 것을 보고 바로 건져 「함정!」이 되었다. ① 이런 곳을 수학에서 무엇이라 부를까? ② 함정을 피하려면 탐침을 어떻게 써야 할까? ③ 기울기만 따라 내려가는 경사하강법에서도 이런 일이 생기는 까닭은?</p><div class="ans" style="height:15mm"></div></div>
+</section>
+
+<!-- ===== 2. 손 계산 골프 : 기본 ===== -->
+<section class="page" id="p3">
+  <div class="ph"><div><div class="k">언플러그드 ② · 3차시 S05 학습률 골프장 · 개인 또는 2인 1조</div><h1>손 계산 골프 기록표 <small>기본</small></h1></div><div class="who">반<span></span>번호<span></span>이름<span class="nm"></span></div></div>
+  <div class="box rule">
+    드론 예측식 \(\hat y=ax\)의 손실 \(L(a)=7.5(a-2)^2+0.25\) (자료 \(x=1,2,3,4\) km, \(y=1.5,\,4.5,\,6.5,\,7.5\) 분, 연습용 가상 데이터).
+    공의 위치가 가중치 \(a\), 깃발은 손실이 가장 작은 \(a=2\)이다. 공은 \(a=5\)에서 출발한다.<br>
+    한 타(한 번 고치기): \(\;a_{n+1}=a_n-\eta\,L'(a_n),\quad L'(a)=15(a-2)\). 학습률 \(\eta\)는 카드에서 고른다. <b>분수 그대로 계산하자.</b>
+  </div>
+  <p class="note" style="margin-top:1mm">✂ 학습률 카드 (오려서 뒤집어 놓고 뽑기 · 기본 3장, 도전 4장)</p>
+  <div class="etac">
+    <div class="cut">\(\eta=\dfrac{1}{60}\)<small>기본</small></div>
+    <div class="cut">\(\eta=\dfrac{1}{30}\)<small>기본</small></div>
+    <div class="cut">\(\eta=\dfrac{1}{20}\)<small>기본</small></div>
+    <div class="cut ch">\(\eta=\;?\)<small>도전 · 홀인원</small></div>
+    <div class="cut ch">\(\eta=\dfrac{1}{10}\)<small>도전</small></div>
+    <div class="cut ch">\(\eta=\dfrac{2}{15}\)<small>도전</small></div>
+    <div class="cut ch">\(\eta=\dfrac{3}{20}\)<small>도전</small></div>
+  </div>
+  <div class="q"><p><span class="lv b">기본</span><span class="st">예측</span>학습률을 \(\dfrac{1}{60}\to\dfrac{1}{30}\to\dfrac{1}{20}\)로 키우면, 3타 뒤 깃발까지 거리는 어떻게 될까?
+    &nbsp;<span class="opt">점점 가까워진다</span><span class="opt">점점 멀어진다</span><span class="opt">비슷하다</span> 이유<span class="blank" style="min-width:40mm"></span></p></div>
+  <p style="margin:2.2mm 0 1mm"><b>카드 \(\eta=\dfrac{1}{60}\)</b> <span class="lv b">기본</span></p><table class="t"><thead><tr><th style="width:9mm">타</th><th style="width:20mm">\(a\)</th><th>\(L'(a)=15(a-2)\)</th><th>\(\eta\times L'(a)\)</th><th>새 \(a\)</th><th>깃발까지 거리<br>\(a-2\)</th><th>직전 거리와의 비</th></tr></thead><tbody><tr><td>1<br><span class="note">예시</span></td><td class="ex">\(5\)</td><td class="ex">\(45\)</td><td class="ex">\(\dfrac{45}{60}=\dfrac{3}{4}\)</td><td class="ex">\(5-\dfrac{3}{4}=\dfrac{17}{4}\)</td><td class="ex">\(\dfrac{9}{4}\)</td><td class="ex">\(\dfrac{9}{4}\div 3=\dfrac{3}{4}\)</td></tr><tr><td>2</td><td style="height:10.5mm"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>3</td><td style="height:10.5mm"></td><td></td><td></td><td></td><td></td><td></td></tr></tbody></table><p style="margin:2.2mm 0 1mm"><b>카드 \(\eta=\dfrac{1}{30}\)</b> <span class="lv b">기본</span></p><table class="t"><thead><tr><th style="width:9mm">타</th><th style="width:20mm">\(a\)</th><th>\(L'(a)=15(a-2)\)</th><th>\(\eta\times L'(a)\)</th><th>새 \(a\)</th><th>깃발까지 거리<br>\(a-2\)</th><th>직전 거리와의 비</th></tr></thead><tbody><tr><td>1</td><td class="ex" style="height:10.5mm">\(5\)</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>2</td><td style="height:10.5mm"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>3</td><td style="height:10.5mm"></td><td></td><td></td><td></td><td></td><td></td></tr></tbody></table><p style="margin:2.2mm 0 1mm"><b>카드 \(\eta=\dfrac{1}{20}\)</b> <span class="lv b">기본</span></p><table class="t"><thead><tr><th style="width:9mm">타</th><th style="width:20mm">\(a\)</th><th>\(L'(a)=15(a-2)\)</th><th>\(\eta\times L'(a)\)</th><th>새 \(a\)</th><th>깃발까지 거리<br>\(a-2\)</th><th>직전 거리와의 비</th></tr></thead><tbody><tr><td>1</td><td class="ex" style="height:10.5mm">\(5\)</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>2</td><td style="height:10.5mm"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>3</td><td style="height:10.5mm"></td><td></td><td></td><td></td><td></td><td></td></tr></tbody></table>
+  <p class="note">깃발까지 거리는 \(a-2\)로 적는다(깃발보다 왼쪽이면 \(-\)). 직전 거리와의 비 \(=\dfrac{\text{이번 거리}}{\text{직전 거리}}\). 출발할 때 거리는 \(5-2=3\).</p>
+</section>
+
+<!-- ===== 2. 손 계산 골프 : 관찰·설명·도전 ===== -->
+<section class="page" id="p4">
+  <div class="ph"><div><div class="k">언플러그드 ② · 3차시 S05 학습률 골프장 · S04 드론 레이스 연계</div><h1>손 계산 골프 <small>규칙 찾기와 도전</small></h1></div><div class="who">반<span></span>번호<span></span>이름<span class="nm"></span></div></div>
+  <div class="q"><p><span class="lv b">기본</span><span class="st">관찰</span>앞 쪽 기록표에서 옮겨 적으세요.</p>
+    <table class="t"><thead><tr><th style="width:34mm">학습률 \(\eta\)</th><th>\(\dfrac{1}{60}\)</th><th>\(\dfrac{1}{30}\)</th><th>\(\dfrac{1}{20}\)</th></tr></thead>
+    <tbody><tr><td>직전 거리와의 비</td><td style="height:10mm"></td><td></td><td></td></tr><tr><td>3타 뒤 깃발까지 거리</td><td style="height:10mm"></td><td></td><td></td></tr><tr><td>\(1-15\eta\) 계산</td><td style="height:10mm"></td><td></td><td></td></tr></tbody></table>
+    <p>발견한 규칙: 거리의 비는 매번 <span class="blank w"></span> 이고, 그 값은 <span class="blank w"></span> 와 같다.</p></div>
+  <div class="q"><p><span class="lv b">기본</span><span class="st">설명</span>왜 거리가 매번 같은 비로 줄어들까? 갱신식의 양변에서 2를 빼고 빈칸을 채우세요.</p>
+    <p style="font-size:10.5pt">\(a_{n+1}-2=(a_n-2)-\eta\cdot 15(a_n-2)=\)&nbsp;(<span class="blank w"></span>)\(\,\times\,(a_n-2)\)</p>
+    <p>그러므로 거리의 비는 \(\eta\)만으로 정해지고, 공이 어디에 있든 <span class="blank w"></span>.</p></div>
+  <div class="q"><p><span class="lv c">도전</span><span class="st">적용</span>① <b>홀인원 카드</b>: 한 번에 깃발(\(a=2\))에 넣는 \(\eta\)를 구하고, 한 타를 계산해 확인하세요.</p>
+    <div class="cols2"><div class="ans" style="height:20mm;padding:1mm 2mm"><span class="note">비가 0이 되려면 \(1-15\eta=0\) …</span></div>
+    <table class="t"><thead><tr><th>\(a\)</th><th>\(L'(a)\)</th><th>\(\eta\times L'(a)\)</th><th>새 \(a\)</th></tr></thead><tbody><tr><td class="ex">5</td><td style="height:13mm"></td><td></td><td></td></tr></tbody></table></div></div>
+  <div class="q"><p><span class="lv c">도전</span><span class="st">예측→관찰</span>② 더 큰 학습률 카드. 먼저 비 \(1-15\eta\)로 공의 움직임을 <b>예측</b>하고, 3타를 계산해 <b>관찰</b>하세요.</p>
+    <table class="t"><thead><tr><th style="width:17mm">\(\eta\)</th><th style="width:30mm">예측(모양)</th><th style="width:18mm">비 \(1-15\eta\)</th><th>1타 새 \(a\)</th><th>2타 새 \(a\)</th><th>3타 새 \(a\)</th><th style="width:30mm">실제 모양</th></tr></thead>
+    <tbody>
+      <tr><td>\(\dfrac{1}{10}\)</td><td style="height:11mm"></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>\(\dfrac{2}{15}\)</td><td style="height:11mm"></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>\(\dfrac{3}{20}\)</td><td style="height:11mm"></td><td></td><td></td><td></td><td></td><td></td></tr>
+    </tbody></table>
+    <p class="note">모양 고르기: ㉠ 한쪽에서 다가감 ㉡ 깃발을 넘나들며 다가감 ㉢ 두 자리를 왕복(핑퐁) ㉣ 넘나들며 멀어짐(발산)</p></div>
+  <div class="q"><p><span class="lv b">기본</span><span class="st">적용</span>③ \(\eta=\dfrac{1}{60}\)으로 깃발까지 거리를 \(0.1\) 이하로 만들려면 몇 타가 필요할까? \(\eta=\dfrac{1}{20}\)이면? (힌트: \(n\)타 뒤 거리 \(=3\times(\text{비})^n\), 계산기 사용 가능)</p><div class="ans" style="height:18mm"></div></div>
+  <div class="q"><p><span class="lv c">도전</span><span class="st">설명</span>④ 드론 레이스에서 \(\eta=\dfrac{3}{20}\) 드론이 탈락한 까닭을 「거리의 비」라는 말을 넣어 설명하고, 학습률을 고를 때의 기준을 한 문장으로 쓰세요.</p><div class="ans" style="height:22mm"></div></div>
+</section>
+
+<!-- ===== 3. 택배 상자 뽑기 : 규칙·카드 ===== -->
+<section class="page" id="p5">
+  <div class="ph"><div><div class="k">언플러그드 ③ · 3차시 S06 택배 창고 · 4인 모둠</div><h1>택배 상자 뽑기 <small>배치 크기 실험</small></h1></div><div class="who">모둠<span></span>배치 크기 <i>k</i> =<span></span></div></div>
+  <div class="box rule">
+    예측식 \(\hat y=ax\)를 기록 카드 20장으로 고친다. <b>시작 \(a=0\)</b>, 학습률 \(\eta=\dfrac{1}{40}\), <b>계산량 40</b> (카드 1장을 볼 때마다 계산량 1).
+    <ol>
+      <li>카드 20장을 오려 봉투(주머니)에 넣고 섞는다. 모둠마다 배치 크기 \(k\)를 정한다: <b>1</b> / <b>4</b> / <b>20</b>.</li>
+      <li>카드를 \(k\)장 뽑는다. 카드마다 <b>오차</b> \(=y-a\cdot x\), <b>당기는 힘</b> \(=x\times(y-a\cdot x)\)를 계산한다. (힘이 \(+\)면 직선을 위로, \(-\)면 아래로 당긴다)</li>
+      <li>\(k\)개 힘의 <b>평균</b> \(m\)을 구해 한 번 고친다: \(\;a \leftarrow a+2\eta\times m = a+\dfrac{m}{20}\)</li>
+      <li>뽑은 카드는 옆에 둔다. 봉투가 비면 20장을 모두 다시 넣고 섞는다. 계산량 40을 다 쓸 때까지 2~3을 되풀이한다.</li>
+    </ol>
+    <span class="note">모둠 역할 예: 뽑기 · 오차 계산 · 힘 계산 · 기록(카드 여러 장은 나눠 계산). 계산기 사용 가능. 소수 셋째 자리까지 적기.</span>
+  </div>
+  <div class="q"><p><span class="lv b">기본</span><span class="st">예측</span>계산량이 똑같이 40일 때, 가장 좋은 \(a\)에 가장 가까이 갈 배치 크기는?
+    &nbsp;<span class="opt">1장씩</span><span class="opt">4장씩</span><span class="opt">20장 전부</span> 이유<span class="blank" style="min-width:52mm"></span></p></div>
+  <p class="note" style="margin:2mm 0 1.5mm">✂ 기록 카드 20장 (거리 \(x\) km, 배송 시간 \(y\) 분 · 연습용 가상 데이터)</p>
+  <div class="cards"><div class="cut card"><span class="no">#1</span><span class="xy">x = 0.50 km<br>y = 1.0 분</span><span class="tag">연습용 가상 데이터</span></div><div class="cut card"><span class="no">#2</span><span class="xy">x = 0.74 km<br>y = 2.6 분</span><span class="tag">연습용 가상 데이터</span></div><div class="cut card"><span class="no">#3</span><span class="xy">x = 0.97 km<br>y = 2.9 분</span><span class="tag">연습용 가상 데이터</span></div><div class="cut card"><span class="no">#4</span><span class="xy">x = 1.21 km<br>y = 2.0 분</span><span class="tag">연습용 가상 데이터</span></div><div class="cut card"><span class="no">#5</span><span class="xy">x = 1.45 km<br>y = 2.7 분</span><span class="tag">연습용 가상 데이터</span></div><div class="cut card"><span class="no">#6</span><span class="xy">x = 1.68 km<br>y = 3.0 분</span><span class="tag">연습용 가상 데이터</span></div><div class="cut card"><span class="no">#7</span><span class="xy">x = 1.92 km<br>y = 4.3 분</span><span class="tag">연습용 가상 데이터</span></div><div class="cut card"><span class="no">#8</span><span class="xy">x = 2.16 km<br>y = 4.3 분</span><span class="tag">연습용 가상 데이터</span></div><div class="cut card"><span class="no">#9</span><span class="xy">x = 2.39 km<br>y = 5.4 분</span><span class="tag">연습용 가상 데이터</span></div><div class="cut card"><span class="no">#10</span><span class="xy">x = 2.63 km<br>y = 3.8 분</span><span class="tag">연습용 가상 데이터</span></div><div class="cut card"><span class="no">#11</span><span class="xy">x = 2.87 km<br>y = 7.0 분</span><span class="tag">연습용 가상 데이터</span></div><div class="cut card"><span class="no">#12</span><span class="xy">x = 3.11 km<br>y = 6.1 분</span><span class="tag">연습용 가상 데이터</span></div><div class="cut card"><span class="no">#13</span><span class="xy">x = 3.34 km<br>y = 7.2 분</span><span class="tag">연습용 가상 데이터</span></div><div class="cut card"><span class="no">#14</span><span class="xy">x = 3.58 km<br>y = 7.1 분</span><span class="tag">연습용 가상 데이터</span></div><div class="cut card"><span class="no">#15</span><span class="xy">x = 3.82 km<br>y = 7.3 분</span><span class="tag">연습용 가상 데이터</span></div><div class="cut card"><span class="no">#16</span><span class="xy">x = 4.05 km<br>y = 8.5 분</span><span class="tag">연습용 가상 데이터</span></div><div class="cut card"><span class="no">#17</span><span class="xy">x = 4.29 km<br>y = 9.3 분</span><span class="tag">연습용 가상 데이터</span></div><div class="cut card"><span class="no">#18</span><span class="xy">x = 4.53 km<br>y = 8.9 분</span><span class="tag">연습용 가상 데이터</span></div><div class="cut card"><span class="no">#19</span><span class="xy">x = 4.76 km<br>y = 9.4 분</span><span class="tag">연습용 가상 데이터</span></div><div class="cut card"><span class="no">#20</span><span class="xy">x = 5.00 km<br>y = 10.5 분</span><span class="tag">연습용 가상 데이터</span></div></div>
+</section>
+
+<!-- ===== 3. 택배 상자 뽑기 : 기록표 ===== -->
+<section class="page" id="p6">
+  <div class="ph"><div><div class="k">언플러그드 ③ · 3차시 S06 택배 창고</div><h1>택배 상자 뽑기 <small>계산 기록표</small></h1></div><div class="who">모둠<span></span>배치 크기 <i>k</i> =<span></span></div></div>
+  <p style="font-size:9pt">카드 1장 = 한 줄 = 계산량 1. 배치의 <b>마지막 줄</b>에서만 평균 \(m\)과 새 \(a=a+\dfrac{m}{20}\)을 적고, 다음 줄부터 새 \(a\)를 쓴다. (\(k=1\)이면 매 줄, \(k=4\)면 4줄마다, \(k=20\)이면 20줄마다)</p>
+  <div class="cols2"><table class="t" style="font-size:8pt"><thead><tr><th style="width:6mm">순<br>번</th><th style="width:10mm">카드<br>#</th><th>지금<br>\(a\)</th><th>오차<br>\(y-ax\)</th><th>힘<br>\(x(y-ax)\)</th><th>평균<br>\(m\)</th><th>새 \(a\)<br>\(a+\dfrac{m}{20}\)</th></tr></thead><tbody><tr><td>1</td><td style="height:9.6mm"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>2</td><td style="height:9.6mm"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>3</td><td style="height:9.6mm"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>4</td><td style="height:9.6mm"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>5</td><td style="height:9.6mm"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>6</td><td style="height:9.6mm"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>7</td><td style="height:9.6mm"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>8</td><td style="height:9.6mm"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>9</td><td style="height:9.6mm"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>10</td><td style="height:9.6mm"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>11</td><td style="height:9.6mm"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>12</td><td style="height:9.6mm"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>13</td><td style="height:9.6mm"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>14</td><td style="height:9.6mm"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>15</td><td style="height:9.6mm"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>16</td><td style="height:9.6mm"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>17</td><td style="height:9.6mm"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>18</td><td style="height:9.6mm"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>19</td><td style="height:9.6mm"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>20</td><td style="height:9.6mm"></td><td></td><td></td><td></td><td></td><td></td></tr></tbody></table><table class="t" style="font-size:8pt"><thead><tr><th style="width:6mm">순<br>번</th><th style="width:10mm">카드<br>#</th><th>지금<br>\(a\)</th><th>오차<br>\(y-ax\)</th><th>힘<br>\(x(y-ax)\)</th><th>평균<br>\(m\)</th><th>새 \(a\)<br>\(a+\dfrac{m}{20}\)</th></tr></thead><tbody><tr><td>21</td><td style="height:9.6mm"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>22</td><td style="height:9.6mm"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>23</td><td style="height:9.6mm"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>24</td><td style="height:9.6mm"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>25</td><td style="height:9.6mm"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>26</td><td style="height:9.6mm"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>27</td><td style="height:9.6mm"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>28</td><td style="height:9.6mm"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>29</td><td style="height:9.6mm"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>30</td><td style="height:9.6mm"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>31</td><td style="height:9.6mm"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>32</td><td style="height:9.6mm"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>33</td><td style="height:9.6mm"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>34</td><td style="height:9.6mm"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>35</td><td style="height:9.6mm"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>36</td><td style="height:9.6mm"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>37</td><td style="height:9.6mm"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>38</td><td style="height:9.6mm"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>39</td><td style="height:9.6mm"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>40</td><td style="height:9.6mm"></td><td></td><td></td><td></td><td></td><td></td></tr></tbody></table></div>
+  <p style="margin-top:2mm">마지막 \(a=\)<span class="blank"></span> 고친 횟수<span class="blank"></span>번 · 방향이 앞 번과 반대로 바뀐 횟수<span class="blank"></span>번</p>
+</section>
+
+<!-- ===== 3. 택배 상자 뽑기 : 비교·질문 ===== -->
+<section class="page" id="p7">
+  <div class="ph"><div><div class="k">언플러그드 ③ · 3차시 S06 택배 창고</div><h1>택배 상자 뽑기 <small>모둠 비교와 설명</small></h1></div><div class="who">반<span></span>번호<span></span>이름<span class="nm"></span></div></div>
+  <div class="q"><p><span class="lv b">기본</span><span class="st">관찰</span>다른 모둠의 결과를 모아 적으세요. 교사가 마지막에 「가장 좋은 \(a\)」 ★를 알려 줍니다.</p>
+    <table class="t"><thead><tr><th style="width:24mm">배치 크기 \(k\)</th><th>고친 횟수</th><th>마지막 \(a\)</th><th>★와의 차이</th><th>방향이 바뀐 횟수</th><th style="width:44mm">움직임 한 줄 요약</th></tr></thead>
+    <tbody>
+      <tr><td>1 (1장씩)</td><td style="height:11mm"></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>4 (4장씩)</td><td style="height:11mm"></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>20 (전부)</td><td style="height:11mm"></td><td></td><td></td><td></td><td></td></tr>
+    </tbody></table></div>
+  <div class="q"><p class="note" style="margin-bottom:1mm">아래 수직선에 모둠별 \(a\)가 움직인 자취를 점으로 찍어 보세요. (배치 1 ●, 배치 4 ■, 배치 20 ▲)</p>
+    <svg viewBox="0 0 182 34" width="100%" role="img" aria-label="a의 수직선 0부터 2.5까지, 배치 1·4·20 세 줄" style="display:block"><text x="1" y="8" font-size="2.9" fill="#333">배치 1 ●</text><line x1="22" y1="7" x2="176" y2="7" stroke="#9a9a9a" stroke-width="0.25"/><text x="1" y="16" font-size="2.9" fill="#333">배치 4 ■</text><line x1="22" y1="15" x2="176" y2="15" stroke="#9a9a9a" stroke-width="0.25"/><text x="1" y="24" font-size="2.9" fill="#333">배치 20 ▲</text><line x1="22" y1="23" x2="176" y2="23" stroke="#9a9a9a" stroke-width="0.25"/><line x1="22.00" y1="3" x2="22.00" y2="27" stroke="#8f8f8f" stroke-width="0.28"/><text x="22.00" y="31" font-size="2.9" text-anchor="middle" fill="#333">0.0</text><line x1="28.16" y1="3" x2="28.16" y2="27" stroke="#d4d4d4" stroke-width="0.15"/><line x1="34.32" y1="3" x2="34.32" y2="27" stroke="#d4d4d4" stroke-width="0.15"/><line x1="40.48" y1="3" x2="40.48" y2="27" stroke="#d4d4d4" stroke-width="0.15"/><line x1="46.64" y1="3" x2="46.64" y2="27" stroke="#d4d4d4" stroke-width="0.15"/><line x1="52.80" y1="3" x2="52.80" y2="27" stroke="#8f8f8f" stroke-width="0.28"/><text x="52.80" y="31" font-size="2.9" text-anchor="middle" fill="#333">0.5</text><line x1="58.96" y1="3" x2="58.96" y2="27" stroke="#d4d4d4" stroke-width="0.15"/><line x1="65.12" y1="3" x2="65.12" y2="27" stroke="#d4d4d4" stroke-width="0.15"/><line x1="71.28" y1="3" x2="71.28" y2="27" stroke="#d4d4d4" stroke-width="0.15"/><line x1="77.44" y1="3" x2="77.44" y2="27" stroke="#d4d4d4" stroke-width="0.15"/><line x1="83.60" y1="3" x2="83.60" y2="27" stroke="#8f8f8f" stroke-width="0.28"/><text x="83.60" y="31" font-size="2.9" text-anchor="middle" fill="#333">1.0</text><line x1="89.76" y1="3" x2="89.76" y2="27" stroke="#d4d4d4" stroke-width="0.15"/><line x1="95.92" y1="3" x2="95.92" y2="27" stroke="#d4d4d4" stroke-width="0.15"/><line x1="102.08" y1="3" x2="102.08" y2="27" stroke="#d4d4d4" stroke-width="0.15"/><line x1="108.24" y1="3" x2="108.24" y2="27" stroke="#d4d4d4" stroke-width="0.15"/><line x1="114.40" y1="3" x2="114.40" y2="27" stroke="#8f8f8f" stroke-width="0.28"/><text x="114.40" y="31" font-size="2.9" text-anchor="middle" fill="#333">1.5</text><line x1="120.56" y1="3" x2="120.56" y2="27" stroke="#d4d4d4" stroke-width="0.15"/><line x1="126.72" y1="3" x2="126.72" y2="27" stroke="#d4d4d4" stroke-width="0.15"/><line x1="132.88" y1="3" x2="132.88" y2="27" stroke="#d4d4d4" stroke-width="0.15"/><line x1="139.04" y1="3" x2="139.04" y2="27" stroke="#d4d4d4" stroke-width="0.15"/><line x1="145.20" y1="3" x2="145.20" y2="27" stroke="#8f8f8f" stroke-width="0.28"/><text x="145.20" y="31" font-size="2.9" text-anchor="middle" fill="#333">2.0</text><line x1="151.36" y1="3" x2="151.36" y2="27" stroke="#d4d4d4" stroke-width="0.15"/><line x1="157.52" y1="3" x2="157.52" y2="27" stroke="#d4d4d4" stroke-width="0.15"/><line x1="163.68" y1="3" x2="163.68" y2="27" stroke="#d4d4d4" stroke-width="0.15"/><line x1="169.84" y1="3" x2="169.84" y2="27" stroke="#d4d4d4" stroke-width="0.15"/><line x1="176.00" y1="3" x2="176.00" y2="27" stroke="#8f8f8f" stroke-width="0.28"/><text x="176.00" y="31" font-size="2.9" text-anchor="middle" fill="#333">2.5</text><text x="176" y="31" font-size="2.9" text-anchor="end" fill="#333" dx="5"> a</text></svg></div>
+  <div class="q"><p><span class="lv b">기본</span><span class="st">설명</span>① 배치 20 모둠은 매번 방향이 정확했는데 왜 ★까지 가지 못했을까? ② 배치 1 모둠의 \(a\)는 왜 앞뒤로 흔들렸을까?</p><div class="ans" style="height:27mm"></div></div>
+  <div class="q"><p><span class="lv b">기본</span><span class="st">예측과 비교</span>처음 예측과 실제 결과가 같았나요? 생각이 바뀌었다면 무엇이 바뀌었나요?</p><div class="ans" style="height:18mm"></div></div>
+  <div class="q"><p><span class="lv c">도전</span><span class="st">설명</span>20장 전체의 평균 힘이 0이 되는 \(a\)가 「가장 좋은 \(a\)」★이다. \(\sum x(y-ax)=0\)에서 \(a\)를 구하는 식을 세우고, \(\sum x^2=188.567\), \(\sum xy=385.352\)로 계산하세요.</p><div class="ans" style="height:24mm"></div></div>
+  <div class="q"><p><span class="lv c">도전</span><span class="st">적용</span>기록이 100만 개라면 배치 크기를 어떻게 정하겠습니까? 「계산량」과 「방향의 정확도」라는 말을 넣어 쓰세요.</p><div class="ans" style="height:24mm"></div></div>
+</section>
+
+<!-- ===== 4. 차시 마무리 서술형 ===== -->
+<section class="page" id="p8">
+  <div class="ph"><div><div class="k">차시마다 마지막 5분 · 같은 종이를 4차시 동안 이어 씁니다</div><h1>차시 마무리 서술형 <small>내 생각의 변화</small></h1></div><div class="who">반<span></span>번호<span></span>이름<span class="nm"></span></div></div>
+  <p class="note" style="margin:0 0 1.5mm">각 칸에 짧게 쓰고, 활동 <b>전</b>과 <b>후</b>에 자신감을 표시하세요. 「AI는 왜 이렇게 판단했을까?」는 <b>예측식이 무엇을 기준으로 \(a\)를 고쳤는지</b> 내 말로 쓰는 칸입니다.</p>
+  <div class="blk"><h3>1차시 · 손실 <small>배송 마을 · 손실 지도 (S01–S02) · 핵심 질문: 예측식 \(\hat y=ax\)가 얼마나 틀렸는지 하나의 수로 어떻게 나타낼까?</small></h3><div class="flow"><div class="f"><b>예측</b>\(a\)를 1, 2, 3 중 무엇으로 하면 6 km 배송 시간을 가장 잘 맞힐까?</div><div class="f"><b>관찰</b>\(a\)를 바꿀 때 손실 \(L(a)\)의 그래프는 어떤 모양이었나?</div><div class="f"><b>설명</b>오차를 그냥 더하지 않고 제곱해서 평균 내는 까닭은?</div><div class="f"><b>적용</b>우리 반 통학 거리·시간 자료라면 손실을 어떻게 계산할까?</div></div><div class="mine"><b>AI는 왜 이렇게 판단했을까? 내 말로</b> <span class="note">— 예측식은 왜 이 \(a\)를 골랐을까?</span></div><div class="self"><b>나의 자신감</b><span>활동 전: <span class="opt">확실해요</span><span class="opt">조금</span><span class="opt">잘 모르겠어요</span></span><span>활동 후: <span class="opt">확실해요</span><span class="opt">조금</span><span class="opt">잘 모르겠어요</span></span></div></div><div class="blk"><h3>2차시 · 기울기와 학습률 <small>해저 탐사선 · 드론 레이스 (S03–S04) · 핵심 질문: 어느 쪽으로, 얼마나 고칠지 어떻게 정할까?</small></h3><div class="flow"><div class="f"><b>예측</b>기울기 \(L'(a)\)가 \(+\)이면 \(a\)를 키울까, 줄일까?</div><div class="f"><b>관찰</b>학습률이 작은 드론과 큰 드론은 어떻게 달랐나?</div><div class="f"><b>설명</b>\(a_{n+1}=a_n-\eta L'(a_n)\)에서 \(-\) 부호의 뜻은?</div><div class="f"><b>적용</b>기울기가 0에 가까워지면 걸음은 어떻게 될까?</div></div><div class="mine"><b>AI는 왜 이렇게 판단했을까? 내 말로</b> <span class="note">— 예측식은 왜 \(a\)를 그 방향으로 고쳤을까?</span></div><div class="self"><b>나의 자신감</b><span>활동 전: <span class="opt">확실해요</span><span class="opt">조금</span><span class="opt">잘 모르겠어요</span></span><span>활동 후: <span class="opt">확실해요</span><span class="opt">조금</span><span class="opt">잘 모르겠어요</span></span></div></div><div class="blk"><h3>3차시 · 거리의 비와 배치 <small>학습률 골프장 · 택배 창고 (S05–S06) · 핵심 질문: 학습률과 배치 크기는 학습을 어떻게 바꿀까?</small></h3><div class="flow"><div class="f"><b>예측</b>\(\eta\)를 2배로 하면 깃발까지 거리의 비는 어떻게 될까?</div><div class="f"><b>관찰</b>손 계산으로 확인한 거리의 비는?</div><div class="f"><b>설명</b>거리의 비가 \(1-15\eta\)인 까닭, 배치가 작을수록 흔들리는 까닭은?</div><div class="f"><b>적용</b>학습률과 배치 크기를 고르는 나만의 기준은?</div></div><div class="mine"><b>AI는 왜 이렇게 판단했을까? 내 말로</b> <span class="note">— 예측식은 왜 깃발을 넘어가거나 흔들렸을까?</span></div><div class="self"><b>나의 자신감</b><span>활동 전: <span class="opt">확실해요</span><span class="opt">조금</span><span class="opt">잘 모르겠어요</span></span><span>활동 후: <span class="opt">확실해요</span><span class="opt">조금</span><span class="opt">잘 모르겠어요</span></span></div></div><div class="blk"><h3>4차시 · 함정과 진짜 AI <small>함정 골짜기 · AI 관제탑 · 최종 관문 (S07–S09) · 핵심 질문: 손실이 작아지면 언제나 좋은 모델일까?</small></h3><div class="flow"><div class="f"><b>예측</b>기울기가 0인 곳은 항상 가장 깊은(손실이 가장 작은) 곳일까?</div><div class="f"><b>관찰</b>출발점에 따라 멈춘 곳은 어떻게 달랐나?</div><div class="f"><b>설명</b>학습 자료를 정확히 지나는 「외우기 곡선」을 믿기 어려운 까닭은?</div><div class="f"><b>적용</b>가중치가 아주 많은 AI도 같은 규칙을 쓴다면 무엇이 같고 무엇이 다를까?</div></div><div class="mine"><b>AI는 왜 이렇게 판단했을까? 내 말로</b> <span class="note">— 예측식은 왜 그곳에서 멈췄고, 어떤 모델을 믿어야 할까?</span></div><div class="self"><b>나의 자신감</b><span>활동 전: <span class="opt">확실해요</span><span class="opt">조금</span><span class="opt">잘 모르겠어요</span></span><span>활동 후: <span class="opt">확실해요</span><span class="opt">조금</span><span class="opt">잘 모르겠어요</span></span></div></div>
+</section>
+
+<!-- ===== 5. 교사용 ===== -->
+<section class="page tc" id="p9">
+  <div class="ph"><div><div class="k">교사용 · 학생에게 배부하지 않음</div><h1>정답과 진행 안내 <small>1 / 2</small></h1></div><div class="who">인수B-1 언플러그드</div></div>
+  <h2>공통 준비물과 시간</h2>
+  <table class="t"><thead><tr><th style="width:30mm">활동</th><th style="width:16mm">시간</th><th>준비물</th><th style="width:44mm">연결 차시·스테이지</th></tr></thead><tbody><tr><td class="l">① 종이 해저 보물찾기</td><td>12–15분</td><td class="l">GM 비밀 지도(쪽 1)·대원 기록지(쪽 2) 2인 1조에 1부씩, 가림용 파일, 연필. A판 → 역할 바꿔 B판(한 판 약 6분).</td><td class="l">2차시 S03 전후 · 4차시 S07 도입</td></tr><tr><td class="l">② 손 계산 골프</td><td>10–15분 (도전 +10~20분)</td><td class="l">기록표(쪽 3–4) 1인 1부, 학습률 카드용 가위, 계산기(선택).</td><td class="l">3차시 S05 · S04 복습</td></tr><tr><td class="l">③ 택배 상자 뽑기</td><td>15분 + 비교 5분</td><td class="l">카드(쪽 5) 모둠당 1부·가위·봉투, 기록표(쪽 6) 모둠당 1부, 비교지(쪽 7) 1인 1부, 계산기.</td><td class="l">3차시 S06</td></tr><tr><td class="l">④ 차시 마무리 서술형</td><td>차시마다 5분</td><td class="l">쪽 8 1인 1부, 4차시 동안 보관(전·후 자신감 비교).</td><td class="l">1~4차시 마무리</td></tr></tbody></table>
+  <ul>
+    <li>모든 수치는 계산 스크립트로 구한 값입니다(미리 만든 예시가 아니라 식에서 바로 계산). 학습률은 분수로 말하고 적게 합니다.</li>
+    <li><b>단순화와 한계</b>: 실제 AI는 가중치가 매우 많고 손실 지형을 미리 알 수 없습니다. 보물찾기는 「손실 값과 기울기만 알 수 있는 상황」, 상자 뽑기는 「무작위 미니배치」를 한 개의 가중치로 줄여 체험하는 모형입니다.</li>
+    <li>학생 표현 지도: 「AI가 스스로 생각해서」 대신 「예측식이 손실을 줄이는 쪽으로 \(a\)를 고쳐서」처럼 쓰도록 이끕니다.</li>
+  </ul>
+  <h2>① 종이 해저 보물찾기</h2>
+  <ul>
+    <li>예측: <b>왼쪽</b>. 기울기 \(+\) = 오른쪽으로 갈수록 바닥이 높아짐(얕아짐) → 더 깊은 쪽은 반대쪽.</li>
+    <li>A판: 보물(가장 깊은 곳) \(w\approx-1.30\), 깊이 <b>1151 m</b> · 바닥 봉우리 \(w\approx0.17\), 792 m · 얕은 골짜기(지역 최솟값) \(w\approx1.13\), 907 m. B판은 \(w\)의 부호만 반대.</li>
+    <li>관찰: A판 보물 근처는 \(w=-1.4\)(기울기 \(-1.6\))와 \(w=-1.2\)(\(+1.3\)) 사이, 표에서는 \(w=-1.3\)에서 \(0.0\). 부호가 \(-\to+\)로 바뀌면 골짜기 바닥(극소).</li>
+    <li>설명 예: 기울기는 오른쪽으로 갈 때 바닥이 높아지는 정도이므로, 부호의 <b>반대 방향</b>으로 가야 바닥이 낮아진다(깊어진다). 경사하강법의 \(-\eta L'(a)\)에서 \(-\) 부호와 같은 이유.</li>
+    <li>적용: 지역 최솟값(극소). 기울기가 0인 곳은 가장 깊은 곳이 아닐 수 있다. 처음에 탐침을 넓게 흩어 재고 골짜기 후보를 비교한 뒤 가장 깊은 곳을 고른다. 경사하강법은 출발점 근처의 기울기만 보므로 출발점에 따라 극소에서 멈출 수 있다.</li>
+    <li>흔한 오류: 기울기 \(+\)를 「깊어진다」로 읽음 → 「기울기 \(+\) = 오른쪽이 높다」를 단면도에 선분으로 그려 확인.</li>
+  </ul>
+  <h2>② 손 계산 골프 (출발 \(a=5\), 거리 \(a-2\))</h2>
+  <table class="t"><thead><tr><th>\(\eta\)</th><th>비 \(1-15\eta\)</th><th>1타 새 \(a\)</th><th>2타 새 \(a\)</th><th>3타 새 \(a\)</th><th>3타 뒤 거리</th><th>거리 0.1 이하</th><th>모양</th></tr></thead><tbody><tr><td>\(\frac{1}{60}\)</td><td>\(\frac{3}{4}\)</td><td>\(\frac{17}{4}\)<br><span class="note">4.25</span></td><td>\(\frac{59}{16}\)<br><span class="note">3.6875</span></td><td>\(\frac{209}{64}\)<br><span class="note">3.2656</span></td><td>\(\frac{81}{64}\)</td><td>12타</td><td>㉠ 천천히</td></tr><tr><td>\(\frac{1}{30}\)</td><td>\(\frac{1}{2}\)</td><td>\(\frac{7}{2}\)<br><span class="note">3.5</span></td><td>\(\frac{11}{4}\)<br><span class="note">2.75</span></td><td>\(\frac{19}{8}\)<br><span class="note">2.375</span></td><td>\(\frac{3}{8}\)</td><td>5타</td><td>㉠</td></tr><tr><td>\(\frac{1}{20}\)</td><td>\(\frac{1}{4}\)</td><td>\(\frac{11}{4}\)<br><span class="note">2.75</span></td><td>\(\frac{35}{16}\)<br><span class="note">2.1875</span></td><td>\(\frac{131}{64}\)<br><span class="note">2.0469</span></td><td>\(\frac{3}{64}\)</td><td>3타</td><td>㉠ 빠르게</td></tr><tr><td>\(\frac{1}{15}\)</td><td>\(0\)</td><td>\(2\)<br><span class="note">2</span></td><td>\(2\)<br><span class="note">2</span></td><td>\(2\)<br><span class="note">2</span></td><td>\(0\)</td><td>1타</td><td>홀인원</td></tr><tr><td>\(\frac{1}{10}\)</td><td>\(-\frac{1}{2}\)</td><td>\(\frac{1}{2}\)<br><span class="note">0.5</span></td><td>\(\frac{11}{4}\)<br><span class="note">2.75</span></td><td>\(\frac{13}{8}\)<br><span class="note">1.625</span></td><td>\(-\frac{3}{8}\)</td><td>5타</td><td>㉡ 튕기며 다가감</td></tr><tr><td>\(\frac{2}{15}\)</td><td>\(-1\)</td><td>\(-1\)<br><span class="note">−1</span></td><td>\(5\)<br><span class="note">5</span></td><td>\(-1\)<br><span class="note">−1</span></td><td>\(-3\)</td><td>도달 못 함</td><td>㉢ 핑퐁(5와 −1)</td></tr><tr><td>\(\frac{3}{20}\)</td><td>\(-\frac{5}{4}\)</td><td>\(-\frac{7}{4}\)<br><span class="note">−1.75</span></td><td>\(\frac{107}{16}\)<br><span class="note">6.6875</span></td><td>\(-\frac{247}{64}\)<br><span class="note">−3.8594</span></td><td>\(-\frac{375}{64}\)</td><td>도달 못 함</td><td>㉣ 발산</td></tr></tbody></table><ul><li>기록표 예: \(\eta=\frac{1}{60}\) 2타는 \(L'=\frac{135}{4}\), \(\eta L'=\frac{9}{16}\), 새 \(a=\frac{59}{16}\), 거리 \(\frac{27}{16}\), 비 \(\frac34\). 모든 행에서 비는 \(1-15\eta\)로 일정.</li><li>설명 빈칸: \(1-15\eta\) · 「같은 비율로 줄어든다」. 홀인원: \(1-15\eta=0\Rightarrow \eta=\frac{1}{15}\) (\(L'=45,\ \eta L'=3,\ a=2\)).</li><li>도전 ④ 예: \(\eta=\frac{3}{20}\)이면 비가 \(-\frac54\), 즉 깃발을 넘을 때마다 거리가 \(\frac54\)배로 커져 발산. 기준: \(|1-15\eta|<1\), 곧 \(0<\eta<\frac{2}{15}\)이고 비가 0에 가까운 \(\eta\)가 빠르다. 실제 AI는 손실 모양을 모르므로 작은 값부터 시험한다.</li><li>흔한 오류: \(\eta\times L'(a)\)를 더함(부호 혼동) · 거리를 절댓값으로만 적어 튕김을 놓침 → 「깃발까지 거리 \(a-2\)」에 부호를 꼭 쓰게 합니다.</li></ul>
+</section>
+
+<section class="page tc" id="p10">
+  <div class="ph"><div><div class="k">교사용 · 학생에게 배부하지 않음</div><h1>정답과 진행 안내 <small>2 / 2</small></h1></div><div class="who">인수B-1 언플러그드</div></div>
+  <h2>③ 택배 상자 뽑기 (\(\eta=\frac{1}{40}\), 계산량 40, 시작 \(a=0\))</h2>
+  <ul><li><b>가장 좋은 \(a\) ★</b>: 평균 힘이 0이 되는 곳. \(\sum x(y-ax)=0\Rightarrow a=\dfrac{\sum xy}{\sum x^2}=\dfrac{385.352}{188.567}\approx 2.044\) (★ \(\approx 2.04\)), 최소 손실(평균제곱오차) \(\approx 0.393\).</li><li><b>배치 20</b>(2번 고침, 뽑는 순서와 무관): 1회 평균 힘 \(m=19.268\Rightarrow a=0.963\), 2회 \(\Rightarrow a=1.473\), 손실 3.47. 방향은 정확하지만 계산량 40 ÷ 20 = 2번만 고쳐 ★에 못 미침.</li><li><b>배치 4</b>(10번 고침) · 무작위 1000판 모의실험: 마지막 \(a\) 평균 2.04, 범위 1.94~2.14, 손실 평균 0.40(손실 0.45 이하 99%).</li><li><b>배치 1</b>(40번 고침) · 같은 모의실험: 평균 2.04이지만 범위 1.76~2.30로 흔들림, 손실 평균 0.49(0.45 이하 49%).</li><li>설명 예: ① 배치 20은 방향이 정확해도 고친 횟수가 2번뿐이라 걸음이 모자라다. ② 배치 1은 카드 1장의 힘이 전체 평균과 다를 수 있어(예: #10은 \(a=2\)에서 힘 \(-3.84\)) 방향이 자주 바뀐다. 적용 예: 수십~수백 개씩 묶는 미니배치 — 계산량은 적고 방향은 대체로 정확.</li><li>시간이 부족하면 배치 1 모둠은 처음 20장(계산량 20)까지만 하고 위 모의 결과로 보충합니다. 학생 결과는 뽑기에 따라 달라지므로 「★와의 차이」와 「방향이 바뀐 횟수」로 비교합니다.</li></ul><p style="margin:1mm 0 .6mm"><b>손실 확인표</b> \(L(a)=\frac{1}{20}\sum (y-ax)^2\) · 모둠 결과를 손실로 바꿀 때 사용</p><table class="t"><thead><tr><th>\(a\)</th><th>0</th><th>1</th><th>1.5</th><th>1.8</th><th>1.9</th><th>2</th><th>★2.04</th><th>2.1</th><th>2.2</th><th>2.5</th></tr></thead><tbody><tr><td>손실</td><td>39.767</td><td>10.661</td><td>3.178</td><td>0.952</td><td>0.587</td><td>0.411</td><td>0.393</td><td>0.423</td><td>0.623</td><td>2.357</td></tr></tbody></table><p style="margin:1.4mm 0 .6mm"><b>첫 배치 계산 확인용</b>: \(a=0\)일 때 카드별 당기는 힘 \(=x\times y\) (오차 \(=y\))</p><table class="t"><thead><tr><th>카드</th><th>#1</th><th>#2</th><th>#3</th><th>#4</th><th>#5</th><th>#6</th><th>#7</th><th>#8</th><th>#9</th><th>#10</th></tr></thead><tbody><tr><td>힘(\(a=0\))</td><td>0.50</td><td>1.92</td><td>2.81</td><td>2.42</td><td>3.92</td><td>5.04</td><td>8.26</td><td>9.29</td><td>12.91</td><td>9.99</td></tr></tbody></table><table class="t" style="margin-top:.8mm"><thead><tr><th>카드</th><th>#11</th><th>#12</th><th>#13</th><th>#14</th><th>#15</th><th>#16</th><th>#17</th><th>#18</th><th>#19</th><th>#20</th></tr></thead><tbody><tr><td>힘(\(a=0\))</td><td>20.09</td><td>18.97</td><td>24.05</td><td>25.42</td><td>27.89</td><td>34.42</td><td>39.90</td><td>40.32</td><td>44.74</td><td>52.50</td></tr></tbody></table>
+  <h2>④ 차시 마무리 서술형 · 예시 답</h2>
+  <ul><li><b>1차시</b>: 오차를 그냥 더하면 \(+\)와 \(-\)가 서로 지워진다 → 제곱해 평균. 손실 \(L(a)=7.5(a-2)^2+0.25\)는 포물선, \(a=2\)에서 최소. 내 말 예: 「예측식은 오차 제곱의 평균이 가장 작은 \(a=2\)를 골랐고, 그래서 6 km를 약 12분으로 예측한다.」</li><li><b>2차시</b>: 기울기 \(+\) → \(a\)를 줄인다. 작은 학습률은 느리고, 너무 큰 학습률은 튕긴다. \(-\)는 「기울기의 반대쪽(손실이 내려가는 쪽)」. 기울기가 0에 가까워지면 걸음 \(\eta L'(a)\)도 작아진다.</li><li><b>3차시</b>: \(\eta\)를 2배로 하면 비는 \(1-30\eta\)로 바뀐다(2배가 아님). 배치가 작으면 일부 기록만 보고 고쳐 방향이 흔들리고, 배치가 크면 정확하지만 고치는 횟수가 줄어든다.</li><li><b>4차시</b>: 기울기 0은 극소·극대일 수 있고 지역 최솟값에 갇힐 수 있다. 예측 대회에서 학습 손실 0인 7차 곡선은 숨은 시험 기록에서 시험 손실 1.74로 꼴찌였다(과적합). 기록을 늘리면 과적합이 줄어든다. 내 말 예: 「예측식은 손실이 줄어드는 쪽으로만 \(a\)를 고치므로 출발점 근처의 골짜기에서 멈출 수 있고, 새 자료로 검증해야 믿을 수 있다.」</li></ul>
+  <p class="note" style="margin-top:2mm">채점은 하지 않고 형성평가로 씁니다. 「전 → 후」 자신감 변화와 내 말 설명에서 <b>손실·기울기·학습률·배치</b> 중 쓴 개념어 수를 관찰 기록으로 남기면 사고 변화가 드러납니다.</p>
+</section>
+
+</main>
+<script defer src="../lib/katex/katex.min.js"></script>
+<script defer src="../lib/katex/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false,output:'mathml'})"></script>
+</body>
+</html>

@@ -1,0 +1,946 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>안개 산 하산</title>
+<link rel="stylesheet" href="../lib/fonts/fonts.css">
+<style>
+:root{
+  --paper:#f5f0e6;--card:#fffdf8;--ink:#22303f;--muted:#5f6876;--line:#ddd3c1;
+  --slate:#4d6b88;--clay:#c25f35;--sage:#6d8a5b;--gold:#c99a2e;--goldtx:#8a6512;--bad:#b8402f;--chip:#ece4d4;
+  --m0:#3d7a78;--m1:#8bab73;--m2:#e7dbb0;--m3:#cf9a6a;--m4:#f6f1e8;--fog:#e4e2dc;--fog2:#ffffff;--halo:#fffdf8;--arrow:#17283a;
+  --f-disp:"Do Hyeon","Gothic A1","Malgun Gothic",system-ui,sans-serif;
+  --f-body:"Gothic A1","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--paper:#161c22;--card:#1e262e;--ink:#e8e2d6;--muted:#a3acb6;--line:#33404c;--slate:#86a7c7;--clay:#ec8a5f;--sage:#a3bf8f;--gold:#e0b84f;--goldtx:#e9c56a;--bad:#f0806e;--chip:#26313b;--m0:#24504f;--m1:#4f6c45;--m2:#8a7d57;--m3:#87583a;--m4:#b3ab9d;--fog:#2b343d;--fog2:#45515d;--halo:#10161c;--arrow:#fff6e6;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#161c22;--card:#1e262e;--ink:#e8e2d6;--muted:#a3acb6;--line:#33404c;--slate:#86a7c7;--clay:#ec8a5f;--sage:#a3bf8f;--gold:#e0b84f;--goldtx:#e9c56a;--bad:#f0806e;--chip:#26313b;--m0:#24504f;--m1:#4f6c45;--m2:#8a7d57;--m3:#87583a;--m4:#b3ab9d;--fog:#2b343d;--fog2:#45515d;--halo:#10161c;--arrow:#fff6e6;color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--f-body)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible,canvas:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.top{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;min-height:52px;padding-block:4px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));background:var(--card);border-bottom:1px solid var(--line)}
+.back{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;border-radius:9px;color:var(--slate);text-decoration:none;font-weight:700;font-size:14px}
+.back:hover{background:var(--chip)}
+.brand{font-family:var(--f-disp);font-size:22px;line-height:1.1;margin-right:auto;white-space:nowrap}
+.brand small{font:600 11px var(--f-body);color:var(--clay);letter-spacing:.06em;margin-left:6px}
+.totstar{font:600 14px var(--f-mono);color:var(--goldtx);white-space:nowrap}
+.wrap{max-width:1400px;margin:0 auto;padding-block:12px 20px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-width:0}
+.stage{display:grid;grid-template-columns:minmax(0,62fr) minmax(0,38fr);gap:14px;align-items:start}
+@media (max-width:1023px){.stage{grid-template-columns:minmax(0,1fr)}}
+h1,h2,h3{font-family:var(--f-disp);font-weight:400;line-height:1.15;margin:0}
+h1{font-size:34px}
+h2{font-size:20px;margin:2px 0 6px}
+h3{font-size:18px;margin:10px 0 6px}
+p{margin:4px 0}
+.eyebrow{font:700 12px var(--f-body);letter-spacing:.08em;color:var(--clay)}
+.tag{display:inline-block;font:700 11.5px var(--f-body);padding:2px 8px;border-radius:999px;background:var(--chip);color:var(--muted);border:1px solid var(--line);white-space:nowrap}
+.tag.exp{color:var(--clay);border-color:color-mix(in srgb,var(--clay) 45%,var(--line))}
+.hint{font-size:13px;color:var(--muted)}
+.f{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--card);font-weight:700;font-size:15px;line-height:1.2}
+.btn.go{background:var(--clay);border-color:var(--clay);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+/* title */
+.hero{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:18px;align-items:center}
+@media (min-width:861px) and (max-height:760px){.cover{max-height:270px;aspect-ratio:auto;height:270px}}
+@media (max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.cover{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:radial-gradient(120% 90% at 30% 20%,var(--fog2),transparent 60%),linear-gradient(160deg,var(--m1),var(--m0) 55%,var(--fog));border:1px solid var(--line)}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.cover .ai{position:absolute;right:8px;bottom:8px;font:600 11.5px var(--f-body);background:rgba(0,0,0,.55);color:#fff;padding:2px 8px;border-radius:999px}
+.cover.noimg .ai{display:none}
+.cover .fallt{position:absolute;inset:auto 14px 12px 14px;font-family:var(--f-disp);font-size:28px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.4);display:none}
+.cover.noimg .fallt{display:block}
+.picks{display:flex;gap:8px;flex-wrap:wrap}
+.pick{display:flex;align-items:center;gap:8px;min-height:56px;padding:6px 14px 6px 6px;border-radius:12px;border:2px solid var(--line);background:var(--paper);font-weight:700}
+.pick[aria-pressed="true"]{border-color:var(--clay);background:color-mix(in srgb,var(--clay) 12%,var(--card))}
+.pick .ph{width:44px;height:44px;border-radius:10px;background:var(--chip);display:grid;place-items:center;overflow:hidden;flex:none}
+.pick .ph img{width:100%;height:100%;object-fit:contain}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;flex-wrap:wrap}
+.seg button{min-height:44px;padding:6px 14px;border:0;background:var(--paper);font-weight:700}
+.seg button[aria-pressed="true"]{background:var(--slate);color:#fff}
+.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+@media (max-width:760px){.levels{grid-template-columns:minmax(0,1fr)}}
+.lvcard{text-align:left;display:grid;gap:4px;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);min-height:44px}
+.lvcard:hover{border-color:var(--clay)}
+.lvcard .no{font:600 12px var(--f-mono);color:var(--muted)}
+.lvcard b{font-family:var(--f-disp);font-weight:400;font-size:22px}
+.lvcard .st{font-size:20px;letter-spacing:2px;color:var(--goldtx)}
+.lvcard .st .off{color:var(--line)}
+.lvmini{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--m0),var(--m1),var(--m2),var(--m3))}
+/* play */
+.bhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:8px}
+.bhead h2{margin:0;margin-right:auto}
+.cvwrap{position:relative;display:flex;justify-content:center;border-radius:10px}
+#cv{display:block;border-radius:10px;border:1px solid var(--line);touch-action:manipulation;cursor:crosshair;background:var(--fog)}
+.cvwrap.flash #cv{animation:none;outline:4px solid var(--gold);outline-offset:2px}
+.turnchip{position:absolute;left:8px;top:8px;font:700 13px var(--f-body);padding:4px 10px;border-radius:999px;background:var(--card);border:2px solid var(--ink);pointer-events:none}
+.turnchip.B{border-style:dashed}
+.stats{display:flex;flex-wrap:wrap;gap:4px 14px;font:500 12.5px var(--f-mono);color:var(--muted);margin-top:8px;min-height:22px}
+.stats b{font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;margin-top:6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend svg{flex:none}
+.say{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;align-items:start;margin-bottom:8px}
+.say .who{width:48px;height:48px;border-radius:50%;background:var(--slate);display:grid;place-items:center;overflow:hidden;color:#fff;font:600 11px var(--f-body);position:relative}
+.say .who img{width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
+.say .bub{background:var(--paper);border:1px solid var(--line);border-radius:4px 12px 12px 12px;padding:7px 11px;font-size:14px}
+.say .bub small{display:block;color:var(--muted);font-size:11.5px;font-weight:700}
+.step{border-top:1px dashed var(--line);padding-top:8px;margin-top:8px}
+.step>b{font-size:14px}
+.msg{min-height:1.4em;font-weight:700;font-size:14px;margin:6px 0}
+.msg.good{color:var(--sage)}.msg.bad{color:var(--bad)}.msg.warn{color:var(--goldtx)}
+/* eta pad */
+.etapad{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;align-items:center}
+.frac{display:grid;gap:3px;justify-items:center}
+.frow{display:flex;align-items:center;gap:4px}
+.frow button{width:44px;height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);font-size:20px;font-weight:700;line-height:1}
+.frow input{width:64px;height:44px;text-align:center;font:600 18px var(--f-mono);border:1.5px solid var(--line);border-radius:9px;background:var(--card)}
+.frow input.no{border-color:var(--bad)}
+.fbar{width:150px;height:3px;background:var(--ink);border-radius:2px}
+.etaout{font:600 22px var(--f-mono);color:var(--clay)}
+.etaout small{display:block;font-size:13px;color:var(--muted);font-weight:500}
+.cards{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cards button{min-height:44px;min-width:56px;padding:4px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--chip);font:600 15px var(--f-mono)}
+.cards button[aria-pressed="true"]{background:var(--clay);border-color:var(--clay);color:#fff}
+.cards button.ext{border-style:dashed}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:44px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--chip);font-weight:600;font-size:14px}
+.chips button[aria-pressed="true"]{background:var(--slate);border-color:var(--slate);color:#fff}
+.formula{font:500 13.5px var(--f-mono);background:var(--paper);border:1px dashed var(--line);border-radius:10px;padding:8px 10px;overflow-x:auto;white-space:nowrap;line-height:1.7}
+.formula b{color:var(--clay)}
+.axis{display:grid;grid-template-columns:72px minmax(0,1fr);gap:6px;align-items:center;margin:6px 0}
+.axis .chips button{flex:1}
+.result{border-radius:12px;padding:10px 12px;border:2px solid var(--line);background:var(--paper)}
+.result.glob{border-color:var(--gold)}
+.result.local{border-color:var(--slate);border-style:dashed}
+.result.fail{border-color:var(--bad);border-style:dotted}
+.result .rt{font-family:var(--f-disp);font-size:24px}
+.result .st{font-size:22px;letter-spacing:3px;color:var(--goldtx)}
+.result .st .off{color:var(--line)}
+.frame{font-size:15px;line-height:2.3;background:var(--paper);border-radius:10px;padding:6px 10px;border:1px solid var(--line)}
+.blank{display:inline-flex;align-items:center;justify-content:center;min-width:84px;min-height:44px;margin:2px 2px;padding:2px 10px;border-radius:9px;border:2px dashed var(--slate);background:var(--card);font-weight:700;vertical-align:middle}
+.blank.act{border-style:solid;border-color:var(--clay);box-shadow:0 0 0 3px color-mix(in srgb,var(--clay) 25%,transparent)}
+.blank.ok{border-style:solid;border-color:var(--sage)}
+.blank.no{border-style:solid;border-color:var(--bad);text-decoration:line-through}
+.wcards{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.wcards button{min-height:44px;padding:4px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-weight:600;box-shadow:0 2px 0 var(--line)}
+details{margin-top:8px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.tbl{max-height:160px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font:12px var(--f-mono);font-variant-numeric:tabular-nums}
+th,td{padding:3px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th+th,td+td{border-left:1px solid var(--line)}
+th{background:var(--chip);color:var(--muted);position:sticky;top:0}
+.teach{border:1.5px dashed var(--slate);border-radius:10px;padding:6px 10px;margin-top:10px;font-size:13px}
+.teach li{margin:2px 0}
+footer{max-width:1400px;margin:0 auto;padding:8px 16px 24px;font-size:12px;color:var(--muted)}
+footer a{color:var(--slate)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.code6{width:110px;height:44px;font:600 16px var(--f-mono);text-align:center;border:1.5px solid var(--line);border-radius:9px;background:var(--card)}
+@media (max-width:599px){
+  .brand{font-size:19px}.brand small{display:none}
+  h1{font-size:28px}
+  .card{padding:10px}
+  .wrap{padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
+  .etapad{grid-template-columns:minmax(0,1fr)}
+  .etapad .frac{justify-self:center}
+  .etaout{text-align:center}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+
+<header class="top">
+  <a class="back" href="index.html#hub">← 원정대 지도로</a>
+  <div class="brand">안개 산 하산<small>도전 ② · 개념 소개·체험</small></div>
+  <span class="totstar" id="totstar" aria-label="모은 별">★ 0 / 9</span>
+</header>
+<main class="wrap" id="app"></main>
+<p class="sr" id="live" role="status" aria-live="polite"></p>
+<footer>
+  <p>영감: 「<a href="https://gwondalhyeon.github.io/math-webapps/artificial-intelligence-math/contour-game.html" target="_blank" rel="noopener">길 잃은 등산객</a>」(gwondalhyeon) — 아이디어만 참고했고 코드·그림은 가져오지 않았습니다. · 그림(표지·등산객·드로니): AI 생성 그림(Higgsfield). 등고선·화살표·경로는 모두 코드로 계산해 그립니다. · 손실 지형은 연습용 가상 데이터·가상 함수입니다.</p>
+</footer>
+
+<script>
+'use strict';
+/* ---------- 기본 도구 ---------- */
+const $=s=>document.querySelector(s);
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const QS=new URLSearchParams(location.search);
+const CODE=(QS.get('c')||'').trim().toUpperCase().replace(/[^0-9A-Z가-힣_-]/g,'').slice(0,16);
+const NUM=Math.max(0,Math.min(999,parseInt(QS.get('n')||'0',10)||0));
+const TEACH=QS.get('t')==='1';
+const MAXK=120, STAR2=40;
+const store={
+  get(k,d){try{const v=localStorage.getItem('b1-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('b1-'+k,JSON.stringify(v))}catch(e){}},
+  del(k){try{localStorage.removeItem('b1-'+k)}catch(e){}}
+};
+function hash(s){let h=2166136261>>>0;for(const ch of s){h^=ch.codePointAt(0);h=Math.imul(h,16777619)>>>0}return h>>>0}
+function rng(seed){let t=seed>>>0;return()=>{t=(t+0x6D2B79F5)>>>0;let r=Math.imul(t^(t>>>15),1|t);r^=r+Math.imul(r^(r>>>7),61|r);return((r^(r>>>14))>>>0)/4294967296}}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function fmt(x,d=2){if(!isFinite(x))return x>0?'∞':'−∞';const s=Math.abs(x)<5e-13?(0).toFixed(d):x.toFixed(d);return s.replace('-','−')}
+function fmtBig(x){if(!isFinite(x))return '매우 큼';return Math.abs(x)>=1e5?x.toExponential(2).replace('-','−'):fmt(x,Math.abs(x)>=100?1:3)}
+const VN=['a','b'];
+
+/* ---------- 지형 (검증한 값: Python으로 확인) ----------
+ L1 헤세행렬 [[15,5],[5,2]] 고윳값 16.7006, 0.2994 → 1/λmax≈0.0599, 2/λmax≈0.1198
+ L2 고윳값 1, 6 → 지그재그 η>1/6, 발산 η>1/3 (η=1/3이면 b 방향 끝없이 왕복)
+ L3 전체 최솟값 (−1.0371, 0) f≈−0.9069 / 지역 최솟값 (1.0348,±2.0719) −0.5348, (3.1067,0) −0.1627, (−3.0983,±2.0612) 0.2076 */
+const LVB=[
+ {id:1,name:'드론 손실 그릇',tag:'긴 골짜기',
+  lead:'연습용 가상 데이터에 맞춘 예측식 ŷ = ax + b의 손실 L(a, b) 지형입니다. 가늘고 긴 골짜기가 숨어 있어요.',
+  formula:'L(a, b) = 7.5a² + b² + 5ab − 30a − 10b + 30.25',
+  f:(a,b)=>7.5*a*a+b*b+5*a*b-30*a-10*b+30.25,
+  g:(a,b)=>[15*a+5*b-30,5*a+2*b-10],
+  dom:[[-1,5],[-5,7]],h:1,v:0,
+  mins:[{p:[2,0],L:0.25}],tol:0.5,D:20,etaT:[1,20],extra:[],
+  levels:[0.35,0.5,0.75,1.25,2,3,4.5,6.5,9,12,16,21,27,35,45,57,72,90,112,140,175,215],
+  teach:['최솟값 (a, b) = (2, 0), L = 0.25','헤세 고윳값 ≈ 16.70, 0.299 (골짜기가 약 56배 길쭉)','η > 1/λmax ≈ 0.0599 이면 가파른 벽 방향 지그재그','η > 2/λmax ≈ 0.1198 이면 발산 → 카드 1/10은 지그재그 수렴, 1/8은 발산','도착 기준: L ≤ 0.25 + 0.5, 출발 조건: L ≥ 0.25 + 20']},
+ {id:2,name:'길쭉한 계곡',tag:'타원 계곡',
+  lead:'b 방향이 a 방향보다 훨씬 가파른 타원 모양 계곡입니다.',
+  formula:'L(a, b) = 0.5a² + 3b²',
+  f:(a,b)=>0.5*a*a+3*b*b,
+  g:(a,b)=>[a,6*b],
+  dom:[[-4,4],[-4,4]],h:0,v:1,
+  mins:[{p:[0,0],L:0}],tol:0.05,D:8,etaT:[1,10],extra:[[1,5],[1,4],[1,3],[1,2]],
+  levels:[0.25,0.6,1.1,1.8,2.7,3.8,5.2,7,9.2,12,15,19,24,30,37,45,54],
+  teach:['최솟값 (0, 0), L = 0','고윳값 1, 6','η > 1/6 이면 b 방향 지그재그','η = 1/3 이면 b 방향 끝없이 왕복, η > 1/3 이면 발산','도착 기준: L ≤ 0.05, 출발 조건: L ≥ 8']},
+ {id:3,name:'봉우리 여럿',tag:'지역 최솟값',
+  lead:'봉우리와 골짜기가 여러 개인 지형입니다. 어디서 출발하느냐가 중요해요.',
+  formula:'L(a, b) = 0.08(a² + b²) + sin(1.4a)·cos(1.4b)',
+  f:(a,b)=>0.08*(a*a+b*b)+Math.sin(1.4*a)*Math.cos(1.4*b),
+  g:(a,b)=>[0.16*a+1.4*Math.cos(1.4*a)*Math.cos(1.4*b),0.16*b-1.4*Math.sin(1.4*a)*Math.sin(1.4*b)],
+  dom:[[-4,4],[-4,4]],h:0,v:1,
+  mins:[{p:[-1.0371339,0],L:-0.9068988},{p:[1.0347962,2.0719300],L:-0.5348023},{p:[1.0347962,-2.0719300],L:-0.5348023},{p:[3.1067262,0],L:-0.1627058},{p:[-3.0983323,2.0611984],L:0.2075553},{p:[-3.0983323,-2.0611984],L:0.2075553}],
+  tol:0.03,D:0.8,etaT:[1,10],extra:[[1,4],[1,2]],
+  levels:Array.from({length:22},(_,i)=>+(-0.8+0.2*i).toFixed(2)),
+  teach:['전체 최솟값 ≈ (−1.037, 0), L ≈ −0.907','지역 최솟값 ≈ (1.035, ±2.072) −0.535 · (3.107, 0) −0.163 · (−3.098, ±2.061) 0.208','최솟값 근처 고윳값 ≈ 2.0~2.1 → η > 약 1/2.1 이면 지그재그','가장자리에서 출발하면 지도 밖(더 낮은 바깥)으로 걸어 나가기도 함','도착 기준: L ≤ (그 최솟값) + 0.03, 출발 조건: L ≥ −0.907 + 0.8']}
+];
+const EX=[
+ {parts:['화살표는 등고선에 ',0,' 가장 ',1,' 내려가는 방향이다. η가 너무 ',2,' 골짜기 벽을 오가며 지그재그로 움직인다.'],ans:['수직이고,','빠르게','크면'],cards:['수직이고,','나란하고,','빠르게','느리게','크면','작으면','원점을 향하고,']},
+ {parts:['화살표는 등고선에 ',0,' 방향이라, 길쭉한 계곡에서는 바닥을 ',1,'. 그래서 η가 크면 ',2,' 방향에서 먼저 지그재그가 생긴다.'],ans:['수직인','곧장 가리키지 않는다','가파른'],cards:['수직인','나란한','곧장 가리키지 않는다','곧장 가리킨다','가파른','완만한','정답 위치를 아는']},
+ {parts:['경사하강법은 지금 자리의 ',0,'만 보고 내려간다. 그래서 출발점에 따라 ',1,' 골짜기에 멈출 수 있고, 가장 낮지 않은 그 바닥을 ',2,'이라 한다.'],ans:['경사','다른','지역 최솟값'],cards:['경사','정답 위치','다른','늘 같은','지역 최솟값','전체 최솟값','온도']}
+];
+const BASE_CARDS=[[1,100],[1,50],[1,20],[1,10],[1,8]];
+
+/* 수업 코드·번호별 변형: 좌우/상하 반전(정사각 지형은 a↔b 맞바꿈도) + 정수 평행이동. 난이도는 그대로. */
+function makeT(B){
+  if(!CODE)return{s:[1,1],sw:false,o:[0,0],on:false};
+  const t=hash(CODE+'|'+NUM+'|'+B.id);
+  const sq=B.dom[0][0]===B.dom[1][0]&&B.dom[0][1]===B.dom[1][1];
+  return{s:[t&1?-1:1,t&2?-1:1],sw:sq&&!!(t&4),o:[((t>>>3)%5)-2,((t>>>6)%5)-2],on:true};
+}
+function build(i){
+  const B=LVB[i],T=makeT(B),c=B.dom.map(d=>(d[0]+d[1])/2);
+  const toBase=u=>{let w=[u[0]-T.o[0],u[1]-T.o[1]];if(T.sw)w=[w[1],w[0]];return[c[0]+T.s[0]*(w[0]-c[0]),c[1]+T.s[1]*(w[1]-c[1])]};
+  const fromBase=x=>{let w=[c[0]+T.s[0]*(x[0]-c[0]),c[1]+T.s[1]*(x[1]-c[1])];if(T.sw)w=[w[1],w[0]];return[w[0]+T.o[0],w[1]+T.o[1]]};
+  const L={i,B,T,name:B.name,h:B.h,v:B.v,tol:B.tol,D:B.D,levels:B.levels,toBase,fromBase,
+    f:u=>{const x=toBase(u);return B.f(x[0],x[1])},
+    g:u=>{const x=toBase(u),gx=B.g(x[0],x[1]),gs=[T.s[0]*gx[0],T.s[1]*gx[1]];return T.sw?[gs[1],gs[0]]:gs},
+    dom:B.dom.map((d,j)=>[d[0]+T.o[j],d[1]+T.o[j]])};
+  L.mins=B.mins.map(m=>({p:fromBase(m.p),L:m.L})).sort((p,q)=>p.L-q.L);
+  L.mins.forEach((m,j)=>m.glob=j===0||Math.abs(m.L-L.mins[0].L)<1e-9);
+  L.Lmin=L.mins[0].L;
+  L.iso=contours(L.f,L.dom,L.levels);
+  const zl=[...new Set(L.mins.map(m=>m.L+L.tol))];
+  const zc=contours(L.f,L.dom,zl);
+  L.zones=zl.map((lev,j)=>({glob:Math.abs(lev-L.Lmin-L.tol)<1e-9,seg:zc[j]}));
+  return L;
+}
+/* 마칭 스퀘어 등고선: 격자에서 한 번 계산해 캐시(좌표는 지형 좌표) */
+function contours(f,dom,levels){
+  const sp=[dom[0][1]-dom[0][0],dom[1][1]-dom[1][0]],per=170/Math.max(sp[0],sp[1]);
+  const n0=Math.round(sp[0]*per),n1=Math.round(sp[1]*per),h0=sp[0]/n0,h1=sp[1]/n1,W=n0+1;
+  const V=new Float64Array(W*(n1+1));
+  for(let j=0;j<=n1;j++)for(let i=0;i<=n0;i++)V[j*W+i]=f([dom[0][0]+i*h0,dom[1][0]+j*h1]);
+  return levels.map(lev=>{
+    const seg=[];
+    for(let j=0;j<n1;j++)for(let i=0;i<n0;i++){
+      const a=V[j*W+i],b=V[j*W+i+1],c=V[(j+1)*W+i+1],d=V[(j+1)*W+i];
+      const A=a>lev,Bv=b>lev,C=c>lev,Dv=d>lev;
+      if(A===Bv&&Bv===C&&C===Dv)continue;
+      const x0=dom[0][0]+i*h0,y0=dom[1][0]+j*h1,t=(p,q)=>(lev-p)/(q-p);
+      const E=[A!==Bv?[x0+t(a,b)*h0,y0]:null,Bv!==C?[x0+h0,y0+t(b,c)*h1]:null,Dv!==C?[x0+t(d,c)*h0,y0+h1]:null,A!==Dv?[x0,y0+t(a,d)*h1]:null];
+      const ids=[0,1,2,3].filter(q=>E[q]);
+      const push=(p,q)=>seg.push(E[p][0],E[p][1],E[q][0],E[q][1]);
+      if(ids.length===2)push(ids[0],ids[1]);
+      else if(ids.length===4){
+        const m=(a+b+c+d)/4>lev;
+        if(A){ if(m){push(0,1);push(2,3)}else{push(3,0);push(1,2)} }
+        else { if(m){push(3,0);push(1,2)}else{push(0,1);push(2,3)} }
+      }
+    }
+    return new Float32Array(seg);
+  });
+}
+
+/* ---------- 상태 ---------- */
+const S={screen:'title',lvI:0,L:null,mode:store.get('fog-mode','solo'),hiker:store.get('fog-hiker',0),
+  phase:'start',marker:null,path:[],k:0,eta:[1,20],etaTouched:false,etaLog:[],auto:false,anim:null,result:null,
+  ghosts:[[],[],[]],cmp:null,fogA:1,reveal:null,fx:[],turn:'A',signs:[1,1],pred:null,blanks:[null,null,null],act:0,fogOff:false,
+  etaT:LVB.map(b=>b.etaT.slice()),startMsg:''};
+const built=[];
+function lvl(i){return built[i]||(built[i]=build(i))}
+function stars(){return store.get('fog-stars',{})}
+function starOf(i){const s=stars()[i+1];return Array.isArray(s)?s:[0,0,0]}
+function setStar(i,j){const s=stars();const a=Array.isArray(s[i+1])?s[i+1]:[0,0,0];if(a[j])return false;a[j]=1;s[i+1]=a;store.set('fog-stars',s);updTot();return true}
+function totStars(){let n=0;for(let i=0;i<3;i++)n+=starOf(i).reduce((p,q)=>p+q,0);return n}
+function updTot(){const e=$('#totstar');if(e)e.textContent='★ '+totStars()+' / 9'}
+function progCode(){let v=0;for(let i=0;i<3;i++)starOf(i).forEach((b,j)=>{if(b)v|=1<<(i*3+j)});return String(v).padStart(3,'0')+String((v*73+219)%1000).padStart(3,'0')}
+function loadCode(s){s=String(s).replace(/\D/g,'');if(s.length!==6)return false;const v=+s.slice(0,3),c=+s.slice(3);if(v>511||(v*73+219)%1000!==c)return false;const o={};for(let i=0;i<3;i++)o[i+1]=[0,1,2].map(j=>(v>>(i*3+j))&1);store.set('fog-stars',o);updTot();return true}
+const offKey=i=>'fog-off-'+(CODE||'-')+'-'+(NUM||'-')+'-'+(i+1);
+function say(msg){const e=$('#live');if(e){e.textContent='';setTimeout(()=>e.textContent=msg,30)}}
+
+/* ---------- 그림 ---------- */
+const IMG={};
+let GIRL_OK=true;
+function loadImg(k,src,bad){const im=new Image();im.onload=()=>{IMG[k]=im;if(S.screen==='play')kick()};im.onerror=()=>bad&&bad();im.src=src}
+loadImg('h0','assets/hiker.webp');
+loadImg('h1','assets/hiker_girl.webp',()=>{GIRL_OK=false;if(S.hiker===1){S.hiker=0;store.set('fog-hiker',0)}const b=document.querySelector('.pick[data-h="1"]');if(b){b.remove();const m=document.querySelector('.pick[data-h="0"]');m&&m.setAttribute('aria-pressed','true')}if(S.screen==='play')kick()});
+const imgTag=(src,alt,fb)=>`<img src="${src}" alt="${alt}" onerror="this.remove()">${fb||''}`;
+
+/* ---------- 제목 화면 ---------- */
+function renderTitle(){
+  S.screen='title';stopAll();
+  const st=i=>{const s=starOf(i);return s.map(b=>b?'★':'<span class="off">★</span>').join('')};
+  const rec=i=>{const r=store.get(offKey(i),null);return r?`<span class="hint">공식 기록(첫 판): ${r.score}점 · ${r.k}걸음</span>`:'<span class="hint">아직 공식 기록 없음</span>'};
+  $('#app').innerHTML=`<section class="card">
+   <div class="hero">
+    <div class="cover" id="cover"><img src="assets/game_fog.webp" alt="안개 낀 산을 내려가는 등산객 표지 그림" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="ai">AI 생성 그림</span><span class="fallt">안개 산 하산</span></div>
+    <div>
+     <p class="eyebrow">도전 ② · <span class="tag exp">개념 소개·체험</span></p>
+     <h1>안개 산 하산</h1>
+     <p>안개 속에서는 발밑만 보입니다. <b>경사 화살표</b>와 <b>학습률 η</b>만으로 가장 낮은 곳까지 내려가 보세요.</p>
+     <p class="hint">변수가 두 개인 경사하강법은 교육과정 밖 내용이라, 체험으로만 만나 봅니다. a 방향 경사와 b 방향 경사를 각각 따라 내려가요.</p>
+     <h3>등산객 고르기</h3>
+     <div class="picks" role="group" aria-label="등산객 고르기">
+      <button class="pick" data-h="0" aria-pressed="${S.hiker===0}"><span class="ph">${imgTag('assets/hiker.webp','')}</span>남학생 등산객</button>
+      ${GIRL_OK?`<button class="pick" data-h="1" aria-pressed="${S.hiker===1}"><span class="ph">${imgTag('assets/hiker_girl.webp','')}</span>여학생 등산객</button>`:''}
+     </div>
+     <h3>놀이 방식</h3>
+     <div class="seg" role="group" aria-label="놀이 방식">
+      <button data-m="solo" aria-pressed="${S.mode==='solo'}">혼자 하산</button>
+      <button data-m="coop" aria-pressed="${S.mode==='coop'}">원정대 모드(2인)</button>
+     </div>
+     <p class="hint" id="modehint">${S.mode==='coop'?'A는 방향(화살표를 따를지)만, B는 보폭 η만 정해요. 한 걸음씩 번갈아 합니다.':'출발점과 η를 정하면 한 걸음마다 η × 경사만큼 자동으로 움직여요.'}</p>
+    </div>
+   </div>
+   <h2 style="margin-top:14px">지형 고르기</h2>
+   <div class="levels">${LVB.map((b,i)=>`<button class="lvcard" data-l="${i}"><span class="no">지형 ${i+1} · ${b.tag}</span><b>${b.name}</b><span class="lvmini" aria-hidden="true"></span><span class="hint">${b.lead}</span><span class="st" aria-label="별 ${starOf(i).reduce((p,q)=>p+q,0)}개">${st(i)}</span>${rec(i)}</button>`).join('')}</div>
+   <div class="row" style="margin-top:12px"><span class="hint">★ 바닥 도착 · ★★ ${STAR2}걸음 안에 도착 · ★★★ 설명 문장을 첫 시도에 완성</span></div>
+   ${CODE?`<p class="hint">수업 코드 <b>${esc(CODE)}</b>${NUM?` · ${NUM}번`:''}: 번호마다 지도가 뒤집히거나 옮겨져 있어요(난이도는 같아요). 각 지형의 첫 판이 공식 기록입니다.</p>`:'<p class="hint">각 지형의 첫 판이 공식 기록입니다. 수업에서는 주소 뒤에 ?c=수업코드&n=번호 를 붙여 쓰세요.</p>'}
+   <details><summary>진행 코드 · 기록 지우기</summary>
+    <div class="row"><span>내 진행 코드 <b class="f" id="pc">${progCode()}</b></span>
+     <label class="sr" for="pin">진행 코드 입력</label><input class="code6" id="pin" inputmode="numeric" maxlength="6" placeholder="6자리"><button class="btn ghost" id="pload">이어 하기</button>
+     <button class="btn ghost" id="preset">기록 지우기</button></div><p class="msg" id="pmsg"></p>
+   </details>
+   ${TEACH?teachBox(-1):''}
+  </section>`;
+  $('#app').querySelectorAll('.pick').forEach(b=>b.onclick=()=>{S.hiker=+b.dataset.h;store.set('fog-hiker',S.hiker);$('#app').querySelectorAll('.pick').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  $('#app').querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;store.set('fog-mode',S.mode);$('#app').querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#modehint').textContent=S.mode==='coop'?'A는 방향(화살표를 따를지)만, B는 보폭 η만 정해요. 한 걸음씩 번갈아 합니다.':'출발점과 η를 정하면 한 걸음마다 η × 경사만큼 자동으로 움직여요.'});
+  $('#app').querySelectorAll('.lvcard').forEach(b=>b.onclick=()=>startLevel(+b.dataset.l));
+  $('#pload').onclick=()=>{const ok=loadCode($('#pin').value);const m=$('#pmsg');m.className='msg '+(ok?'good':'bad');m.textContent=ok?'진행 코드를 불러왔어요.':'진행 코드가 맞지 않아요. 6자리 숫자를 확인하세요.';if(ok)setTimeout(renderTitle,700)};
+  $('#preset').onclick=()=>{if(!confirm('이 기기에 저장된 별과 공식 기록을 지울까요? 되돌릴 수 없습니다.'))return;store.del('fog-stars');for(let i=0;i<3;i++){store.del(offKey(i));store.del('fog-ex-'+(i+1))}updTot();renderTitle()};
+  bindTeach();
+  updTot();
+}
+function teachBox(i){
+  const ls=i<0?[0,1,2]:[i];
+  return `<div class="teach"><b>교사용 정보</b> (주소에 ?t=1 일 때만 보임 · 좌표는 변형 전 기준)
+   ${ls.map(j=>`<p><b>지형 ${j+1} ${LVB[j].name}</b> <span class="f">${LVB[j].formula}</span></p><ul>${LVB[j].teach.map(t=>`<li>${t}</li>`).join('')}</ul>
+   <div class="row"><span>비교용 기본 η</span><div class="chips">${[[1,100],[1,50],[1,20],[1,10],[1,8],[1,4]].map(e=>`<button data-tl="${j}" data-te="${e[0]}/${e[1]}" aria-pressed="${S.etaT[j][0]===e[0]&&S.etaT[j][1]===e[1]}">${e[0]}/${e[1]}</button>`).join('')}</div></div>`).join('')}
+   ${i>=0?`<div class="row"><button class="btn ghost" id="tfog">${S.fogOff?'안개 다시 덮기':'안개 걷기(교사 확인용)'}</button></div>`:''}</div>`;
+}
+function bindTeach(){
+  document.querySelectorAll('[data-tl]').forEach(b=>b.onclick=()=>{const j=+b.dataset.tl,[p,q]=b.dataset.te.split('/').map(Number);S.etaT[j]=[p,q];document.querySelectorAll(`[data-tl="${j}"]`).forEach(x=>x.setAttribute('aria-pressed',x===b));if(S.screen==='play'&&S.phase==='done'){computeCmp();renderLegend();kick()}});
+  const t=$('#tfog');if(t)t.onclick=()=>{S.fogOff=!S.fogOff;t.textContent=S.fogOff?'안개 다시 덮기':'안개 걷기(교사 확인용)';kick()};
+}
+
+/* ---------- 놀이 화면 ---------- */
+let cv,ctx,W=0,H=0,K=1,dpr=1,mapC=null,fogTex=null,fogC=null;
+function startLevel(i){
+  S.lvI=i;S.L=lvl(i);S.screen='play';S.marker=null;S.pred=null;S.etaTouched=false;
+  const b=LVB[i];S.eta=[1,20];
+  const L=S.L;
+  $('#app').innerHTML=`<div class="stage">
+   <section class="card" id="board">
+    <div class="bhead"><h2>지형 ${i+1} · ${b.name}</h2><span class="tag exp">개념 소개·체험</span><span class="tag">${S.mode==='coop'?'원정대 모드(2인)':'혼자 하산'}</span>${L.T.on?`<span class="tag" title="번호별 변형">코드 ${esc(CODE)}${NUM?'·'+NUM+'번':''}</span>`:''}<button class="btn ghost" id="toTitle" style="min-height:44px">지형 고르기</button></div>
+    <div class="cvwrap" id="cvwrap"><canvas id="cv" tabindex="0" role="img" aria-label="안개 덮인 등고선 지도"></canvas><span class="turnchip" id="turnchip" hidden></span></div>
+    <div class="stats" id="stats" aria-live="off"></div>
+    <div class="legend" id="legend"></div>
+    <div class="row" id="ctrl"></div>
+   </section>
+   <aside class="card" id="side"></aside></div>`;
+  cv=$('#cv');ctx=cv.getContext('2d');
+  $('#toTitle').onclick=renderTitle;
+  cv.addEventListener('pointerdown',onPointer);
+  cv.addEventListener('keydown',onKey);
+  resetRun(true);
+  fit();
+}
+function resetRun(first){
+  stopAll();
+  S.phase='start';S.path=[];S.k=0;S.result=null;S.cmp=null;S.fogA=1;S.reveal=null;S.fx=[];S.turn='A';S.signs=[1,1];S.etaLog=[];
+  S.blanks=[null,null,null];S.act=0;S.startMsg='';
+  if(!first&&S.marker&&!startOK(S.marker))S.marker=null;
+  $('#cvwrap')&&$('#cvwrap').classList.remove('flash');
+  renderSide();renderCtrl();renderLegend();updStats();kick();
+}
+function stopAll(){S.auto=false;clearTimeout(S.timer);S.anim=null}
+
+/* 캔버스 크기: 가로·세로 같은 축척(화살표가 등고선과 직각으로 보이도록) */
+function fit(){
+  if(S.screen!=='play'||!cv)return;
+  const L=S.L,wrap=$('#cvwrap');
+  const aw=Math.max(200,wrap.clientWidth);
+  const wide=innerWidth>=1024;
+  const ah=wide?Math.max(240,Math.min(560,innerHeight-268)):innerWidth<600?320:Math.max(280,Math.min(520,innerHeight*0.62));
+  const sh=L.dom[L.h][1]-L.dom[L.h][0],sv=L.dom[L.v][1]-L.dom[L.v][0],asp=sh/sv;
+  const w=Math.min(aw,ah*asp);
+  W=Math.floor(w);H=Math.floor(w/asp);K=W/sh;
+  dpr=Math.min(2,window.devicePixelRatio||1);
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.width=W+'px';cv.style.height=H+'px';
+  renderMap();renderFogTex();draw(performance.now());
+}
+const toS=u=>{const L=S.L;return[(u[L.h]-L.dom[L.h][0])*K,(L.dom[L.v][1]-u[L.v])*K]};
+const toU=(X,Y)=>{const L=S.L,u=[0,0];u[L.h]=L.dom[L.h][0]+X/K;u[L.v]=L.dom[L.v][1]-Y/K;return u};
+const vecS=d=>{const L=S.L;return[d[L.h]*K,-d[L.v]*K]};
+function cssv(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+function hex(c){c=c.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');const n=parseInt(c,16);return[(n>>16)&255,(n>>8)&255,n&255]}
+function renderMap(){
+  const L=S.L,pw=cv.width,ph=cv.height;
+  mapC=document.createElement('canvas');mapC.width=pw;mapC.height=ph;
+  const m=mapC.getContext('2d'),img=m.createImageData(pw,ph),D=img.data;
+  const pal=['--m0','--m1','--m2','--m3','--m4'].map(n=>hex(cssv(n)||'#888'));
+  const lev=L.levels,n=lev.length;
+  const col=t=>{const x=Math.min(.9999,Math.max(0,t))*(pal.length-1),i=Math.floor(x),r=x-i;return pal[i].map((v,j)=>v+(pal[i+1][j]-v)*r)};
+  const cols=[];for(let i=0;i<=n;i++)cols.push(col(i/n));
+  const s=1/(K*dpr);
+  for(let y=0;y<ph;y++){
+    const uv=L.dom[L.v][1]-(y+.5)*s;
+    for(let x=0;x<pw;x++){
+      const u=[0,0];u[L.h]=L.dom[L.h][0]+(x+.5)*s;u[L.v]=uv;
+      const v=L.f(u);let lo=0,hi=n;while(lo<hi){const md=(lo+hi)>>1;if(lev[md]<=v)lo=md+1;else hi=md}
+      const c=cols[lo],o=(y*pw+x)*4;D[o]=c[0];D[o+1]=c[1];D[o+2]=c[2];D[o+3]=255;
+    }
+  }
+  m.putImageData(img,0,0);
+  m.setTransform(dpr,0,0,dpr,0,0);
+  const ink=cssv('--ink')||'#22303f';
+  m.strokeStyle=ink;m.lineJoin='round';
+  L.iso.forEach((seg,j)=>{m.globalAlpha=j%4===3?.55:.28;m.lineWidth=j%4===3?1.5:1;strokeSeg(m,seg)});
+  m.globalAlpha=1;
+}
+function strokeSeg(m,seg){m.beginPath();for(let q=0;q<seg.length;q+=4){const a=toS([seg[q],seg[q+1]]),b=toS([seg[q+2],seg[q+3]]);m.moveTo(a[0],a[1]);m.lineTo(b[0],b[1])}m.stroke()}
+function renderFogTex(){
+  const pw=cv.width,ph=cv.height;
+  fogTex=document.createElement('canvas');fogTex.width=pw;fogTex.height=ph;
+  fogC=document.createElement('canvas');fogC.width=pw;fogC.height=ph;
+  const f=fogTex.getContext('2d');f.fillStyle=cssv('--fog')||'#ddd';f.fillRect(0,0,pw,ph);
+  const r=rng(hash('fog'+S.lvI)),c2=hex(cssv('--fog2')||'#fff'),c1=hex(cssv('--m0')||'#466');
+  for(let i=0;i<70;i++){
+    const x=r()*pw,y=r()*ph,R=(0.06+r()*0.22)*Math.max(pw,ph),dark=r()<.25,c=dark?c1:c2,a=dark?.07:.35+r()*.3;
+    const g=f.createRadialGradient(x,y,0,x,y,R);g.addColorStop(0,`rgba(${c[0]},${c[1]},${c[2]},${a})`);g.addColorStop(1,`rgba(${c[0]},${c[1]},${c[2]},0)`);
+    f.fillStyle=g;f.fillRect(x-R,y-R,2*R,2*R);
+  }
+}
+
+/* ---------- 그리기 ---------- */
+let raf=0;
+function kick(){if(!raf)raf=requestAnimationFrame(loop)}
+function loop(t){raf=0;const busy=tick(t);draw(t);if(busy)kick()}
+const ease=q=>q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;
+function tick(t){
+  let busy=false;
+  if(S.anim){const q=(t-S.anim.t0)/S.anim.dur;if(q>=1){const cb=S.anim.cb;S.anim=null;cb&&cb()}else busy=true}
+  if(S.reveal){const q=(t-S.reveal.t0)/S.reveal.dur;if(q>=1){S.fogA=0;S.reveal=null}else{S.fogA=1-ease(Math.max(0,q));busy=true}}
+  if(S.fx.length){S.fx=S.fx.filter(e=>t-e.t0<e.dur);busy=busy||S.fx.length>0}
+  return busy||!!S.anim;
+}
+function hikerU(t){
+  if(S.anim){const q=Math.min(1,Math.max(0,(t-S.anim.t0)/S.anim.dur)),e=ease(q),a=S.anim.from,b=S.anim.to;return[a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e]}
+  if(S.path.length)return S.path[S.path.length-1];
+  return S.marker;
+}
+function draw(t){
+  if(S.screen!=='play'||!ctx||!mapC)return;
+  const L=S.L;t=t||performance.now();
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
+  ctx.drawImage(mapC,0,0);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const hu=hikerU(t),hp=hu?toS(hu):null;
+  const R=Math.max(46,0.13*Math.sqrt(W*H));
+  const done=S.phase==='done';
+  if(done&&S.fogA<1)drawZones(1-S.fogA);
+  /* 안개 */
+  const fogOn=!S.fogOff&&S.fogA>0;
+  if(fogOn){
+    const f=fogC.getContext('2d');f.setTransform(1,0,0,1,0,0);f.globalCompositeOperation='source-over';f.clearRect(0,0,fogC.width,fogC.height);f.drawImage(fogTex,0,0);
+    if(hp&&S.phase!=='start'){
+      f.globalCompositeOperation='destination-out';f.setTransform(dpr,0,0,dpr,0,0);
+      const rr=R*(1+(1-S.fogA)*6);
+      const g=f.createRadialGradient(hp[0],hp[1],0,hp[0],hp[1],rr);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.58,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');
+      f.fillStyle=g;f.beginPath();f.arc(hp[0],hp[1],rr,0,7);f.fill();
+    }
+    ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=S.fogA;ctx.drawImage(fogC,0,0);ctx.restore();
+  }
+  /* 이전 시도(회색 고스트) */
+  const gc=cssv('--muted')||'#888';
+  S.ghosts[S.lvI].forEach(g=>{ctx.save();ctx.setLineDash([2,4]);ctx.strokeStyle=gc;ctx.globalAlpha=.75;ctx.lineWidth=2;polyline(g);ctx.restore()});
+  /* 최솟값 표시(공개 후) */
+  if(done&&S.fogA<.95)drawMins(1-S.fogA);
+  /* 내 경로 */
+  if(S.path.length){
+    const pts=S.path.slice(0,S.anim?S.path.length-1:S.path.length);if(S.anim)pts.push(hu);
+    drawPath(pts,cssv('--clay'),'dot',null,3.2);
+  }
+  /* 비교 경로(기본 경사하강법): 내 길 위에 가는 점선+세모로 */
+  if(done&&S.cmp&&S.fogA<.95){ctx.save();ctx.globalAlpha=1-S.fogA;drawPath(S.cmp.path,cssv('--slate'),'tri',[7,5],2);ctx.restore()}
+  /* 출발 표시 */
+  if(S.phase==='start'&&S.marker){
+    const p=toS(S.marker),ok=startOK(S.marker);
+    ctx.save();ctx.strokeStyle=ok?cssv('--ink'):cssv('--bad');ctx.lineWidth=2;ctx.setLineDash([4,3]);
+    ctx.beginPath();ctx.arc(p[0],p[1],14,0,7);ctx.stroke();ctx.setLineDash([]);
+    ctx.beginPath();ctx.moveTo(p[0]-22,p[1]);ctx.lineTo(p[0]-16,p[1]);ctx.moveTo(p[0]+16,p[1]);ctx.lineTo(p[0]+22,p[1]);ctx.moveTo(p[0],p[1]-22);ctx.lineTo(p[0],p[1]-16);ctx.moveTo(p[0],p[1]+16);ctx.lineTo(p[0],p[1]+22);ctx.stroke();ctx.restore();
+  }
+  /* 등산객 */
+  if(hp)drawHiker(hp,t);
+  /* 화살표(−경사 방향)와 직각 표시: 등산객 그림 위에 */
+  if(S.phase==='walk'&&!S.anim&&hu&&inDom(hu))drawArrow(hu,R);
+  /* 바깥으로 나간 경우 */
+  if(hu&&!inDom(hu)&&S.phase!=='start')drawOut(hu,done&&S.result?S.result.kind:'');
+  /* 효과 */
+  S.fx.forEach(e=>drawFx(e,t));
+  drawTicks();
+  cv.setAttribute('aria-label',canvasLabel());
+}
+function polyline(pts){if(pts.length<2)return;ctx.beginPath();pts.forEach((u,i)=>{const p=toS(u);i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])});ctx.stroke()}
+function drawPath(pts,col,mark,dash,lw){lw=lw||2.6;
+  const halo=cssv('--halo');
+  ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
+  if(dash)ctx.setLineDash(dash);
+  ctx.strokeStyle=halo;ctx.lineWidth=lw+3;polyline(pts);
+  ctx.strokeStyle=col;ctx.lineWidth=lw;polyline(pts);
+  ctx.setLineDash([]);
+  pts.forEach((u,i)=>{const p=toS(u);ctx.fillStyle=col;ctx.strokeStyle=halo;ctx.lineWidth=1.5;ctx.beginPath();
+    if(mark==='tri'){ctx.moveTo(p[0],p[1]-4.5);ctx.lineTo(p[0]+4,p[1]+3);ctx.lineTo(p[0]-4,p[1]+3);ctx.closePath()}else ctx.arc(p[0],p[1],i===0?5:3,0,7);
+    ctx.fill();ctx.stroke()});
+  ctx.restore();
+}
+function drawZones(a){
+  ctx.save();ctx.globalAlpha=a;ctx.setLineDash([5,4]);
+  S.L.zones.forEach(z=>{ctx.strokeStyle=z.glob?cssv('--gold'):cssv('--slate');ctx.lineWidth=z.glob?2.5:1.6;strokeSeg(ctx,z.seg)});
+  ctx.restore();
+}
+function drawMins(a){
+  const L=S.L;ctx.save();ctx.globalAlpha=a;ctx.font='600 12px '+cssv('--f-body');ctx.textBaseline='middle';
+  L.mins.forEach(m=>{const p=toS(m.p);
+    if(m.glob){star(p[0],p[1],10,cssv('--gold'));label('가장 낮은 곳',p[0]+12,p[1]-12)}
+    else{ctx.fillStyle=cssv('--card');ctx.strokeStyle=cssv('--ink');ctx.lineWidth=2;ctx.beginPath();ctx.arc(p[0],p[1],5,0,7);ctx.fill();ctx.stroke();if(S.lvI===2)label('지역 최솟값',p[0]+8,p[1]+12)}});
+  ctx.restore();
+}
+function label(s,x,y){const w=ctx.measureText(s).width+8;x=Math.min(Math.max(2,x),W-w-2);y=Math.min(Math.max(9,y),H-9);ctx.fillStyle=cssv('--card');ctx.globalAlpha*=.92;ctx.fillRect(x,y-9,w,18);ctx.globalAlpha/=.92;ctx.fillStyle=cssv('--ink');ctx.fillText(s,x+4,y)}
+function star(x,y,r,col){ctx.save();ctx.fillStyle=col;ctx.strokeStyle=cssv('--halo');ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;ctx.lineTo(x+rr*Math.cos(a),y+rr*Math.sin(a))}ctx.closePath();ctx.stroke();ctx.fill();ctx.restore()}
+function drawArrow(u,R){
+  const g=S.L.g(u),gs=vecS([-g[0],-g[1]]),n=Math.hypot(gs[0],gs[1]);
+  if(n<1e-9)return;
+  const p=toS(u),ux=gs[0]/n,uy=gs[1]/n,len=Math.max(R*.9,hikerH()+16),tx=-uy,ty=ux;
+  const halo=cssv('--halo'),ac=cssv('--arrow'),ink=cssv('--ink');
+  ctx.save();
+  /* 지금 높이의 등고선 접선(점선)과 직각 표시 */
+  ctx.setLineDash([4,3]);ctx.strokeStyle=ink;ctx.globalAlpha=.8;ctx.lineWidth=1.6;
+  ctx.beginPath();ctx.moveTo(p[0]-tx*R*.55,p[1]-ty*R*.55);ctx.lineTo(p[0]+tx*R*.55,p[1]+ty*R*.55);ctx.stroke();
+  ctx.setLineDash([]);const q=8;
+  ctx.beginPath();ctx.moveTo(p[0]+ux*q,p[1]+uy*q);ctx.lineTo(p[0]+ux*q+tx*q,p[1]+uy*q+ty*q);ctx.lineTo(p[0]+tx*q,p[1]+ty*q);ctx.stroke();
+  ctx.globalAlpha=1;
+  /* 다음 걸음 미리 보기 */
+  const e=curEta();
+  if(e&&!(S.mode==='coop'&&S.turn==='A')){
+    const sg=S.mode==='coop'?S.signs:[1,1];
+    const np=[u[0]-e*sg[0]*g[0],u[1]-e*sg[1]*g[1]],pp=toS(np);
+    ctx.strokeStyle=cssv('--clay');ctx.lineWidth=1.8;ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(pp[0],pp[1]);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=halo;ctx.beginPath();ctx.arc(pp[0],pp[1],5,0,7);ctx.fill();ctx.stroke();
+  }
+  /* 원정대: A가 고른 방향(성분별 부호) */
+  if(S.mode==='coop'&&(S.signs[0]<0||S.signs[1]<0)){
+    const d=vecS([-S.signs[0]*g[0],-S.signs[1]*g[1]]),dn=Math.hypot(d[0],d[1]);
+    if(dn>1e-9)arrowShape(p,d[0]/dn,d[1]/dn,len*.9,cssv('--bad'),halo,3,true);
+  }
+  arrowShape(p,ux,uy,len,ac,halo,4,false);
+  ctx.restore();
+}
+function arrowShape(p,ux,uy,len,col,halo,w,dashed){
+  const ex=p[0]+ux*len,ey=p[1]+uy*len,hl=12,hw=7;
+  for(const [c,lw] of [[halo,w+3.5],[col,w]]){
+    ctx.strokeStyle=c;ctx.lineWidth=lw;ctx.lineCap='round';ctx.setLineDash(dashed&&c===col?[6,4]:[]);
+    ctx.beginPath();ctx.moveTo(p[0]+ux*4,p[1]+uy*4);ctx.lineTo(ex-ux*hl*.8,ey-uy*hl*.8);ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.fillStyle=col;ctx.strokeStyle=halo;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(ex,ey);ctx.lineTo(ex-ux*hl-uy*hw,ey-uy*hl+ux*hw);ctx.lineTo(ex-ux*hl+uy*hw,ey-uy*hl-ux*hw);ctx.closePath();ctx.stroke();ctx.fill();
+}
+function hikerH(){return Math.max(26,Math.min(42,H*.095))}
+function drawHiker(p,t){
+  const im=IMG['h'+S.hiker],hh=hikerH();
+  let flip=false;
+  if(S.path.length>1||S.anim){const a=S.anim?S.anim.from:S.path[S.path.length-2],b=S.anim?S.anim.to:S.path[S.path.length-1];flip=vecS([b[0]-a[0],b[1]-a[1]])[0]<0}
+  ctx.save();ctx.translate(p[0],p[1]);
+  if(S.result&&S.result.kind==='diverge'&&S.phase==='done')ctx.rotate(((t/180)%(2*Math.PI)));
+  if(flip)ctx.scale(-1,1);
+  ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(0,0,hh*.28,hh*.09,0,0,7);ctx.fill();
+  if(im){const w=hh*im.naturalWidth/im.naturalHeight;ctx.drawImage(im,-w/2,-hh*.96,w,hh)}
+  else{ctx.fillStyle=cssv('--clay');ctx.strokeStyle=cssv('--halo');ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-hh*.62,hh*.2,0,7);ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-hh*.2,-2);ctx.lineTo(0,-hh*.45);ctx.lineTo(hh*.2,-2);ctx.closePath();ctx.fill();ctx.stroke()}
+  ctx.restore();
+}
+/* 지도 밖에 있는 등산객: 가장자리에 방향 표시(위치는 자르지 않고 그대로 계산) */
+function drawOut(u,kind){
+  const p=toS(u),cx=W/2,cy=H/2,dx=p[0]-cx,dy=p[1]-cy;
+  const s=Math.min((W/2-12)/Math.max(1e-9,Math.abs(dx)),(H/2-12)/Math.max(1e-9,Math.abs(dy)),1);
+  const x=cx+dx*s,y=cy+dy*s,n=Math.hypot(dx,dy)||1;
+  ctx.save();ctx.font='700 13px '+cssv('--f-body');ctx.textBaseline='middle';
+  ctx.strokeStyle=cssv('--bad');ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,9,0,7);ctx.stroke();
+  arrowShape([x-dx/n*26,y-dy/n*26],dx/n,dy/n,24,cssv('--bad'),cssv('--halo'),3,false);
+  label(kind==='diverge'?'튕겨 나감!':kind==='walkout'?'지도 밖으로':'지도 밖 ('+fmt(u[0])+', '+fmt(u[1])+')',x+(x>W/2?-150:14),y+(y>H/2?-18:18));
+  ctx.restore();
+}
+function drawFx(e,t){
+  const q=(t-e.t0)/e.dur,p=toS(e.u);
+  ctx.save();
+  for(let r=0;r<3;r++){const qq=q-r*.15;if(qq<0||qq>1)continue;ctx.globalAlpha=1-qq;ctx.strokeStyle=cssv('--gold');ctx.lineWidth=3;ctx.beginPath();ctx.arc(p[0],p[1],10+qq*70,0,7);ctx.stroke()}
+  const rr=rng(7);
+  for(let i=0;i<14;i++){const a=rr()*Math.PI*2,sp=40+rr()*70,d=sp*ease(Math.min(1,q*1.3));ctx.globalAlpha=Math.max(0,1-q);star(p[0]+Math.cos(a)*d,p[1]+Math.sin(a)*d-20*q,4+rr()*3,i%2?cssv('--gold'):cssv('--clay'))}
+  ctx.restore();
+}
+function drawTicks(){
+  const L=S.L;ctx.save();ctx.font='500 10.5px '+cssv('--f-mono');ctx.textBaseline='middle';
+  const bg=cssv('--card'),ink=cssv('--muted');
+  const tk=(lo,hi)=>{const st=(hi-lo)>8?2:1,a=[];for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st)if(v>lo+1e-9&&v<hi-1e-9)a.push(v);return a};
+  const pill=(s,x,y,al)=>{const w=ctx.measureText(s).width+6;const xx=al==='c'?x-w/2:x;ctx.globalAlpha=.78;ctx.fillStyle=bg;ctx.fillRect(xx,y-7,w,14);ctx.globalAlpha=1;ctx.fillStyle=ink;ctx.fillText(s,xx+3,y)};
+  const hd=L.dom[L.h],vd=L.dom[L.v];
+  tk(hd[0],hd[1]).forEach(v=>{const u=[0,0];u[L.h]=v;u[L.v]=vd[0];const p=toS(u);pill(fmt(v,0),p[0],H-9,'c')});
+  tk(vd[0],vd[1]).forEach(v=>{const u=[0,0];u[L.v]=v;u[L.h]=hd[0];const p=toS(u);pill(fmt(v,0),2,p[1],'l')});
+  ctx.font='700 12px '+cssv('--f-body');
+  pill(VN[L.h]+' →',W-34,H-9,'l');pill(VN[L.v]+' ↑',2,10,'l');
+  ctx.restore();
+}
+function canvasLabel(){
+  const L=S.L,u=S.path.length?S.path[S.path.length-1]:S.marker;
+  if(S.phase==='start')return u?`안개 덮인 지도. 출발점 (a ${fmt(u[0])}, b ${fmt(u[1])}). 방향키로 옮기고 Enter로 출발.`:'안개 덮인 지도. 눌러서 출발점을 정하거나 방향키를 누르세요.';
+  if(S.phase==='walk'){const g=L.g(u);return `걸음 ${S.k}. 위치 a ${fmt(u[0])}, b ${fmt(u[1])}. 손실 ${fmtBig(L.f(u))}. a 방향 경사 ${fmt(g[0])}, b 방향 경사 ${fmt(g[1])}.`}
+  return '안개가 걷힌 등고선 지도와 내 경로';
+}
+
+/* ---------- 규칙 ---------- */
+function inDom(u){const d=S.L.dom;return u[0]>=d[0][0]&&u[0]<=d[0][1]&&u[1]>=d[1][0]&&u[1]<=d[1][1]}
+function startOK(u){return inDom(u)&&S.L.f(u)-S.L.Lmin>=S.L.D}
+function nearMin(u){const L=S.L,v=L.f(u);for(const m of L.mins)if(v-m.L<=L.tol&&Math.hypot(u[0]-m.p[0],u[1]-m.p[1])<2)return m;return null}
+function etaVal(e){return e[0]/e[1]}
+function etaOK(e){return Number.isInteger(e[0])&&Number.isInteger(e[1])&&e[0]>=1&&e[0]<=99&&e[1]>=1&&e[1]<=1000&&e[0]/e[1]<=1}
+function curEta(){if(S.mode==='solo')return S.phase==='walk'||S.phase==='done'?S.lockEta:null;return S.turn==='B'&&etaOK(S.eta)?etaVal(S.eta):null}
+function etaStr(e){return e[0]+'/'+e[1]}
+
+/* ---------- 입력 ---------- */
+function onPointer(ev){
+  if(S.phase!=='start')return;
+  const r=cv.getBoundingClientRect(),u=toU(ev.clientX-r.left,ev.clientY-r.top);
+  setMarker(u);
+}
+function setMarker(u){
+  const d=S.L.dom;u=[Math.min(d[0][1],Math.max(d[0][0],u[0])),Math.min(d[1][1],Math.max(d[1][0],u[1]))];
+  S.marker=u;S.startMsg=startOK(u)?'':'여기는 이미 바닥과 너무 가까워요. 더 높은 곳(다른 자리)을 고르세요.';
+  renderStartStatus();kick();
+}
+function onKey(ev){
+  const k=ev.key;
+  if(S.phase==='start'){
+    const L=S.L,mv={ArrowLeft:[L.h,-1],ArrowRight:[L.h,1],ArrowUp:[L.v,1],ArrowDown:[L.v,-1]}[k];
+    if(mv){ev.preventDefault();const d=L.dom,u=S.marker?S.marker.slice():[(d[0][0]+d[0][1])/2,(d[1][0]+d[1][1])/2];const sp=Math.max(d[0][1]-d[0][0],d[1][1]-d[1][0])/40*(ev.shiftKey?4:1);u[mv[0]]+=mv[1]*sp;setMarker(u);return}
+    if(k==='Enter'){ev.preventDefault();depart()}
+    return;
+  }
+  if(S.phase==='walk'&&(k==='Enter'||k===' ')){
+    ev.preventDefault();
+    if(S.mode==='solo')stepSolo();
+    else if(S.turn==='A')confirmA();else stepCoop();
+  }
+}
+
+/* ---------- 진행 ---------- */
+function depart(){
+  if(S.phase!=='start')return;
+  if(!S.marker||!startOK(S.marker)){S.startMsg=S.marker?S.startMsg:'먼저 지도를 눌러 출발점을 정하세요.';renderStartStatus();return}
+  if(S.mode==='solo'&&!etaOK(S.eta)){S.startMsg='학습률 η를 올바른 분수로 정하세요 (0 < η ≤ 1).';renderStartStatus();return}
+  S.lockEta=S.mode==='solo'?etaVal(S.eta):null;S.lockEtaF=S.eta.slice();
+  S.phase='walk';S.path=[S.marker.slice()];S.k=0;S.turn='A';S.signs=[1,1];
+  renderSide();renderCtrl();updStats();kick();
+  say('출발했어요. 발밑만 보입니다.');
+  if(innerWidth<1024)cv.scrollIntoView({block:'nearest',behavior:RM.matches?'auto':'smooth'});
+  cv.focus({preventScroll:true});
+}
+function stepSolo(){
+  if(S.phase!=='walk'||S.anim)return;
+  doStep(S.lockEta,[1,1],S.lockEtaF);
+}
+function doStep(eta,sg,ef){
+  const L=S.L,p=S.path[S.path.length-1],g=L.g(p);
+  const np=[p[0]-eta*sg[0]*g[0],p[1]-eta*sg[1]*g[1]];
+  S.path.push(np);S.k++;S.etaLog.push({k:S.k,p,g,eta:ef,sg,np});
+  const fast=S.auto&&S.k>12;
+  const dur=RM.matches?0:fast?140:300;
+  const after=()=>afterStep(p,np);
+  if(dur===0){after();kick();return}
+  S.anim={from:p,to:np,t0:performance.now(),dur,cb:after};kick();
+}
+function afterStep(p,np){
+  const j=judge(S.path,S.k);
+  if(j)return finish(j);
+  updStats();renderWalkInfo();
+  if(S.mode==='coop'){S.turn='A';S.signs=[1,1];renderSide();renderCtrl()}
+  if(S.auto)S.timer=setTimeout(stepSolo,RM.matches?160:S.k>12?40:120);
+}
+function shapeOf(path){
+  let neg=0;for(let i=2;i<path.length;i++){const a=[path[i-1][0]-path[i-2][0],path[i-1][1]-path[i-2][1]],b=[path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]];if(a[0]*b[0]+a[1]*b[1]<0)neg++}
+  return neg>=3?'zig':'straight';
+}
+function finish(kind){
+  stopAll();S.phase='done';
+  const k=S.k,base=1000-5*k;
+  const score=kind==='glob'?base:kind==='local'?Math.round(base/2):0;
+  const shape=kind==='diverge'?'out':shapeOf(S.path);
+  const R=S.result={kind,k,score,shape,eta:S.mode==='solo'?etaStr(S.lockEtaF):'번갈아 정함',newStars:[]};
+  if(kind==='glob'){if(setStar(S.lvI,0))R.newStars.push(1);if(k<=STAR2&&setStar(S.lvI,1))R.newStars.push(2)}
+  const ok=offKey(S.lvI);
+  if(!store.get(ok,null)){store.set(ok,{kind,k,score,eta:R.eta,mode:S.mode});R.official=true}
+  R.off=store.get(ok,null);
+  if(kind!=='glob'){S.ghosts[S.lvI].push(S.path.map(u=>u.slice()));if(S.ghosts[S.lvI].length>6)S.ghosts[S.lvI].shift()}
+  computeCmp();
+  const last=S.path[S.path.length-1],now=performance.now();
+  if(kind==='glob'||kind==='local'){if(!RM.matches)S.fx.push({u:last,t0:now,dur:1300})}
+  if(RM.matches){S.fogA=0;S.reveal=null;$('#cvwrap').classList.add('flash');setTimeout(()=>{const w=$('#cvwrap');w&&w.classList.remove('flash')},1600)}
+  else S.reveal={t0:now+(kind==='glob'||kind==='local'?450:250),dur:1700};
+  updStats();renderSide();renderCtrl();renderLegend();kick();
+  say(resultTitle(kind)+' 걸음 '+k+'번.');
+}
+/* 판정: 지도를 잠깐 벗어나도 계산은 그대로 이어 간다(되돌아올 수 있음).
+   지도 밖 5걸음 연속이거나 지도 폭의 절반 넘게 벗어나면 끝: 손실이 커졌으면 발산, 작아졌으면 지도 밖 내리막. */
+function judge(path,k){
+  const L=S.L,np=path[path.length-1],Ln=L.f(np);
+  if(!isFinite(Ln)||Math.abs(Ln)>1e9)return'diverge';
+  if(!inDom(np)){
+    let out=0,i=path.length-1;while(i>=0&&!inDom(path[i])){out++;i--}
+    const Lin=i>=0?L.f(path[i]):Ln,d=L.dom;
+    const far=[0,1].some(j=>{const sp=d[j][1]-d[j][0];return np[j]<d[j][0]-sp/2||np[j]>d[j][1]+sp/2});
+    if(far||out>=5)return Ln>Lin?'diverge':'walkout';
+    return k>=MAXK?'time':null;
+  }
+  const m=nearMin(np);if(m)return m.glob?'glob':'local';
+  return k>=MAXK?'time':null;
+}
+function computeCmp(){
+  const L=S.L,e=S.etaT[S.lvI],eta=etaVal(e);let p=S.path[0].slice();const path=[p];let kind='time';
+  for(let k=1;k<=MAXK;k++){const g=L.g(p),np=[p[0]-eta*g[0],p[1]-eta*g[1]];path.push(np);
+    const j=judge(path,k);if(j){kind=j==='diverge'||j==='walkout'?'out':j;break}p=np}
+  S.cmp={path,kind,k:path.length-1,eta:e};
+}
+function resultTitle(k){return{glob:'가장 낮은 곳 도착!',local:'지역 최솟값에 도착',diverge:'발산! 지도 밖으로 튕겨 나갔어요',walkout:'내리막을 따라 지도 밖으로 나갔어요',time:'120걸음 안에 바닥에 닿지 못했어요',quit:'하산을 멈췄어요'}[k]}
+
+/* ---------- 패널 ---------- */
+function guide(txt,pose){return `<div class="say"><div class="who" aria-hidden="true">드로니<img src="assets/drony_${pose||0}.webp" alt="" onerror="if(this.dataset.f){this.remove()}else{this.dataset.f=1;this.src='assets/mascot.webp'}"></div><div class="bub"><small>안내 드론 드로니</small>${txt}</div></div>`}
+function etaPad(extra){
+  const all=BASE_CARDS.map(c=>[c,0]).concat(extra.map(c=>[c,1]));
+  return `<div class="etapad">
+   <div class="frac" role="group" aria-label="학습률 분수 입력">
+    <div class="frow"><button data-d="p-" aria-label="분자 1 줄이기">−</button><input id="eN" inputmode="numeric" value="${S.eta[0]}" aria-label="분자"><button data-d="p+" aria-label="분자 1 늘리기">+</button></div>
+    <div class="fbar" aria-hidden="true"></div>
+    <div class="frow"><button data-d="q-" aria-label="분모 줄이기">−</button><input id="eD" inputmode="numeric" value="${S.eta[1]}" aria-label="분모"><button data-d="q+" aria-label="분모 늘리기">+</button></div>
+   </div>
+   <div class="etaout" id="etaout"></div>
+  </div>
+  <div class="cards" role="group" aria-label="자주 쓰는 학습률">${all.map(([c,x])=>`<button class="${x?'ext':''}" data-c="${c[0]}/${c[1]}" aria-pressed="false">${c[0]}/${c[1]}</button>`).join('')}</div>`;
+}
+function bindEta(onChange){
+  const side=$('#side'),eN=$('#eN'),eD=$('#eD');
+  const show=()=>{
+    const ok=etaOK(S.eta);eN.classList.toggle('no',!ok);eD.classList.toggle('no',!ok);
+    $('#etaout').innerHTML=ok?`η = ${etaStr(S.eta)}<small>≈ ${(+etaVal(S.eta).toPrecision(3))}</small>`:`η = ?<small>분자 1~99, 분모 1~1000, η ≤ 1</small>`;
+    side.querySelectorAll('.cards button').forEach(b=>{const [p,q]=b.dataset.c.split('/').map(Number);b.setAttribute('aria-pressed',p===S.eta[0]&&q===S.eta[1])});
+    onChange&&onChange();kick();
+  };
+  const set=(p,q)=>{S.eta=[p,q];S.etaTouched=true;eN.value=p;eD.value=q;show()};
+  side.querySelectorAll('.frow button').forEach(b=>b.onclick=()=>{let [p,q]=S.eta;const d=b.dataset.d;
+    if(d==='p-')p=Math.max(1,p-1);if(d==='p+')p=Math.min(99,p+1);
+    const st=q=>q<20?1:q<100?5:q<300?25:100;
+    if(d==='q-')q=Math.max(1,q-st(q-1));if(d==='q+')q=Math.min(1000,q+st(q));
+    set(p,q)});
+  const typed=()=>{S.eta=[parseInt(eN.value,10)||0,parseInt(eD.value,10)||0];S.etaTouched=true;show()};
+  eN.oninput=typed;eD.oninput=typed;
+  side.querySelectorAll('.cards button').forEach(b=>b.onclick=()=>{const [p,q]=b.dataset.c.split('/').map(Number);set(p,q)});
+  show();
+}
+function renderSide(){
+  const side=$('#side');if(!side)return;
+  const L=S.L,b=LVB[S.lvI],coop=S.mode==='coop';
+  let h='';
+  if(S.phase==='start'){
+    h+=guide(coop?'A는 <b>방향</b>, B는 <b>보폭 η</b>를 맡아요. 먼저 함께 출발점을 고르세요.':'지도를 눌러 출발점을 정하고(방향키 + Enter도 돼요), 학습률 η를 분수로 고른 뒤 출발하세요.');
+    h+=`<p class="hint">${b.lead}</p>`;
+    h+=`<div class="step"><b>① 출발점</b><p class="hint" id="sstat"></p></div>`;
+    if(!coop){
+      h+=`<div class="step"><b>② 학습률 η</b> <span class="hint">한 걸음 = η × 경사 (경사가 작아지면 걸음도 작아져요)</span>${etaPad(b.extra)}</div>`;
+      h+=`<div class="step"><b>③ 예측</b> <span class="hint">(선택) 이 η로 걸으면?</span><div class="chips" id="pred" style="margin-top:6px">${[['straight','곧게 내려간다'],['zig','지그재그로 내려간다'],['out','튕겨 나간다']].map(([k,t])=>`<button data-p="${k}" aria-pressed="${S.pred===k}">${t}</button>`).join('')}</div></div>`;
+    }
+    h+=`<p class="msg bad" id="smsg"></p><div class="row"><button class="btn go" id="go">${coop?'원정 출발 ▶':'이 자리에서 출발 ▶'}</button></div>`;
+    h+=`<p class="hint">최대 ${MAXK}걸음 · 점수 = 1000 − 5 × (걸음 수) · 지역 최솟값이면 절반 · 실패 0</p>`;
+  } else if(S.phase==='walk'){
+    if(!coop){
+      h+=guide('화살표는 지금 자리에서 <b>가장 가파르게 내려가는 방향</b>이에요. 점선은 등고선 방향, 작은 ㄱ자는 직각 표시예요.',1);
+      h+=`<div class="step"><b>다음 걸음 계산</b> <span class="tag">η = ${etaStr(S.lockEtaF)}</span><div class="formula" id="fbox" style="margin-top:6px"></div></div>`;
+      h+=`<details><summary>걸음 기록 보기</summary><div class="tbl"><table><thead><tr><th>걸음</th><th>a</th><th>b</th><th>a 방향 경사</th><th>b 방향 경사</th><th>손실</th></tr></thead><tbody id="logb"></tbody></table></div></details>`;
+    } else if(S.turn==='A'){
+      h+=guide('<b>A 차례 · 방향 대장 ◆</b> a, b 각 방향에서 화살표를 따를지 정하세요.',3);
+      const g=L.g(S.path[S.path.length-1]);
+      h+=[0,1].map(j=>`<div class="axis"><b>${VN[j]} 방향</b><div class="chips" data-ax="${j}"><button data-s="1" aria-pressed="${S.signs[j]===1}">화살표 따라</button><button data-s="-1" aria-pressed="${S.signs[j]===-1}">반대로</button></div></div><p class="hint" style="margin:-2px 0 6px 78px">${VN[j]} 방향 경사 <span class="f">${fmt(g[j],3)}</span></p>`).join('');
+      h+=`<div class="row"><button class="btn go" id="okA">방향 정하기 → B 차례</button></div>`;
+    } else {
+      h+=guide('<b>B 차례 · 보폭 대장 ●</b> 이번 걸음의 학습률 η를 정하고 한 걸음 내딛으세요.',1);
+      h+=`<p class="hint">A의 선택: a 방향 ${S.signs[0]>0?'화살표 따라':'반대로'}, b 방향 ${S.signs[1]>0?'화살표 따라':'반대로'}</p>`;
+      h+=etaPad(b.extra);
+      h+=`<div class="formula" id="fbox" style="margin-top:8px"></div><p class="msg bad" id="bmsg"></p><div class="row"><button class="btn go" id="okB">한 걸음 내딛기</button></div>`;
+    }
+  } else {
+    const R=S.result,st=starOf(S.lvI);
+    const cls=R.kind==='glob'?'glob':R.kind==='local'?'local':'fail';
+    const gtxt={glob:'도착! 안개가 걷혔어요. 내 길과 기본 경사하강법 길을 비교해 보세요.',local:'지역 최솟값에 도착했어요. 둘레가 모두 오르막이라 경사가 0에 가까워 더 내려가지 않아요. 다른 출발점에서 다시 해 보세요.',diverge:'걸음이 점점 길어지며 벽을 넘나들다 튕겨 나갔어요. η가 너무 컸어요.',walkout:'경사를 따라 내려갔는데 지도 밖이 더 낮았어요. 출발점을 바꿔 보세요.',time:'걸음이 너무 작거나 같은 자리를 계속 오갔어요. η를 바꿔 보세요.',quit:'언제든 다시 도전할 수 있어요.'}[R.kind];
+    h+=guide(gtxt,R.kind==='glob'?2:3);
+    const predTxt={straight:'곧게',zig:'지그재그',out:'튕겨 나감'};
+    h+=`<div class="result ${cls}"><div class="rt">${resultTitle(R.kind)}</div>
+      <p>걸음 수 <b class="f">${R.k}</b> / ${MAXK} · η = <span class="f">${R.eta}</span></p>
+      <p class="f">점수 = ${R.kind==='glob'?`1000 − 5 × ${R.k} = <b>${R.score}</b>`:R.kind==='local'?`(1000 − 5 × ${R.k}) ÷ 2 = <b>${R.score}</b>`:'<b>0</b> (바닥에 닿지 못함)'}</p>
+      ${S.mode==='solo'&&S.pred?`<p>예측: ${predTxt[S.pred]} → 실제: ${predTxt[R.shape]} ${S.pred===R.shape?'<b style="color:var(--sage)">○ 예측 적중</b>':'<b style="color:var(--bad)">✕</b>'}</p>`:''}
+      <p class="hint">${R.official?'이번 판이 <b>공식 기록(첫 판)</b>으로 저장됐어요.':`공식 기록(첫 판): ${R.off?R.off.score+'점 · '+R.off.k+'걸음':'—'}`}</p>
+      <div class="st" aria-label="이 지형 별">${st.map(x=>x?'★':'<span class="off">★</span>').join('')}</div>
+      ${R.newStars.length?`<p class="msg good">새 별: ${R.newStars.map(n=>'★'.repeat(n)).join(', ')}</p>`:''}
+      ${R.kind==='glob'&&R.k>STAR2&&!st[1]?`<p class="hint">★★까지 ${R.k-STAR2}걸음 더 줄여 보세요. η를 바꾸면 걸음 수가 달라져요.</p>`:''}</div>`;
+    const E=EX[S.lvI],tried=store.get('fog-ex-'+(S.lvI+1),0);
+    h+=`<div class="step"><b>설명 완성하기</b> <span class="hint">${tried?'(★★★은 첫 시도에서만)':'첫 시도에 맞히면 ★★★'}</span>
+      <p class="frame" id="frame">${E.parts.map(x=>typeof x==='number'?`<button class="blank" data-b="${x}" aria-label="빈칸 ${x+1}">${S.blanks[x]?esc(S.blanks[x]):'____'}</button>`:esc(x)).join('')}</p>
+      <div class="wcards" id="wcards">${shuffled(E.cards,S.lvI).map(c=>`<button data-w="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+      <p class="msg" id="emsg"></p><div class="row"><button class="btn" id="echk">확인</button></div></div>`;
+    h+=`<div class="row"><button class="btn go" id="again">다시 도전</button><button class="btn ghost" id="other">다른 지형</button></div>`;
+  }
+  if(TEACH)h+=teachBox(S.lvI);
+  side.innerHTML=h;
+  bindTeach();
+  if(S.phase==='start'){
+    $('#go').onclick=depart;
+    if(!coop){bindEta(()=>renderStartStatus());side.querySelectorAll('#pred button').forEach(b=>b.onclick=()=>{S.pred=S.pred===b.dataset.p?null:b.dataset.p;side.querySelectorAll('#pred button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.p===S.pred))})}
+    renderStartStatus();
+  } else if(S.phase==='walk'){
+    if(!coop){renderWalkInfo()}
+    else if(S.turn==='A'){
+      side.querySelectorAll('[data-ax]').forEach(gr=>gr.querySelectorAll('button').forEach(b=>b.onclick=()=>{const j=+gr.dataset.ax;S.signs[j]=+b.dataset.s;gr.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));kick()}));
+      $('#okA').onclick=confirmA;
+    } else {
+      bindEta(()=>renderWalkInfo());$('#okB').onclick=stepCoop;
+    }
+    $('#turnchip').hidden=!coop;
+    if(coop){const tc=$('#turnchip');tc.className='turnchip '+S.turn;tc.textContent=S.turn==='A'?'지금 차례: ◆ A 방향 대장':'지금 차례: ● B 보폭 대장'}
+  } else {
+    $('#turnchip').hidden=true;
+    side.querySelectorAll('.blank').forEach(b=>b.onclick=()=>{const j=+b.dataset.b;if(S.blanks[j]){S.blanks[j]=null;b.textContent='____'}S.act=j;markAct()});
+    side.querySelectorAll('#wcards button').forEach(b=>b.onclick=()=>{const j=S.act;S.blanks[j]=b.dataset.w;const bl=side.querySelector(`.blank[data-b="${j}"]`);bl.textContent=b.dataset.w;bl.classList.remove('ok','no');const nx=[0,1,2].find(q=>!S.blanks[q]);S.act=nx==null?j:nx;markAct()});
+    $('#echk').onclick=checkEx;
+    $('#again').onclick=()=>resetRun(false);
+    $('#other').onclick=renderTitle;
+    markAct();
+  }
+  if(S.phase!=='walk')$('#turnchip').hidden=true;
+}
+function shuffled(a,seed){const r=rng(hash('ex'+seed+CODE+NUM)),b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+function markAct(){document.querySelectorAll('.blank').forEach(b=>b.classList.toggle('act',+b.dataset.b===S.act))}
+function checkEx(){
+  const E=EX[S.lvI],key='fog-ex-'+(S.lvI+1),first=!store.get(key,0),m=$('#emsg');
+  if(S.blanks.some(x=>!x)){m.className='msg warn';m.textContent='빈칸 세 개를 모두 채우세요.';return}
+  store.set(key,1);
+  let all=true;document.querySelectorAll('.blank').forEach(b=>{const j=+b.dataset.b,ok=S.blanks[j]===E.ans[j];b.classList.toggle('ok',ok);b.classList.toggle('no',!ok);if(!ok)all=false});
+  if(all){const got=first&&setStar(S.lvI,2);m.className='msg good';m.textContent=got?'정확해요! ★★★을 받았어요.':first?'정확해요!':'정확해요! (★★★은 첫 시도에서만 받을 수 있어요)';
+    const st=document.querySelector('.result .st');if(st)st.innerHTML=starOf(S.lvI).map(x=>x?'★':'<span class="off">★</span>').join('')}
+  else{m.className='msg bad';m.textContent='빨간 빈칸을 다시 생각해 보세요. 지도 위 화살표와 점선(등고선)이 이루는 각, 지그재그가 생긴 방향을 떠올려 보세요.'}
+  say(m.textContent);
+}
+function renderStartStatus(){
+  const e=$('#sstat');if(!e)return;
+  const u=S.marker;
+  e.innerHTML=u?`출발점 <span class="f">(a ${fmt(u[0])}, b ${fmt(u[1])})</span> ${startOK(u)?'<b style="color:var(--sage)">출발 가능</b>':''}`:'지도 위를 눌러 출발점을 고르세요. 안개 때문에 지형은 보이지 않아요.';
+  const m=$('#smsg');if(m)m.textContent=S.startMsg||'';
+  const go=$('#go');if(go)go.disabled=!(u&&startOK(u)&&(S.mode==='coop'||etaOK(S.eta)));
+}
+function confirmA(){S.turn='B';renderSide();renderCtrl();kick();say('B 차례입니다. 학습률 η를 정하세요.')}
+function stepCoop(){
+  if(S.phase!=='walk'||S.anim||S.turn!=='B')return;
+  if(!etaOK(S.eta)){const m=$('#bmsg');if(m)m.textContent='η를 올바른 분수로 정하세요.';return}
+  doStep(etaVal(S.eta),S.signs.slice(),S.eta.slice());
+}
+function renderWalkInfo(){
+  const L=S.L,fb=$('#fbox');
+  if(fb&&S.path.length){
+    const u=S.path[S.path.length-1],g=L.g(u);
+    const ef=S.mode==='solo'?S.lockEtaF:S.eta,ok=etaOK(ef);
+    const sg=S.mode==='coop'?S.signs:[1,1];
+    fb.innerHTML=[0,1].map(j=>{const sgn=sg[j]>0?'−':'+';const nv=ok?u[j]-sg[j]*etaVal(ef)*g[j]:NaN;
+      return `${VN[j]} ← ${VN[j]} ${sgn} η × (${VN[j]} 방향 경사)<br>&nbsp;&nbsp;= ${fmt(u[j],3)} ${sgn} ${ok?etaStr(ef):'?'} × (${fmt(g[j],3)}) = <b>${ok?fmt(nv,3):'?'}</b>`}).join('<br>');
+  }
+  const lb=$('#logb');
+  if(lb){lb.innerHTML=S.etaLog.slice(-40).reverse().map(r=>`<tr><td>${r.k}</td><td>${fmt(r.np[0],3)}</td><td>${fmt(r.np[1],3)}</td><td>${fmt(L.g(r.np)[0],3)}</td><td>${fmt(L.g(r.np)[1],3)}</td><td>${fmtBig(L.f(r.np))}</td></tr>`).join('')}
+}
+function renderCtrl(){
+  const c=$('#ctrl');if(!c)return;
+  if(S.phase==='walk'&&S.mode==='solo'){
+    c.innerHTML=`<button class="btn go" id="one">한 걸음</button><button class="btn" id="auto">${S.auto?'❚❚ 멈춤':'▶ 자동 하산'}</button><button class="btn ghost" id="quit">그만두기</button><span class="hint">Enter·스페이스 = 한 걸음</span>`;
+    $('#one').onclick=stepSolo;
+    $('#auto').onclick=()=>{S.auto=!S.auto;$('#auto').textContent=S.auto?'❚❚ 멈춤':'▶ 자동 하산';if(S.auto&&!S.anim)stepSolo();else clearTimeout(S.timer)};
+    $('#quit').onclick=()=>finish('quit');
+  } else if(S.phase==='walk'){
+    c.innerHTML=`<button class="btn ghost" id="quit">그만두기</button><span class="hint">걸음 ${S.k} / ${MAXK} · A와 B가 번갈아 정해요 (Enter = 지금 차례 확정)</span>`;
+    $('#quit').onclick=()=>finish('quit');
+  } else if(S.phase==='start'){
+    c.innerHTML=`<span class="hint">지도를 누르거나, 지도를 고른 뒤 방향키로 출발점을 옮기세요(Shift = 크게). Enter = 출발.</span>`;
+  } else c.innerHTML='';
+}
+function renderLegend(){
+  const lg=$('#legend');if(!lg)return;
+  const gh=S.ghosts[S.lvI].length;
+  if(S.phase!=='done'){lg.innerHTML=gh?`<span>${lsvg('ghost')} 이전 시도(바닥에 못 닿은 길)</span>`:'';return}
+  const c=S.cmp;
+  lg.innerHTML=`<span>${lsvg('me')} 나의 길 (η = ${S.result.eta})</span>
+   ${c?`<span>${lsvg('cmp')} 기본 경사하강법 (η = ${etaStr(c.eta)} 고정, ${c.kind==='glob'?c.k+'걸음에 도착':c.kind==='local'?c.k+'걸음, 지역 최솟값':c.kind==='out'?'지도 밖으로':'120걸음 안에 못 닿음'})</span>`:''}
+   ${gh?`<span>${lsvg('ghost')} 이전 시도</span>`:''}
+   <span>${lsvg('zone')} 도착 구역 · ★ 가장 낮은 곳</span>`;
+}
+function lsvg(k){
+  const sl='var(--slate)',cl='var(--clay)',mu='var(--muted)',go='var(--gold)';
+  if(k==='me')return `<svg width="40" height="14" aria-hidden="true"><line x1="2" y1="7" x2="38" y2="7" stroke="${cl}" stroke-width="2.6"/><circle cx="8" cy="7" r="3" fill="${cl}"/><circle cx="20" cy="7" r="3" fill="${cl}"/><circle cx="32" cy="7" r="3" fill="${cl}"/></svg>`;
+  if(k==='cmp')return `<svg width="40" height="14" aria-hidden="true"><line x1="2" y1="7" x2="38" y2="7" stroke="${sl}" stroke-width="2.6" stroke-dasharray="8 5"/><path d="M8 3l4 7h-8zM28 3l4 7h-8z" fill="${sl}"/></svg>`;
+  if(k==='ghost')return `<svg width="40" height="14" aria-hidden="true"><line x1="2" y1="7" x2="38" y2="7" stroke="${mu}" stroke-width="2" stroke-dasharray="2 4"/></svg>`;
+  return `<svg width="40" height="14" aria-hidden="true"><line x1="2" y1="7" x2="38" y2="7" stroke="${go}" stroke-width="2.5" stroke-dasharray="5 4"/></svg>`;
+}
+function updStats(){
+  const s=$('#stats');if(!s)return;
+  if(S.phase==='start'||!S.path.length){s.innerHTML=`<span>걸음 <b>0</b> / ${MAXK}</span><span class="hint">출발하면 손실과 경사가 보여요</span>`;return}
+  const L=S.L,u=S.path[S.path.length-1],g=L.g(u),Lv=L.f(u);
+  const st=S.path.length>1?Math.hypot(u[0]-S.path[S.path.length-2][0],u[1]-S.path[S.path.length-2][1]):0;
+  s.innerHTML=`<span>걸음 <b>${S.k}</b> / ${MAXK}</span><span>위치 <b>(${fmt(u[0])}, ${fmt(u[1])})</b></span><span>손실 L <b>${fmtBig(Lv)}</b></span><span>a 방향 경사 <b>${fmt(g[0])}</b></span><span>b 방향 경사 <b>${fmt(g[1])}</b></span><span>방금 걸음 길이 <b>${fmt(st,3)}</b></span>`;
+}
+
+/* ---------- 시작 ---------- */
+let rzT=0;
+addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(fit,120)});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S.screen==='play')fit()});
+renderTitle();
+const qL=parseInt(QS.get('l')||'',10);if(qL>=1&&qL<=3)startLevel(qL-1);
+</script>
