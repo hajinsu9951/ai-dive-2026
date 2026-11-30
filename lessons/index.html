@@ -113,7 +113,7 @@ details.t-card[open]{border-color:#F4C28A;box-shadow:0 8px 22px rgba(20,33,61,.1
 summary.t-head{list-style:none;display:flex;align-items:center;gap:14px;padding:12px 16px;cursor:pointer}
 summary.t-head::-webkit-details-marker{display:none}
 summary.t-head:hover{background:#FFF7EC}
-.t-thumb{flex:none;width:88px;aspect-ratio:4/3;object-fit:cover;border-radius:10px}
+.t-thumb{flex:none;width:96px;aspect-ratio:4/3;object-fit:contain;border-radius:10px;background:#EEF3FB;padding:2px}
 .t-main{flex:1;min-width:0}
 .t-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;font-weight:700;color:var(--sub)}
 .subj{font-size:13px;font-weight:900;color:#fff;background:var(--navy);padding:2px 10px;border-radius:7px}
@@ -210,7 +210,7 @@ footer b{color:#FFD166}
 <nav aria-label="페이지 목차">
   <a class="logo" href="#top">AI-DIVE · 재난, 데이터로 읽다</a>
   <div class="links">
-    <a href="#overview">연구 모형</a><a href="#pipeline">파이프라인</a><a href="#lessons">교사별 수업</a><a href="#feedback">점검의견 반영</a><a href="#effect">효과 검증</a><a href="#growth">함께 애쓴 과정</a><a href="#plan">향후 계획</a><a href="../">자료실</a>
+    <a href="#overview">연구 모형</a><a href="#pipeline">파이프라인</a><a href="#lessons">교사별 수업</a><a href="#feedback">점검의견 반영</a><a href="#effect">효과 검증</a><a href="#cases">학생 우수 사례</a><a href="#growth">함께 애쓴 과정</a><a href="#plan">향후 계획</a><a href="../">자료실</a>
   </div>
 </nav>
 
@@ -336,7 +336,7 @@ footer b{color:#FFD166}
   <div class="tools"><button type="button" id="openAll">모두 펼치기</button><button type="button" id="closeAll">모두 접기</button></div>
 
   <!-- 역사 -->
-  <div class="t-item" id="history"><details class="t-card"><summary class="t-head"><img class="t-thumb" src="img/history_1.jpg" alt=""><div class="t-main"><div class="t-top"><span class="subj">역사</span>1일차 · 최장문 · <span class="tag">① 문제 파악</span></div><div class="t-title">재난은 왜 반복되는가 — 문명과 하천, 그리고 우리 지역</div><div class="t-key">경신대기근 · 지구 평균기온 1℃ 하강 · 유등교</div></div><span class="t-arrow"></span></summary>
+  <div class="t-item" id="history"><details class="t-card"><summary class="t-head"><img class="t-thumb" src="img/th_history.svg" alt=""><div class="t-main"><div class="t-top"><span class="subj">역사</span>1일차 · 최장문 · <span class="tag">① 문제 파악</span></div><div class="t-title">재난은 왜 반복되는가 — 문명과 하천, 그리고 우리 지역</div><div class="t-key">경신대기근 · 지구 평균기온 1℃ 하강 · 유등교</div></div><span class="t-arrow"></span></summary>
   <div class="t-body">
     <h4>핵심 질문 · 발산 질문</h4>
     <div class="qq"><div class="k"><b>핵심 질문</b>재난은 왜 반복되는가?</div><div class="d"><b>발산 질문(정답 없음)</b>기술은 재난을 줄이는가, 키우는가?</div></div>
@@ -358,12 +358,12 @@ footer b{color:#FFD166}
     <h4>수업 사진 · 11. 9.</h4>
     <div class="gal"><figure><img src="img/history_1.jpg" alt="역사 — 1904년 대전역 사진으로 여는 수업" loading="lazy"><figcaption>1904년 대전역 사진으로 연 도입</figcaption></figure><figure><img src="img/history_2.jpg" alt="역사 — 유등교와 지역 하천" loading="lazy"><figcaption>유등교와 지역 하천</figcaption></figure><figure><img src="img/history_3.jpg" alt="역사 — 하천 범람 사례 설명" loading="lazy"><figcaption>하천 범람 사례</figcaption></figure></div>
     <h4>수업 자료</h4>
-    <div class="files"><a href="../materials/teachers/history/역사_기후재난과 하천 범람_최장문.pdf">📕 수업 PPT(PDF) · 기후재난과 하천 범람</a></div>
+    <div class="files"><a href="../materials/teachers/history/역사_기후재난과 하천 범람_최장문.pdf">📕 수업 PPT(PDF) · 기후재난과 하천 범람</a><a href="https://github.com/hajinsu9951/ai-dive-2026/tree/main/materials/teachers/history">📁 자료 폴더</a><a href="https://github.com/hajinsu9951/ai-dive-2026/upload/main/materials/teachers/history">⬆ 자료 추가 올리기(연구회)</a></div>
     <p class="note">지도안 원본과 학생 활동지는 2차 적용(12월) 뒤 함께 공개합니다.</p>
   </div></details></div>
 
   <!-- 화학 -->
-  <div class="t-item" id="chem"><details class="t-card"><summary class="t-head"><img class="t-thumb" src="img/chem_1.jpg" alt=""><div class="t-main"><div class="t-top"><span class="subj">화학</span>1일차 · 임대호 · <span class="tag">① 문제 파악</span></div><div class="t-title">검증 가능한 질문은 어떻게 만들까 — 탐구 설계와 변인</div><div class="t-key">연역적 탐구 7단계 · 독립·종속·통제 변인 · 유등교 부등침하</div></div><span class="t-arrow"></span></summary>
+  <div class="t-item" id="chem"><details class="t-card"><summary class="t-head"><img class="t-thumb" src="img/th_chem.svg" alt=""><div class="t-main"><div class="t-top"><span class="subj">화학</span>1일차 · 임대호 · <span class="tag">① 문제 파악</span></div><div class="t-title">검증 가능한 질문은 어떻게 만들까 — 탐구 설계와 변인</div><div class="t-key">연역적 탐구 7단계 · 독립·종속·통제 변인 · 유등교 부등침하</div></div><span class="t-arrow"></span></summary>
   <div class="t-body">
     <h4>핵심 질문 · 발산 질문</h4>
     <div class="qq"><div class="k"><b>핵심 질문</b>검증 가능한 질문은 어떻게 만들까?</div><div class="d"><b>발산 질문(정답 없음)</b>과학자마다 결론이 다르면 무엇을 믿을까?</div></div>
@@ -385,12 +385,12 @@ footer b{color:#FFD166}
     <h4>수업 사진 · 11. 9.</h4>
     <div class="gal"><figure><img src="img/chem_1.jpg" alt="화학 — 이번 프로젝트는 이렇게: 문제 인식·가설 설정·탐구 설계" loading="lazy"><figcaption>"이번 프로젝트는 이렇게"</figcaption></figure><figure><img src="img/chem_2.jpg" alt="화학 — 탐구 설계 강의" loading="lazy"><figcaption>탐구 설계 강의</figcaption></figure><figure><img src="img/chem_3.jpg" alt="화학 — 모둠 활동" loading="lazy"><figcaption>모둠 활동</figcaption></figure></div>
     <h4>수업 자료</h4>
-    <div class="files"><a href="../materials/teachers/chem/화학_재난을 데이터로 읽다(과학적 탐구 방법)_임대호.pptx">📊 수업 PPT · 과학적 탐구 방법(31장)</a></div>
+    <div class="files"><a href="../materials/teachers/chem/화학_재난을 데이터로 읽다(과학적 탐구 방법)_임대호.pptx">📊 수업 PPT · 과학적 탐구 방법(31장)</a><a href="https://github.com/hajinsu9951/ai-dive-2026/tree/main/materials/teachers/chem">📁 자료 폴더</a><a href="https://github.com/hajinsu9951/ai-dive-2026/upload/main/materials/teachers/chem">⬆ 자료 추가 올리기(연구회)</a></div>
     <p class="note">지도안 원본과 모둠 탐구 설계서 양식은 2차 적용(12월) 뒤 함께 공개합니다.</p>
   </div></details></div>
 
   <!-- 국어 -->
-  <div class="t-item" id="korean"><details class="t-card"><summary class="t-head"><img class="t-thumb" src="img/korean_1.jpg" alt=""><div class="t-main"><div class="t-top"><span class="subj">국어</span>2일차 · 이선복 · <span class="tag">② 탐색·검증</span></div><div class="t-title">뉴스 데이터로 읽고 쓰는 재난</div><div class="t-key">빅카인즈 '화재 AND ○○' · AI 튜터와 기사 읽기 · 사설 쓰기</div></div><span class="t-arrow"></span></summary>
+  <div class="t-item" id="korean"><details class="t-card"><summary class="t-head"><img class="t-thumb" src="img/th_korean.svg" alt=""><div class="t-main"><div class="t-top"><span class="subj">국어</span>2일차 · 이선복 · <span class="tag">② 탐색·검증</span></div><div class="t-title">뉴스 데이터로 읽고 쓰는 재난</div><div class="t-key">빅카인즈 '화재 AND ○○' · AI 튜터와 기사 읽기 · 사설 쓰기</div></div><span class="t-arrow"></span></summary>
   <div class="t-body">
     <h4>핵심 질문 · 발산 질문</h4>
     <div class="qq"><div class="k"><b>핵심 질문</b>뉴스는 재난을 어떻게 재현하는가?</div><div class="d"><b>발산 질문(정답 없음)</b>'객관적인 데이터'는 존재할까?</div></div>
@@ -420,12 +420,12 @@ footer b{color:#FFD166}
     <h4>수업 사진 · 11. 10.</h4>
     <div class="gal"><figure><img src="img/korean_1.jpg" alt="국어 — AI 튜터와 기사 읽기" loading="lazy"><figcaption>AI 튜터와 기사 읽기</figcaption></figure><figure><img src="img/korean_2.jpg" alt="국어 — 재난 보도 기사 분석" loading="lazy"><figcaption>재난 보도 기사 분석</figcaption></figure><figure><img src="img/korean_3.jpg" alt="국어 — 기사의 관점 따져 보기" loading="lazy"><figcaption>기사의 관점 따져 보기</figcaption></figure></div>
     <h4>수업 자료</h4>
-    <div class="files"><a href="../materials/teachers/korean/국어_뉴스 데이터로 읽고 쓰는 재난_이선복.pptx">📊 수업 PPT · 뉴스 데이터로 읽고 쓰는 재난(16장)</a></div>
+    <div class="files"><a href="../materials/teachers/korean/국어_뉴스 데이터로 읽고 쓰는 재난_이선복.pptx">📊 수업 PPT · 뉴스 데이터로 읽고 쓰는 재난(16장)</a><a href="https://github.com/hajinsu9951/ai-dive-2026/tree/main/materials/teachers/korean">📁 자료 폴더</a><a href="https://github.com/hajinsu9951/ai-dive-2026/upload/main/materials/teachers/korean">⬆ 자료 추가 올리기(연구회)</a></div>
     <p class="note">지도안 원본과 데이터 카드·글쓰기 활동지는 2차 적용(12월) 뒤 함께 공개합니다.</p>
   </div></details></div>
 
   <!-- 정보 -->
-  <div class="t-item" id="info"><details class="t-card"><summary class="t-head"><img class="t-thumb" src="img/info_1.jpg" alt=""><div class="t-main"><div class="t-top"><span class="subj">정보</span>2일차 · 김선규 · <span class="tag">② 탐색·검증</span></div><div class="t-title">기준이 바뀌면 결론도 바뀔까 — 데이터 정제와 결측 처리</div><div class="t-key">'미상' 제외 시 부주의 비율 32.75% → 34.65%</div></div><span class="t-arrow"></span></summary>
+  <div class="t-item" id="info"><details class="t-card"><summary class="t-head"><img class="t-thumb" src="img/th_info.svg" alt=""><div class="t-main"><div class="t-top"><span class="subj">정보</span>2일차 · 김선규 · <span class="tag">② 탐색·검증</span></div><div class="t-title">기준이 바뀌면 결론도 바뀔까 — 데이터 정제와 결측 처리</div><div class="t-key">'미상' 제외 시 부주의 비율 32.75% → 34.65%</div></div><span class="t-arrow"></span></summary>
   <div class="t-body">
     <h4>핵심 질문 · 발산 질문</h4>
     <div class="qq"><div class="k"><b>핵심 질문</b>기준이 바뀌면 결론도 바뀔까?</div><div class="d"><b>발산 질문(정답 없음)</b>지운 단어 속 중요한 목소리는 없었을까?</div></div>
@@ -446,11 +446,11 @@ footer b{color:#FFD166}
     <span class="out">산출 ▸ 정제 데이터셋 → 수학A TF-IDF</span>
     <h4>수업 사진 · 11. 10.</h4>
     <div class="gal"><figure><img src="img/info_1.jpg" alt="정보 — 정제 기준에 따라 결론이 달라질까" loading="lazy"><figcaption>"정제 기준에 따라 결론이 달라질까?"</figcaption></figure><figure><img src="img/info_2.jpg" alt="정보 — 노트북 데이터 실습" loading="lazy"><figcaption>노트북 데이터 실습</figcaption></figure></div>
-    <p class="note">수업 PPT·지도안·Orange3 실습 활동지는 2차 적용(12월) 뒤 공개합니다.</p>
+    <h4>수업 자료</h4><div class="files"><a href="https://github.com/hajinsu9951/ai-dive-2026/tree/main/materials/teachers/info">📁 자료 폴더</a><a href="https://github.com/hajinsu9951/ai-dive-2026/upload/main/materials/teachers/info">⬆ 자료 추가 올리기(연구회)</a></div><p class="note">수업 PPT·지도안·Orange3 실습 활동지는 위 폴더에 순차적으로 올립니다(클래스룸 4차시 과제·추가 자료 기반).</p>
   </div></details></div>
 
   <!-- 수학B -->
-  <div class="t-item" id="mathb"><details class="t-card"><summary class="t-head"><img class="t-thumb" src="img/mathb_1.jpg" alt=""><div class="t-main"><div class="t-top"><span class="subj">수학B</span>3일차 · 김세환 · <span class="tag">③ 분석·구조화</span></div><div class="t-title">센서 판단을 어디까지 믿을까 — MATLAB·아두이노와 퍼지집합</div><div class="t-key">조도센서 야간등 · 기준값 경계의 깜빡임 → 퍼지집합</div></div><span class="t-arrow"></span></summary>
+  <div class="t-item" id="mathb"><details class="t-card"><summary class="t-head"><img class="t-thumb" src="img/th_mathb.svg" alt=""><div class="t-main"><div class="t-top"><span class="subj">수학B</span>3일차 · 김세환 · <span class="tag">③ 분석·구조화</span></div><div class="t-title">센서 판단을 어디까지 믿을까 — MATLAB·아두이노와 퍼지집합</div><div class="t-key">조도센서 야간등 · 기준값 경계의 깜빡임 → 퍼지집합</div></div><span class="t-arrow"></span></summary>
   <div class="t-body">
     <h4>핵심 질문 · 발산 질문</h4>
     <div class="qq"><div class="k"><b>핵심 질문</b>센서 판단을 어디까지 믿을까?</div><div class="d"><b>발산 질문(정답 없음)</b>애매함을 다루면 더 정확해질까?</div></div>
@@ -471,11 +471,11 @@ footer b{color:#FFD166}
     <span class="out">산출 ▸ 센서 실측 1차 자료</span>
     <h4>수업 사진 · 11. 12.</h4>
     <div class="gal"><figure><img src="img/mathb_1.jpg" alt="수학B — 회로에서 센서로, MATLAB 안내" loading="lazy"><figcaption>회로 → 센서, MATLAB 안내</figcaption></figure><figure><img src="img/mathb_2.jpg" alt="수학B — 아두이노와 MATLAB" loading="lazy"><figcaption>아두이노와 MATLAB</figcaption></figure><figure><img src="img/mathb_3.jpg" alt="수학B — 실습 화면 설명" loading="lazy"><figcaption>실습 화면 설명</figcaption></figure></div>
-    <p class="note">수업 PPT·지도안·센서 실습 활동지는 2차 적용(12월) 뒤 공개합니다.</p>
+    <h4>수업 자료</h4><div class="files"><a href="../materials/teachers/mathb/활동지_수학B_센서와_퍼지집합.html">📝 학생 활동지 · 센서와 퍼지집합(연구회 재구성)</a><a href="https://github.com/hajinsu9951/ai-dive-2026/tree/main/materials/teachers/mathb">📁 자료 폴더</a><a href="https://github.com/hajinsu9951/ai-dive-2026/upload/main/materials/teachers/mathb">⬆ 자료 추가 올리기(연구회)</a></div><p class="note">활동지는 실제 수업 흐름을 바탕으로 연구회가 웹 공개용으로 재구성했습니다. 교사 원본 PPT·지도안은 위 폴더에 올립니다.</p>
   </div></details></div>
 
   <!-- 수학A -->
-  <div class="t-item" id="matha"><details class="t-card"><summary class="t-head"><img class="t-thumb" src="img/matha_1.jpg" alt=""><div class="t-main"><div class="t-top"><span class="subj">수학A</span>3일차 · 신형철 · <span class="tag">③ 분석·구조화</span></div><div class="t-title">자주 나온 단어가 중요한 단어일까 — TF-IDF와 상관·인과</div><div class="t-key">이상치 한 점에 r 0.06 → 0.57 · 인과의 네 계단</div></div><span class="t-arrow"></span></summary>
+  <div class="t-item" id="matha"><details class="t-card"><summary class="t-head"><img class="t-thumb" src="img/th_matha.svg" alt=""><div class="t-main"><div class="t-top"><span class="subj">수학A</span>3일차 · 신형철 · <span class="tag">③ 분석·구조화</span></div><div class="t-title">자주 나온 단어가 중요한 단어일까 — TF-IDF와 상관·인과</div><div class="t-key">이상치 한 점에 r 0.06 → 0.57 · 인과의 네 계단</div></div><span class="t-arrow"></span></summary>
   <div class="t-body">
     <h4>핵심 질문 · 발산 질문</h4>
     <div class="qq"><div class="k"><b>핵심 질문</b>자주 나온 단어가 중요한 단어일까?</div><div class="d"><b>발산 질문(정답 없음)</b>말을 숫자로 바꿀 때 사라지는 것은?</div></div>
@@ -502,11 +502,11 @@ footer b{color:#FFD166}
     <span class="out">산출 ▸ 핵심 변수·결론 카드 → 수학C 모델 변수</span>
     <h4>수업 사진 · 11. 12.</h4>
     <div class="gal"><figure><img src="img/matha_1.jpg" alt="수학A — 먼저 생각해 보기: 가장 많이 나온 단어가 가장 중요한 단어일까" loading="lazy"><figcaption>"먼저 생각해 보기"</figcaption></figure><figure><img src="img/matha_2.jpg" alt="수학A — TF-IDF 수업 전경" loading="lazy"><figcaption>TF-IDF 수업 전경</figcaption></figure><figure><img src="img/matha_3.jpg" alt="수학A — 학생 노트북 실습 화면" loading="lazy"><figcaption>학생 실습 화면</figcaption></figure></div>
-    <p class="note">수업 PPT·지도안·TF-IDF 손계산 활동지는 2차 적용(12월) 뒤 공개합니다.</p>
+    <h4>수업 자료</h4><div class="files"><a href="../materials/teachers/matha/활동지_수학A_TF-IDF와_상관인과.html">📝 학생 활동지 · TF-IDF와 상관·인과(연구회 재구성)</a><a href="https://github.com/hajinsu9951/ai-dive-2026/tree/main/materials/teachers/matha">📁 자료 폴더</a><a href="https://github.com/hajinsu9951/ai-dive-2026/upload/main/materials/teachers/matha">⬆ 자료 추가 올리기(연구회)</a></div><p class="note">활동지는 실제 수업 흐름을 바탕으로 연구회가 웹 공개용으로 재구성했습니다. 교사 원본 PPT·지도안은 위 폴더에 올립니다.</p>
   </div></details></div>
 
   <!-- 수학C -->
-  <div class="t-item" id="mathc"><details class="t-card"><summary class="t-head"><img class="t-thumb" src="img/mathc_1.jpg" alt=""><div class="t-main"><div class="t-top"><span class="subj">수학C</span>4일차 · 하진수 · <span class="tag">④ 산출·공유</span></div><div class="t-title">어떻게 반복하여 최적값에 도달할까 — 경사하강법과 모델 검증</div><div class="t-key">y = 0.5x + 1.1 · R² = 0.947 · 학습률 1/44 수렴, 0.12 발산</div></div><span class="t-arrow"></span></summary>
+  <div class="t-item" id="mathc"><details class="t-card"><summary class="t-head"><img class="t-thumb" src="img/th_mathc.svg" alt=""><div class="t-main"><div class="t-top"><span class="subj">수학C</span>4일차 · 하진수 · <span class="tag">④ 산출·공유</span></div><div class="t-title">어떻게 반복하여 최적값에 도달할까 — 경사하강법과 모델 검증</div><div class="t-key">y = 0.5x + 1.1 · R² = 0.947 · 학습률 1/44 수렴, 0.12 발산</div></div><span class="t-arrow"></span></summary>
   <div class="t-body">
     <h4>핵심 질문 · 발산 질문</h4>
     <div class="qq"><div class="k"><b>핵심 질문</b>어떻게 반복하여 최적값에 도달할까?</div><div class="d"><b>발산 질문(정답 없음)</b>예측이 틀리면 책임은 누구에게 있을까?</div></div>
@@ -552,12 +552,12 @@ footer b{color:#FFD166}
       <a href="../materials/data/erosion_core5.csv">📈 데이터 · 5주 침식</a>
       <a href="../materials/data/erosion_sensor24.csv">📈 데이터 · 24주 다변수</a>
       <a href="../gradient-expedition/B1_경사하강법/teacher.html">📘 기울기 원정대 교사용 안내</a>
-      <a href="../gradient-expedition/B1_경사하강법/unplugged.html">🖨 기울기 원정대 언플러그드 활동지</a>
+      <a href="../gradient-expedition/B1_경사하강법/unplugged.html">🖨 기울기 원정대 언플러그드 활동지</a><a href="https://github.com/hajinsu9951/ai-dive-2026/tree/main/materials/teachers/mathc">📁 자료 폴더</a><a href="https://github.com/hajinsu9951/ai-dive-2026/upload/main/materials/teachers/mathc">⬆ 자료 추가 올리기(연구회)</a>
     </div>
   </div></details></div>
 
   <!-- 통합 -->
-  <div class="t-item" id="final"><details class="t-card"><summary class="t-head"><img class="t-thumb" src="img/open_1.jpg" alt=""><div class="t-main"><div class="t-top"><span class="subj" style="background:var(--s5)">통합</span>4일차 · 연구회 전원 · <span class="tag">⑤ 성찰·확장</span></div><div class="t-title">지역 사회에 무엇을 제안할까 — 대응방안 발표</div><div class="t-key">2인 1조 20모둠 · 재난 주제 직접 선택 · 동료 평가</div></div><span class="t-arrow"></span></summary>
+  <div class="t-item" id="final"><details class="t-card"><summary class="t-head"><img class="t-thumb" src="img/th_final.svg" alt=""><div class="t-main"><div class="t-top"><span class="subj" style="background:var(--s5)">통합</span>4일차 · 연구회 전원 · <span class="tag">⑤ 성찰·확장</span></div><div class="t-title">지역 사회에 무엇을 제안할까 — 대응방안 발표</div><div class="t-key">2인 1조 20모둠 · 재난 주제 직접 선택 · 동료 평가</div></div><span class="t-arrow"></span></summary>
   <div class="t-body">
     <div class="qq"><div class="k"><b>핵심 질문</b>지역 사회에 무엇을 제안할까?</div><div class="d"><b>발산 질문(정답 없음)</b>데이터가 위험을 보여도 사람들이 움직이지 않는다면?</div></div>
     <h4>운영</h4>
@@ -607,6 +607,25 @@ footer b{color:#FFD166}
   <div class="grid2" style="margin-top:14px">
     <div class="quote2"><div class="who">학생의 말</div>"많이 나온 단어와 중요한 단어는 다르다"<br>"AI의 숫자는 검산한 뒤에 믿는다"</div>
     <div class="quote2"><div class="who">연구회 교사의 말</div>"학교에서 실질적으로 처음 진행된 융합수업"<br>"한 명에게라도 씨앗이 심어졌다면 만족"</div>
+  </div>
+</section>
+
+<section class="section" id="cases">
+  <h2 class="stitle"><span class="num">★</span>학생 우수 사례 — 정규 수업으로 넓힌 데이터·AI 탐구</h2>
+  <p class="lead">AI-DIVE에서 다듬은 '데이터 → 수학 모델 → 검증 → 제안' 흐름을 정규 수업으로 넓혔습니다. 학생 이름은 싣지 않습니다.</p>
+  <div class="box green"><div class="bt">2026 인공지능 수학 1-1·1-2 프로젝트 — 2학년 105명 제출 중 우수작</div><p>기준: 실제 데이터 출처, 수학적 모델, 정량 평가, 한계 고백, 구체적 제안을 모두 갖춘 작품.</p></div>
+  <div class="grid2">
+    <div class="award"><b>3시간 뒤, 대전에 비가 올까?</b> <span class="tag o">재난·기상</span><br>기상청 ASOS 대전 시간자료 26,280행을 공식 일강수량과 100% 대조한 뒤, 3시간 간격 8,757표본으로 로지스틱 회귀와 12-8-1 신경망을 직접 구현. 시험(2015) <b>정확도 0.928 · F1 0.679 · AUC 0.930</b>. 새로 시작하는 비는 재현율 10%에 그친다고 스스로 밝힘.</div>
+    <div class="award"><b>누전 1시간 예보 AI</b> <span class="tag o">재난·전기화재</span><br>대전광역시 재난안전 전기·화재 센서 데이터(센서 181개, 251,862시간)에서 법정 기준(누설전류 1mA)을 정답으로 삼아 경사하강법 퍼셉트론 학습. <b>F1 0.710</b>, 헛경고 145회 → 87회(<b>40% 감소</b>), 판정 웹앱 완성.</div>
+    <div class="award"><b>통학로 빗물받이 정비 우선순위</b> <span class="tag o">재난·침수</span><br>HEC-22 측구식·SWMM 격자 포집식으로 만든 모의 조건 2,880행에 로지스틱 분류기(L2, 1,200회) 적용. 재현율 유지한 채 <b>오경보 33.0% → 13.1%</b>. 모든 수치가 모의실험이라는 한계를 명시.</div>
+    <div class="award"><b>폭염 속 노후 아파트 변압기 과부하 예측</b> <span class="tag o">재난·폭염</span><br>AI 허브 전력소비 데이터(449가구 2년)로 가상 단지 7,320일 표본 구성, 행렬곱·편미분 경사하강법. 다음 해 여름 평가 <b>정확도 0.815, 재현율 0.674</b>, '정확도 99%·재현율 0%'의 함정을 짚음.</div>
+    <div class="award"><b>대전 화재예방센서 이상 탐지</b> <span class="tag o">재난·화재</span><br>대전 스마트시티 챌린지 전기측정 50,000행으로 로지스틱 회귀, 검증 자료로 임계값 선택. 시험 <b>재현율 96.4%, 정밀도 98.2%</b>. 정답이 실제 화재가 아닌 경보 단계라는 한계를 밝힘.</div>
+  </div>
+  <div class="box" style="margin-top:16px"><div class="bt">「우리 동네를 데이터로 읽다」 지역 문제 AI 모델 아카이브 — 안전·재난 우수작</div></div>
+  <div class="grid3">
+    <div class="award"><b>집중호우 취약지역 임시 빗물저류 후보지 추천 AI</b><br>도심 침수를 공공공간의 방재적 재배치 문제로 재해석해 대전 서구 공원 140곳·고교 17곳을 후보지로 분석(공원·학교 위치, 자연재해위험지구, 인구, 일강수량).</div>
+    <div class="award"><b>어린이 이동제약점수 기반 안전 통학경로 추천 AI</b><br>TAAS 어린이 사고 다발지역과 신호등·횡단보도·보호구역 자료, 보행 도로망(노드 48,767·엣지 139,634)을 그래프로 모델링해 '가장 짧은 길'이 아닌 '가장 안전한 길'을 추천.</div>
+    <div class="award"><b>보차혼용 통학로 위험의 포아송 회귀 분석</b><br>직접 설계한 설문(N=116)의 위험 경험 횟수가 가산자료임을 근거로 포아송 회귀를 선택하고, 결과로 결과를 예측하는 순환 변수를 스스로 찾아 제거.</div>
   </div>
 </section>
 
