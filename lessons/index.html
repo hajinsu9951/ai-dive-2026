@@ -18,7 +18,12 @@ html{scroll-behavior:smooth}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 body{font-family:'Pretendard','Segoe UI','Malgun Gothic',sans-serif;background:var(--bg);color:var(--text);line-height:1.75;font-size:16px;word-break:keep-all;overflow-wrap:anywhere}
 a{color:var(--blue)}
-:focus-visible{outline:3px solid var(--orange);outline-offset:3px;border-radius:6px}
+:focus-visible{outline:3px solid var(--orange-ink);outline-offset:3px;border-radius:6px}
+summary.t-head:focus-visible{outline:3px solid var(--navy);outline-offset:-4px;border-radius:14px}
+table.rb{width:100%;border-collapse:collapse;font-size:13.3px;margin-top:4px}
+table.rb th,table.rb td{border:1px solid var(--line);padding:7px 9px;vertical-align:top;text-align:left}
+table.rb thead th{background:#F2F6FA;color:var(--navy)}
+table.rb tbody th{background:#FBFCFE;color:var(--navy);white-space:nowrap}
 nav{position:sticky;top:0;z-index:50;background:var(--navy);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 22px;box-shadow:0 2px 12px rgba(0,0,0,.18)}
 nav .logo{color:#FFD166;font-size:14px;font-weight:800;text-decoration:none;white-space:nowrap}
 nav .links{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
@@ -35,7 +40,7 @@ section,.t-card,.t-item{scroll-margin-top:110px}
 .hero .sub{font-size:clamp(.98em,2.2vw,1.15em);color:#E3EEF9;margin-bottom:8px}
 .hero .quote{font-size:1em;color:#C8DCF0}
 .meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:760px;margin:34px auto 0}
-.meta div{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:14px 8px}
+.meta>div{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:14px 8px}
 .meta .v{font-size:clamp(1.6rem,4.5vw,2.2rem);font-weight:900;color:#FFD166;line-height:1.1}
 .meta .l{font-size:13px;color:#E3EEF9;margin-top:4px}
 .cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:28px}
@@ -182,7 +187,15 @@ footer b{color:#FFD166}
 @media(max-width:860px){.pipe{grid-template-columns:1fr 1fr}.pipe .day:nth-child(3)::before{display:none}}
 @media(max-width:760px){
  nav{padding:8px 12px;flex-wrap:wrap}nav .links{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:100%;justify-content:flex-start}nav .links::-webkit-scrollbar{display:none}nav .links a{padding:9px 14px}
- .meta{grid-template-columns:1fr 1fr}.glance{grid-template-columns:1fr;margin-top:-24px}
+ .hero{padding:44px 16px 52px}.hero .quote{display:none}.badges{margin-bottom:12px}
+ .meta{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:20px}.meta>div{padding:10px 2px;border-radius:10px}.meta .v{font-size:1.6rem}.meta .l{font-size:11px;line-height:1.3}
+ .cta{margin-top:18px}.cta a{padding:10px 16px;font-size:14px}
+ .glance{grid-template-columns:1fr;margin-top:-24px}
+ .tbl .tt:not(.sched){min-width:560px}
+ table.sched thead{display:none}table.sched,table.sched tbody{display:block}table.sched tr{display:grid;grid-template-columns:1fr;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;overflow:hidden;background:#fff}
+ table.sched th,table.sched td{display:block;border:0}table.sched tbody th{background:var(--navy);color:#fff}table.sched td:nth-child(2){color:var(--orange-ink);font-weight:700;padding-bottom:0}
+ .t-key{display:none}.t-title{font-size:15px}
+ table.rb{font-size:12.5px}
  .pipe{grid-template-columns:1fr}.pipe .day+.day::before{content:'↓';left:50%;top:-26px;transform:translateX(-50%)}.pipe .day:nth-child(3)::before{display:block}
  .lead{margin-left:0}.qq,.tp,.pv,.fb .r,.model{grid-template-columns:1fr}.model .h{padding:10px 14px}
  .mosaic{grid-template-columns:1fr 1fr;grid-auto-rows:120px}.mosaic figure:first-child{grid-column:span 2;grid-row:span 2}.mosaic figure:nth-child(n+2){grid-column:span 1}
@@ -245,7 +258,7 @@ footer b{color:#FFD166}
       <li><b>검산 후 신뢰</b> — AI가 낸 결과는 손계산·원문·다른 기준으로 확인한 뒤 쓴다.</li>
     </ol></div>
   </div>
-  <details class="gloss"><summary>처음 보는 용어 풀이 (12개)</summary>
+  <details class="gloss"><summary>처음 보는 용어 풀이 (19개)</summary>
     <dl>
       <dt>TPACK-AI</dt><dd>교과 내용(CK)·교수법(PK)·기술(TK)을 한 수업 안에서 엮는 교사 지식 틀을 AI 도구에 맞춘 것</dd>
       <dt>AI-IBL</dt><dd>AI를 함께 생각하는 도구로 쓰며 학생이 질문하고 검증하는 탐구 학습</dd>
@@ -259,6 +272,13 @@ footer b{color:#FFD166}
       <dt>R²(결정계수)</dt><dd>모델이 자료의 흩어짐을 얼마나 설명하는지(설명력)를 0~1로 나타낸 값</dd>
       <dt>ANCOVA</dt><dd>사전 점수 차이를 보정한 뒤 두 집단의 사후 점수를 비교하는 통계 방법</dd>
       <dt>Cohen's d</dt><dd>두 집단 차이가 얼마나 큰지 나타내는 효과 크기</dd>
+      <dt>공변량</dt><dd>결과에 영향을 줄 수 있어 미리 재 두고 통계적으로 보정하는 변수(여기서는 사전 점수)</dd>
+      <dt>TEXTOM</dt><dd>웹 문서·기사를 모아 빈도·TF-IDF·연결망을 분석해 주는 텍스트 마이닝 서비스</dd>
+      <dt>MATLAB</dt><dd>수학 계산과 시뮬레이션용 프로그램. 아두이노 센서와 연결해 값을 읽고 제어할 수 있다</dd>
+      <dt>k-NN</dt><dd>새 자료와 가장 비슷한 k개의 기존 자료를 보고 다수결로 판정하는 분류 방법</dd>
+      <dt>학습률</dt><dd>경사하강법에서 한 번에 얼마나 크게 움직일지 정하는 값. 너무 크면 발산한다</dd>
+      <dt>과대적합</dt><dd>훈련 자료에는 꼭 맞지만 처음 보는 자료는 잘 맞히지 못하는 상태</dd>
+      <dt>외삽</dt><dd>관측한 범위 밖의 값을 모델로 추정하는 것. 범위 안보다 불확실하다</dd>
     </dl>
   </details>
 </section>
@@ -283,7 +303,7 @@ footer b{color:#FFD166}
       <a class="stage s5" href="#final"><div class="nm">통합 발표<small>전원</small></div><span class="handoff">대응방안 포스터</span></a></li>
   </ol>
   <h3 style="margin:26px 0 6px;color:var(--navy);font-size:1.1em">준비부터 발표까지 — 운영 일정</h3>
-  <div class="tbl"><table class="tt">
+  <div class="tbl"><table class="tt sched">
     <thead><tr><th>단계</th><th>날짜</th><th>내용</th></tr></thead>
     <tbody>
       <tr><th>제1차 협의회</th><td>9. 22.(화) 18:00~21:00</td><td><b>수업 적용 운영 방안</b> — 교사 7명·보조강사 2명 참석. 대상(1학년 20명·2학년 20명, 이수 후 학급 멘토), 형태(교사 1인 2차시 × 7회 = 14차시), 사전·사후 검사에 재단 공통 핵심문항 4개 포함</td></tr>
@@ -376,18 +396,24 @@ footer b{color:#FFD166}
     <div class="qq"><div class="k"><b>핵심 질문</b>뉴스는 재난을 어떻게 재현하는가?</div><div class="d"><b>발산 질문(정답 없음)</b>'객관적인 데이터'는 존재할까?</div></div>
     <h4>TPACK-AI</h4>
     <div class="tp"><div class="ck"><b>CK 내용</b>매체 자료의 재현 방식과 생산자 관점, 기사 신뢰성 판단, 관점을 담은 글쓰기</div><div class="pk"><b>PK 교수법</b>60분 3활동 구조, 데이터 카드, 기사 A·사설 B 비교 읽기</div><div class="tk"><b>TK 기술</b>빅카인즈 키워드 트렌드·연관어, AI 튜터와 기사 읽기, CSV 저장</div><div class="all"><b>TPACK 통합</b>검색어를 바꾸면 결과가 달라지는 것을 직접 보며 '데이터도 누군가의 선택'임을 깨닫게 한다.</div></div>
-    <h4>수업 지도안(약안) · 60분</h4>
+    <h4>수업 지도안(약안) · 60분 흐름(2차시 블록 안에서 운영)</h4>
     <table class="lp">
       <tr><th>학습 목표</th><td>빅카인즈로 재난 보도를 분석하고 AI 튜터와 기사 신뢰성을 따진 뒤, 사설을 읽고 자기 관점을 담은 글을 쓴다.</td></tr>
       <tr><th>성취기준</th><td>[12매의01-03] 매체의 현실 재현 방식 · [12매의01-04] 매체 자료의 신뢰성 판단 · [12매의01-07] 매체 생산자·수용자의 책임</td></tr>
       <tr><th>도입 0~5분</th><td>핵심 질문, "나일로미터에서 뉴스미터로" — 역사 차시와 연결</td></tr>
-      <tr><th>활동1 5~20분</th><td>빅카인즈로 '화재 AND ○○' 읽기: 검색어를 좁혀야 데이터가 읽힌다 → 데이터 카드 → CSV로 저장해 정보 시간으로</td></tr>
-      <tr><th>활동2 20~35분</th><td>기사 A를 AI 튜터와 읽기, 기사의 관점을 따지는 질문</td></tr>
+      <tr><th>활동1 5~20분</th><td>빅카인즈로 '화재 AND ○○' 읽기: '화재' 884,758건은 너무 넓어 '화재 AND 배터리' 47,674건처럼 세부어·기간으로 좁힌다 → 키워드 트렌드·연관어 워드클라우드로 데이터 카드 작성("기사가 줄어든 건 해결됐기 때문일까, 잊혔기 때문일까?") → CSV로 저장해 클래스룸에 제출</td></tr>
+      <tr><th>활동2 20~35분</th><td>기사 A(중도일보 2025. 9. 27., 대전 국가정보자원관리원 배터리 화재)를 AI 튜터와 읽기: 낯선 어휘(완진·전산실·침수조)를 앞뒤 문장으로 추측한 뒤 튜터와 확인 → 3문장 요약 → 무엇을 원인으로 강조하는지, 누구의 말을 인용했는지 따지기</td></tr>
       <tr><th>활동3 35~55분</th><td>사설 B를 읽고 내 관점 세우기 → 관점을 담은 글 쓰기</td></tr>
       <tr><th>정리 55~60분</th><td>핵심 키워드·탐구 질문을 정보 차시로 넘김</td></tr>
       <tr><th>평가</th><td>관점 글: 주장·근거·반론 고려(3영역 루브릭), 데이터 카드 완성도, 기사 신뢰성 판단 근거</td></tr>
-      <tr><th>준비물</th><td>빅카인즈 접속(회원가입 없이 검색 가능 범위), 기사 A·사설 B 인쇄본, 학생 노트북</td></tr>
+      <tr><th>도구·준비물</th><td><b>빅카인즈</b>(bigkinds.or.kr — [뉴스분석] → [뉴스검색·분석], 로그인 필요, CSV는 한 번에 최대 2만 건) · <b>AI 튜터 Brisk Teaching</b>(briskteaching.com, 교사가 만든 링크로 입장) · 『매체 의사소통』(비상교육) 46·89·180·181쪽 · 기사 A·사설 B · 학생 노트북 · 구글 드라이브(엑셀 → CSV 변환)</td></tr>
     </table>
+    <h4>평가 루브릭 (지도안 약안)</h4>
+    <table class="rb"><thead><tr><th>영역</th><th>상</th><th>중</th><th>하</th></tr></thead><tbody>
+      <tr><th>지식·이해</th><td>비정형 데이터의 특성과 핵심어 추출·관계망 분석의 원리를 정확히 설명함</td><td>절차는 알지만 관계망 분석의 의미 설명이 부분적임</td><td>텍스트 마이닝의 기본 개념을 이해하지 못함</td></tr>
+      <tr><th>과정·기능</th><td>검색 조건을 정교하게 조합해 노이즈를 줄이고 워드클라우드·키워드 목록을 능숙하게 산출함</td><td>기본 검색은 하나 세부 조건 필터링이 미숙함</td><td>검색 조건 설정에 지속적 도움이 필요함</td></tr>
+      <tr><th>가치·태도</th><td>데이터의 편향 가능성을 비판적으로 인식하고 모둠 토론에 적극 기여함</td><td>협력에 참여하나 데이터 공정성 인식이 약함</td><td>협력적·비판적 태도가 부족함</td></tr>
+    </tbody></table>
     <h4>계획서 대비 실천</h4>
     <div class="pv"><div><b>계획(중간보고서)</b>빅카인즈로 하천 범람·붕괴 보도 분석, 3유형 분류, 바이브코딩 자동 수집 시연</div><div class="act"><b>실제 수업 <span class="tag g">계획대로 + 조정</span></b>빅카인즈 분석은 그대로 하고, 주제를 '화재'로 좁혀 데이터 카드로 운영했다. AI 튜터 기사 읽기와 사설 쓰기를 더해 리터러시를 강화했다.</div></div>
     <span class="out">산출 ▸ 핵심 키워드 CSV·탐구 질문 → 정보 정제 대상</span>
@@ -465,6 +491,12 @@ footer b{color:#FFD166}
       <tr><th>평가</th><td>TF-IDF 개념 이해, 상관·인과 구분, 결론 카드(3영역 루브릭)</td></tr>
       <tr><th>준비물</th><td>TF-IDF 손계산 학습지, TEXTOM 접속, 노트북</td></tr>
     </table>
+    <h4>평가 루브릭 (지도안 약안)</h4>
+    <table class="rb"><thead><tr><th>영역</th><th>상</th><th>중</th><th>하</th></tr></thead><tbody>
+      <tr><th>지식·이해</th><td>TF·IDF 결합 원리와 로그의 성질, 상관과 인과의 차이를 명확히 설명함</td><td>수식은 이해하나 의미 설명이 부분적임</td><td>수식과 개념을 이해하지 못함</td></tr>
+      <tr><th>과정·기능</th><td>TF-IDF를 정확히 계산·비교하고 산점도·상관계수를 근거로 해석함</td><td>계산은 하나 해석이나 도구 오류 해결이 미숙함</td><td>계산식 적용과 해석이 어려움</td></tr>
+      <tr><th>가치·태도</th><td>이상치·인과의 함정을 따지며 핵심 변수를 근거 있게 고름</td><td>변수는 고르나 근거 연결이 약함</td><td>근거 없이 임의로 고름</td></tr>
+    </tbody></table>
     <h4>계획서 대비 실천</h4>
     <div class="pv"><div><b>계획(중간보고서)</b>TF-IDF 손풀이, 문서×단어 행렬, 코사인 유사도, Colab 히트맵, 통제 변수 가설</div><div class="act"><b>실제 수업 <span class="tag o">조정 · 점검의견 반영</span></b>TF-IDF는 그대로 하고 <b>상관과 인과(네 계단)</b>를 더해, 텍스트에서 나온 단어를 곧바로 원인 변수로 쓰지 않도록 했다.</div></div>
     <span class="out">산출 ▸ 핵심 변수·결론 카드 → 수학C 모델 변수</span>
@@ -492,6 +524,12 @@ footer b{color:#FFD166}
       <tr><th>평가</th><td>모델 설명력·한계 리포트, AI 모의토론, 3영역 루브릭</td></tr>
       <tr><th>데이터</th><td>수학B 실측값 대신 <b>화학 조건으로 만든 가상 침식 센서 자료</b>(5점·24주)를 썼다. 손계산이 가능하도록 교사가 설계한 자료다.</td></tr>
     </table>
+    <h4>평가 루브릭 (지도안 약안)</h4>
+    <table class="rb"><thead><tr><th>영역</th><th>상</th><th>중</th><th>하</th></tr></thead><tbody>
+      <tr><th>지식·이해</th><td>반복 최적화 원리와 과대적합, R² 기반 설명력 검증을 정확히 설명함</td><td>손실 계산은 하나 학습률·과대적합 설명이 부분적임</td><td>최적화·검증 원리를 이해하지 못함</td></tr>
+      <tr><th>과정·기능</th><td>손실의 기울기 변화를 분석하고 학습률을 조정해 모델을 검증함</td><td>계산은 정상이나 과대적합을 해결하지 못함</td><td>최적화·모델 검증에 실패함</td></tr>
+      <tr><th>가치·태도</th><td>발산·과대적합을 '성장을 위한 튜닝'으로 받아들이고 AI의 사회적 책임을 성찰함</td><td>결과는 해석하나 사회적·윤리적 연결이 약함</td><td>실패 수용·사회적 함의 제시가 부족함</td></tr>
+    </tbody></table>
     <h4>계획서 대비 실천</h4>
     <div class="pv"><div><b>계획(중간보고서)</b>가상 센서 시계열, 에폭 반복, ChatGPT 튜닝, 과대적합 진단, R²</div><div class="act"><b>실제 수업 <span class="tag g">계획대로 + 심화</span></b>모든 수치를 손계산으로 검산 가능한 5주 데이터로 바꾸고, 기울기 원정대 게임·k-NN 화분(분류)과 견주는 활동으로 넓혔다.</div></div>
     <span class="out">산출 ▸ 예측 모델·한계 리포트·행동 제안 → 통합 발표 근거</span>
