@@ -3,38 +3,51 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI-DIVE 재난, 데이터로 읽다 — 7개 교과 16차시 융합 수업 아카이브</title>
+<meta name="theme-color" content="#14213D">
+<title>재난, 데이터로 읽다 — AI-DIVE 7개 교과 16차시 융합 수업</title>
 <meta name="description" content="대전대신고등학교 AI·융합교육 교사연구회 AI-DIVE: TPACK-AI·AI-IBL 기반 다교과 빅데이터·예측 모델링 융합 수업의 교사별 지도안·PPT·활동지·수업 사진">
+<meta property="og:title" content="재난, 데이터로 읽다 — AI-DIVE 융합 수업 아카이브">
+<meta property="og:description" content="역사·화학·국어·정보·수학 7개 교과가 하나의 재난 데이터를 이어받는 16차시 수업">
+<meta property="og:image" content="img/open_2.jpg">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
-:root{--bg:#F7F9FB;--card:#fff;--navy:#14213D;--blue:#1F4E79;--lblue:#2E75B6;--sky:#E8F4FD;--orange:#F77F00;--orange-soft:#FFF3E4;--green:#1E8449;--green-soft:#D5F5E3;--purple:#6C3483;--purple-soft:#F0E6F6;--text:#1a1a2e;--sub:#55606E;--line:#DDE7F0}
+:root{--bg:#F7F9FB;--card:#fff;--navy:#14213D;--blue:#1F4E79;--lblue:#2E75B6;--sky:#E8F4FD;--orange:#F77F00;--orange-ink:#A84F00;--orange-soft:#FFF3E4;--green:#1E8449;--green-ink:#14663B;--green-soft:#D5F5E3;--purple:#6C3483;--purple-soft:#F0E6F6;--text:#1a1a2e;--sub:#4A5562;--line:#DDE7F0;
+--s1:#2E75B6;--s2:#1E8449;--s3:#6C3483;--s4:#C0392B;--s5:#A84F00}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{font-family:'Pretendard','Segoe UI','Malgun Gothic',sans-serif;background:var(--bg);color:var(--text);line-height:1.75;font-size:16px;word-break:keep-all}
-a{color:var(--lblue)}
-nav{position:sticky;top:0;z-index:50;background:var(--navy);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 22px;flex-wrap:wrap;box-shadow:0 2px 12px rgba(0,0,0,.18)}
-nav .logo{color:#FFD166;font-size:14px;font-weight:800;letter-spacing:.5px;text-decoration:none}
-nav .links{display:flex;flex-wrap:wrap;gap:6px}
-nav .links a{color:#C9DDF2;font-size:13px;text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.18)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{font-family:'Pretendard','Segoe UI','Malgun Gothic',sans-serif;background:var(--bg);color:var(--text);line-height:1.75;font-size:16px;word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--orange);outline-offset:3px;border-radius:6px}
+nav{position:sticky;top:0;z-index:50;background:var(--navy);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 22px;box-shadow:0 2px 12px rgba(0,0,0,.18)}
+nav .logo{color:#FFD166;font-size:14px;font-weight:800;text-decoration:none;white-space:nowrap}
+nav .links{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+nav .links a{color:#DCE8F5;font-size:13px;text-decoration:none;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.2);white-space:nowrap}
 nav .links a:hover{color:#fff;background:var(--orange);border-color:var(--orange)}
-section,.t-card{scroll-margin-top:80px}
-.hero{background:linear-gradient(135deg,#14213D 0%,#1F4E79 60%,#2E75B6 100%);color:#fff;text-align:center;padding:72px 22px 60px;position:relative;overflow:hidden}
-.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 15% 20%,rgba(255,209,102,.16),transparent 40%),radial-gradient(circle at 85% 80%,rgba(247,127,0,.18),transparent 45%)}
-.hero>*{position:relative}
-.badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:22px}
-.badge{font-size:12.5px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#E6F0FA}
-.badge.hot{background:rgba(247,127,0,.22);border-color:rgba(255,209,102,.55);color:#FFD166;font-weight:700}
-.hero h1{font-size:clamp(1.8em,5vw,2.9em);font-weight:900;line-height:1.25;margin-bottom:14px}
+section,.t-card,.t-item{scroll-margin-top:110px}
+/* hero */
+.hero{color:#fff;text-align:center;padding:84px 22px 64px;background:linear-gradient(rgba(20,33,61,.92),rgba(31,78,121,.82)),url(img/open_2.jpg) center/cover}
+.badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:20px}
+.badge{font-size:13px;padding:5px 13px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#F1F6FB}
+.badge.hot{background:rgba(247,127,0,.28);border-color:rgba(255,209,102,.6);color:#FFE29A;font-weight:700}
+.hero h1{font-size:clamp(2em,6vw,3.2em);font-weight:900;line-height:1.2;margin-bottom:14px}
 .hero h1 .hl{color:#FFD166}
-.hero .sub{font-size:clamp(.95em,2vw,1.12em);color:#C9DDF2;margin-bottom:8px}
-.hero .quote{font-size:.96em;color:#9FC1E4;font-style:italic}
-.meta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:32px}
-.meta div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:10px 16px;min-width:120px}
-.meta .l{font-size:12px;color:#8FB9E3}.meta .v{font-size:15px;font-weight:800}
+.hero .sub{font-size:clamp(.98em,2.2vw,1.15em);color:#E3EEF9;margin-bottom:8px}
+.hero .quote{font-size:1em;color:#C8DCF0}
+.meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:760px;margin:34px auto 0}
+.meta div{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:14px 8px}
+.meta .v{font-size:clamp(1.6rem,4.5vw,2.2rem);font-weight:900;color:#FFD166;line-height:1.1}
+.meta .l{font-size:13px;color:#E3EEF9;margin-top:4px}
 .cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:28px}
-.cta a{padding:11px 20px;border-radius:999px;font-weight:800;text-decoration:none;color:#fff;border:1.5px solid rgba(255,255,255,.5);font-size:14.5px}
-.cta a.main{background:var(--orange);border-color:var(--orange)}
-.cta a:hover{transform:translateY(-2px)}
+.cta a{padding:12px 22px;border-radius:999px;font-weight:800;text-decoration:none;color:#fff;border:1.5px solid rgba(255,255,255,.6);font-size:15px}
+.cta a.main{background:var(--orange);border-color:var(--orange);color:#1a1a2e}
+/* glance */
+.glance{max-width:1060px;margin:-34px auto 0;padding:0 22px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;position:relative}
+.glance a{background:#fff;border-radius:16px;padding:18px 18px 16px;box-shadow:0 8px 24px rgba(20,33,61,.12);text-decoration:none;color:var(--text);border-top:5px solid var(--orange)}
+.glance a:nth-child(2){border-top-color:var(--green)}.glance a:nth-child(3){border-top-color:var(--lblue)}
+.glance b{display:block;font-size:16px;color:var(--navy)}
+.glance span{font-size:14px;color:var(--sub);line-height:1.55;display:block;margin-top:4px}
+/* sections */
 .section{max-width:1060px;margin:0 auto;padding:64px 22px 8px}
 .stitle{display:flex;align-items:center;gap:12px;font-size:clamp(1.3em,3vw,1.65em);font-weight:900;color:var(--navy)}
 .stitle .num{flex:none;width:38px;height:38px;border-radius:10px;background:var(--navy);color:#FFD166;display:grid;place-items:center;font-size:.7em}
@@ -44,240 +57,319 @@ section,.t-card{scroll-margin-top:80px}
 .box.green{background:var(--green-soft);border-left-color:var(--green)}
 .box.purple{background:var(--purple-soft);border-left-color:var(--purple)}
 .box .bt{font-weight:800;color:var(--navy);margin-bottom:6px}
-.box p,.box li{font-size:.95em}
-.box ul{padding-left:18px}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
-.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:#D5EAF8;color:var(--blue);margin:2px 3px 2px 0;white-space:nowrap}
-.tag.o{background:var(--orange-soft);color:#C56000}.tag.g{background:var(--green-soft);color:#14663B}.tag.p{background:var(--purple-soft);color:var(--purple)}.tag.r{background:#FDE8E8;color:#C0392B}.tag.gr{background:#EAECEE;color:#566573}
-.flow{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0;align-items:stretch}
-.chip{flex:1 1 118px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;text-decoration:none;color:inherit;position:relative}
-.chip:hover{border-color:var(--orange);box-shadow:0 4px 12px rgba(20,33,61,.1)}
-.chip .no{font-size:11px;font-weight:800;color:var(--orange);letter-spacing:.5px}
-.chip .nm{font-size:14.5px;font-weight:800;color:var(--navy);margin:2px 0}
-.chip .mp{font-size:12.5px;color:var(--sub);line-height:1.45}
-.ibl{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0}
-.ibl div{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px;text-align:center}
-.ibl b{display:block;color:var(--orange);font-size:13px}.ibl span{font-weight:800;color:var(--navy);font-size:14px}.ibl small{display:block;color:var(--sub);font-size:12px;line-height:1.4;margin-top:4px}
-.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
-.stat .n{font-size:1.75em;font-weight:900;color:var(--blue);line-height:1.2}.stat .n small{font-size:.5em;color:var(--sub);font-weight:700}
-.stat .d{font-size:.86em;color:var(--sub);margin-top:4px}
+.box p,.box li{font-size:.95em}.box ul,.box ol{padding-left:20px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px}
+.tag{display:inline-block;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:#D5EAF8;color:var(--blue);margin:2px 3px 2px 0;white-space:nowrap}
+.tag.o{background:var(--orange-soft);color:var(--orange-ink)}.tag.g{background:var(--green-soft);color:var(--green-ink)}.tag.r{background:#FDE8E8;color:#A93226}
+/* model */
+.model{display:grid;grid-template-columns:150px 1fr;gap:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#fff;margin:18px 0}
+.model>div{padding:14px 16px;border-bottom:1px solid var(--line)}
+.model .h{background:var(--navy);color:#fff;font-weight:800;font-size:14.5px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.35}
+.model .h small{display:block;color:#C8DCF0;font-weight:600;font-size:12.5px}
+.model>div:nth-last-child(-n+2){border-bottom:0}
+.model .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
+.pill{padding:5px 11px;border-radius:999px;font-weight:700;font-size:13.5px;border:1.5px solid var(--line);background:#fff}
+.pill.s1{border-color:var(--s1);color:var(--s1)}.pill.s2{border-color:var(--s2);color:var(--s2)}.pill.s3{border-color:var(--s3);color:var(--s3)}.pill.s4{border-color:var(--s4);color:var(--s4)}.pill.s5{border-color:var(--s5);color:var(--s5)}
+.arrow{color:var(--sub);font-weight:900}
+/* pipeline */
+.pipe{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 30px;margin:22px 0 10px;counter-reset:d}
+.pipe .day{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;position:relative}
+.pipe .day+.day::before{content:'→';position:absolute;left:-24px;top:42%;font-size:22px;font-weight:900;color:var(--orange)}
+.pipe .dh{font-size:13px;font-weight:800;color:var(--sub);margin-bottom:8px}
+.stage{display:block;text-decoration:none;color:inherit;border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#FBFCFE;border:1.5px solid var(--line);border-top:5px solid var(--s1)}
+.stage:hover{box-shadow:0 4px 12px rgba(20,33,61,.12)}
+.stage.s2{border-top-color:var(--s2)}.stage.s3{border-top-color:var(--s3)}.stage.s4{border-top-color:var(--s4)}.stage.s5{border-top-color:var(--s5)}
+.stage .nm{font-weight:800;color:var(--navy);font-size:15px}
+.stage .nm small{font-weight:600;color:var(--sub);font-size:12.5px;margin-left:4px}
+.handoff{display:inline-block;margin-top:5px;background:var(--orange-soft);color:var(--orange-ink);font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 10px}
+.handoff.virt{background:#fff;border:1.5px dashed var(--sub);color:var(--sub)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--sub);margin:6px 0 4px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+/* tables */
+table.tt{width:100%;border-collapse:collapse;font-size:14px;background:#fff;border-radius:12px;overflow:hidden}
+table.tt th,table.tt td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+table.tt thead th{background:var(--navy);color:#fff;font-weight:700}
+table.tt tbody th{background:#F2F6FA;color:var(--navy);white-space:nowrap}
+.tbl{overflow-x:auto;margin:10px 0}
+/* mosaic */
+.mosaic{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:150px;gap:8px;margin:16px 0}
+.mosaic figure{position:relative;overflow:hidden;border-radius:12px;margin:0}
+.mosaic figure:first-child{grid-column:span 3;grid-row:span 2}
+.mosaic figure:nth-child(n+2){grid-column:span 3}
+.mosaic img{width:100%;height:100%;object-fit:cover;cursor:zoom-in;display:block}
+.mosaic figcaption{position:absolute;left:0;right:0;bottom:0;padding:18px 10px 7px;font-size:13px;font-weight:700;color:#fff;background:linear-gradient(transparent,rgba(10,16,30,.75))}
 /* teacher cards */
-.timeline{position:relative;margin:26px 0 10px}
-.timeline::before{content:'';position:absolute;left:27px;top:10px;bottom:10px;width:3px;background:linear-gradient(var(--lblue),var(--orange));border-radius:3px}
-.t-item{position:relative;padding:0 0 16px 70px}
-.t-dot{position:absolute;left:6px;top:14px;width:45px;height:45px;border-radius:50%;background:#fff;border:3px solid var(--lblue);display:grid;place-items:center;font-weight:900;color:var(--blue);font-size:12.5px;line-height:1.1;text-align:center}
-.t-item.fin .t-dot{border-color:var(--orange);color:var(--orange)}
-.t-card{background:#fff;border:1.5px solid #F4C28A;border-radius:14px;overflow:hidden;transition:box-shadow .2s}
-.t-card.open{border-color:var(--line);box-shadow:0 6px 18px rgba(20,33,61,.1)}
-.t-head{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;flex-wrap:wrap}
-.t-head:hover{background:#FFF7EC}
-.t-head .subj{flex:none;font-size:13px;font-weight:900;color:#fff;background:var(--navy);padding:4px 11px;border-radius:8px}
-.t-title{font-weight:800;font-size:15.5px;color:var(--navy);flex:1;min-width:220px}
-.t-title small{display:block;font-weight:600;color:var(--sub);font-size:12.5px}
-.t-arrow{font-size:13px;font-weight:700;color:#C56000;background:var(--orange-soft);padding:6px 13px;border-radius:999px;white-space:nowrap}
-.t-arrow::after{content:' ▼'}
-.t-card.open .t-arrow{color:var(--sub);background:#EFF3F8}
-.t-card.open .t-arrow::after{content:' ▲'}
-.t-body{display:none;padding:4px 20px 22px;border-top:1px dashed var(--line)}
-.t-card.open .t-body{display:block}
+.tools{display:flex;justify-content:flex-end;gap:8px;margin:-8px 0 8px}
+.tools button{font:inherit;font-size:13.5px;font-weight:700;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;color:var(--navy)}
+.t-item{margin-bottom:14px}
+details.t-card{background:#fff;border:1.5px solid var(--line);border-radius:16px;overflow:hidden}
+details.t-card[open]{border-color:#F4C28A;box-shadow:0 8px 22px rgba(20,33,61,.1)}
+summary.t-head{list-style:none;display:flex;align-items:center;gap:14px;padding:12px 16px;cursor:pointer}
+summary.t-head::-webkit-details-marker{display:none}
+summary.t-head:hover{background:#FFF7EC}
+.t-thumb{flex:none;width:88px;aspect-ratio:4/3;object-fit:cover;border-radius:10px}
+.t-main{flex:1;min-width:0}
+.t-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;font-weight:700;color:var(--sub)}
+.subj{font-size:13px;font-weight:900;color:#fff;background:var(--navy);padding:2px 10px;border-radius:7px}
+.t-title{font-weight:800;font-size:16px;color:var(--navy);line-height:1.45;margin-top:2px}
+.t-key{font-size:13.5px;color:var(--green-ink);font-weight:700;margin-top:2px}
+.t-arrow{flex:none;font-size:13px;font-weight:700;color:var(--orange-ink);background:var(--orange-soft);padding:6px 12px;border-radius:999px;white-space:nowrap}
+.t-arrow::after{content:' 펼치기 ▼'}
+details[open] .t-arrow{color:var(--sub);background:#EFF3F8}
+details[open] .t-arrow::after{content:' 접기 ▲'}
+.t-body{padding:4px 20px 22px;border-top:1px dashed var(--line)}
 .t-body h4{font-size:14.5px;color:var(--blue);margin:18px 0 8px;display:flex;align-items:center;gap:6px}
 .t-body h4::before{content:'';width:6px;height:16px;background:var(--orange);border-radius:3px}
 .qq{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .qq div{border-radius:10px;padding:10px 14px;font-size:14.5px}
 .qq .k{background:var(--sky)}.qq .d{background:var(--purple-soft)}
-.qq b{display:block;font-size:12px;color:var(--sub)}
+.qq b{display:block;font-size:12.5px;color:var(--sub)}
 .tp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.tp div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.55}
+.tp div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.8px;line-height:1.55}
 .tp b{display:block;font-size:12.5px;margin-bottom:2px}
-.tp .ck b{color:var(--blue)}.tp .pk b{color:var(--green)}.tp .tk b{color:var(--orange)}
-table.lp{width:100%;border-collapse:collapse;font-size:13.8px;margin-top:4px}
+.tp .ck b{color:var(--blue)}.tp .pk b{color:var(--green-ink)}.tp .tk b{color:var(--orange-ink)}
+.tp .all{grid-column:1/-1;background:#FBF8FF;border-color:#E2D3EE}.tp .all b{color:var(--purple)}
+table.lp{width:100%;border-collapse:collapse;font-size:14px}
 table.lp th,table.lp td{border:1px solid var(--line);padding:8px 10px;vertical-align:top;text-align:left}
-table.lp th{background:#F2F6FA;color:var(--navy);width:84px;white-space:nowrap}
+table.lp th{background:#F2F6FA;color:var(--navy);width:92px;white-space:nowrap}
 .pv{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pv div{border-radius:10px;padding:12px 14px;font-size:14px;border:1px solid var(--line);background:#FBFCFE}
 .pv .act{background:#F4FBF6;border-color:#BFE6CC}
 .pv b{display:block;font-size:12.5px;color:var(--sub);margin-bottom:3px}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
-.gal img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;cursor:zoom-in;background:#e9eef3}
+.gal figure{margin:0}
+.gal img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;cursor:zoom-in;background:#e9eef3;display:block}
+.gal figcaption{font-size:12.5px;color:var(--sub);margin-top:3px;line-height:1.4}
 .files{display:flex;flex-wrap:wrap;gap:8px}
-.files a,.files span{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;font-size:13.5px;font-weight:700;text-decoration:none;border:1.5px solid var(--line);background:#fff;color:var(--navy)}
+.files a{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;font-size:13.8px;font-weight:700;text-decoration:none;border:1.5px solid var(--line);background:#fff;color:var(--navy)}
 .files a:hover{border-color:var(--orange);background:var(--orange-soft)}
 .files a.web{background:var(--navy);color:#fff;border-color:var(--navy)}
-.files span{color:#98A2AE;border-style:dashed;font-weight:600}
-.out{display:inline-block;background:var(--green-soft);color:#14663B;font-weight:800;font-size:13.5px;border-radius:8px;padding:6px 12px;margin-top:6px}
-.fb{width:100%;border-collapse:separate;border-spacing:0 8px}
-.fb td{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 14px;vertical-align:top;font-size:14.3px}
-.fb td:first-child{border-left:5px solid var(--orange);border-radius:10px 0 0 10px;width:38%;color:var(--sub)}
-.fb td:last-child{border-right:1px solid var(--line);border-radius:0 10px 10px 0}
-.fb td b{color:var(--navy)}
-.quote2{background:#fff;border-radius:14px;border:1px solid var(--line);padding:16px 18px;font-size:15px}
-.quote2 .who{font-size:12.5px;color:var(--orange);font-weight:800;margin-bottom:4px}
-.award{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
-.award .ic{flex:none;width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#FFD166,#F77F00);display:grid;place-items:center;font-size:20px}
-.award b{color:var(--navy)}.award small{display:block;color:var(--sub)}
-.plan{display:grid;grid-template-columns:110px 1fr;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.note{font-size:13.5px;color:var(--sub);margin-top:8px;background:#F4F6F8;border-radius:8px;padding:7px 12px}
+.out{display:inline-block;background:var(--green-soft);color:var(--green-ink);font-weight:800;font-size:13.8px;border-radius:8px;padding:6px 12px;margin-top:8px}
+/* feedback */
+.fb{display:grid;gap:10px}
+.fb .r{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr);background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.fb .q{border-left:5px solid var(--orange);padding:12px 14px;font-size:14px;color:var(--sub);background:#FFFBF6}
+.fb .q b{display:block;color:var(--navy);font-size:14.5px}
+.fb .a{padding:12px 14px;font-size:14.3px}
+.st{display:inline-block;font-size:12px;font-weight:800;border-radius:6px;padding:1px 8px;margin-right:4px}
+.st.done{background:var(--green-soft);color:var(--green-ink)}.st.ing{background:var(--orange-soft);color:var(--orange-ink)}
+/* effect */
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+.stat .n{font-size:1.75em;font-weight:900;color:var(--blue);line-height:1.2}.stat .n small{font-size:.5em;color:var(--sub);font-weight:700}
+.stat .d{font-size:.88em;color:var(--sub);margin-top:4px}
+.pending{display:inline-block;background:#FDE8E8;color:#A93226;font-weight:800;font-size:13px;border-radius:999px;padding:3px 12px;margin-left:6px;vertical-align:middle}
+.quote2{background:#fff;border-radius:14px;border:1px solid var(--line);padding:18px 20px;font-size:17px;font-weight:700;color:var(--navy);line-height:1.6}
+.quote2 .who{font-size:13px;color:var(--orange-ink);font-weight:800;margin-bottom:4px}
+details.gloss{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-top:14px}
+details.gloss summary{font-weight:800;color:var(--navy);cursor:pointer}
+details.gloss dl{display:grid;grid-template-columns:150px 1fr;gap:6px 14px;margin-top:10px;font-size:14px}
+details.gloss dt{font-weight:800;color:var(--blue)}
+.plan{display:grid;grid-template-columns:120px 1fr;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
 .plan div{padding:10px 14px;border-bottom:1px solid var(--line);font-size:14.3px}
 .plan .w{background:#F2F6FA;font-weight:800;color:var(--navy)}
 .plan div:nth-last-child(-n+2){border-bottom:0}
-footer{margin-top:70px;background:var(--navy);color:#9FC1E4;text-align:center;padding:30px 22px;font-size:13.5px}
+.award{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px}
+.award b{color:var(--navy)}
+footer{margin-top:70px;background:var(--navy);color:#C8DCF0;text-align:center;padding:30px 22px;font-size:13.5px}
 footer b{color:#FFD166}
-#lb{position:fixed;inset:0;background:rgba(10,16,30,.9);display:none;align-items:center;justify-content:center;z-index:99;padding:20px;cursor:zoom-out}
-#lb.on{display:flex}#lb img{max-width:100%;max-height:88vh;border-radius:10px}
-#lb p{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:#fff;font-size:14px}
-@media(max-width:760px){.ibl{grid-template-columns:1fr 1fr}.qq,.tp,.pv{grid-template-columns:1fr}.lead{margin-left:0}.t-item{padding-left:0}.timeline::before,.t-dot{display:none}.fb td:first-child{width:auto}.fb tr{display:grid}.fb td{border-radius:10px!important;border:1px solid var(--line)!important}.fb td:first-child{border-left:5px solid var(--orange)!important}}
-@media print{nav,.cta,#lb{display:none!important}.t-body{display:block!important}.hero{padding:24px}}
+#lb{position:fixed;inset:0;background:rgba(10,16,30,.92);display:none;align-items:center;justify-content:center;z-index:99;padding:20px}
+#lb.on{display:flex}#lb img{max-width:100%;max-height:84vh;border-radius:10px}
+#lb p{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#fff;font-size:14.5px;padding:0 60px}
+#lb button{position:absolute;background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:999px;width:46px;height:46px;font-size:22px;cursor:pointer}
+#lb .x{top:16px;right:16px}#lb .pv1{left:12px;top:50%}#lb .nx{right:12px;top:50%}
+@media(max-width:860px){.pipe{grid-template-columns:1fr 1fr}.pipe .day:nth-child(3)::before{display:none}}
+@media(max-width:760px){
+ nav{padding:8px 12px;flex-wrap:wrap}nav .links{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:100%;justify-content:flex-start}nav .links::-webkit-scrollbar{display:none}nav .links a{padding:9px 14px}
+ .meta{grid-template-columns:1fr 1fr}.glance{grid-template-columns:1fr;margin-top:-24px}
+ .pipe{grid-template-columns:1fr}.pipe .day+.day::before{content:'↓';left:50%;top:-26px;transform:translateX(-50%)}.pipe .day:nth-child(3)::before{display:block}
+ .lead{margin-left:0}.qq,.tp,.pv,.fb .r,.model{grid-template-columns:1fr}.model .h{padding:10px 14px}
+ .mosaic{grid-template-columns:1fr 1fr;grid-auto-rows:120px}.mosaic figure:first-child{grid-column:span 2;grid-row:span 2}.mosaic figure:nth-child(n+2){grid-column:span 1}
+ .gal{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:80%;overflow-x:auto;scroll-snap-type:x mandatory}.gal figure{scroll-snap-align:start}
+ .t-thumb{width:64px}.t-arrow::after{content:' ▼'}details[open] .t-arrow::after{content:' ▲'}
+ details.gloss dl{grid-template-columns:1fr}.plan{grid-template-columns:1fr}.plan .w{border-bottom:0;padding-bottom:0}
+}
+@media print{nav,.cta,.tools,#lb,.glance{display:none!important}.hero{padding:24px;background:var(--navy)}details.t-card{break-inside:avoid}}
 </style>
 </head>
 <body>
-<nav>
+<nav aria-label="페이지 목차">
   <a class="logo" href="#top">AI-DIVE · 재난, 데이터로 읽다</a>
   <div class="links">
-    <a href="#overview">연구 개요</a><a href="#pipeline">파이프라인</a><a href="#lessons">교사별 수업</a><a href="#feedback">점검의견 반영</a><a href="#effect">효과 검증</a><a href="#growth">성장·확산</a><a href="#plan">향후 계획</a><a href="../">자료실</a>
+    <a href="#overview">연구 모형</a><a href="#pipeline">파이프라인</a><a href="#lessons">교사별 수업</a><a href="#feedback">점검의견 반영</a><a href="#effect">효과 검증</a><a href="#growth">함께 애쓴 과정</a><a href="#plan">향후 계획</a><a href="../">자료실</a>
   </div>
 </nav>
 
 <header class="hero" id="top">
-  <div class="badges">
-    <span class="badge hot">2026 AI·융합교육 교사연구회</span><span class="badge">연구 분야 · AI 연구</span><span class="badge">대전대신고등학교</span><span class="badge">한국과학창의재단</span>
-  </div>
+  <div class="badges"><span class="badge hot">2026 AI·융합교육 교사연구회 · AI 연구</span><span class="badge">대전대신고등학교 AI-DIVE</span></div>
   <h1>재난, <span class="hl">데이터로 읽다</span></h1>
   <p class="sub">TPACK-AI·AI-IBL 기반 다교과 빅데이터·예측 모델링 융합 수업 모형 개발 및 효과 검증</p>
-  <p class="quote">"앞 교과의 산출물이 다음 교과의 입력이 된다" — 역사에서 시작해 경사하강법 예측 모델로 끝나는 7개 교과 파이프라인</p>
+  <p class="quote">역사에서 시작해 경사하강법 예측 모델로 끝나는, 일곱 교과가 이어 가는 하나의 탐구</p>
   <div class="meta">
-    <div><div class="l">참여 교과</div><div class="v">7개 교과 · 교사 7명</div></div>
-    <div><div class="l">수업</div><div class="v">16차시 · 방과 후 4일</div></div>
-    <div><div class="l">기간</div><div class="v">2026. 11. 9.~13.</div></div>
-    <div><div class="l">학생</div><div class="v">1·2학년 40명 · 20모둠</div></div>
+    <div><div class="v">7</div><div class="l">교과 · 교사</div></div>
+    <div><div class="v">16</div><div class="l">차시 · 방과 후 4일</div></div>
+    <div><div class="v">40</div><div class="l">명 · 1·2학년</div></div>
+    <div><div class="v">20</div><div class="l">모둠 · 2인 1조</div></div>
   </div>
-  <div class="cta">
-    <a class="main" href="#lessons">교사별 수업 펼쳐 보기</a>
-    <a href="../gradient-expedition/">기울기 원정대 게임</a>
-    <a href="../gradient-descent/">경사하강법 탐구실</a>
-  </div>
+  <div class="cta"><a class="main" href="#lessons">교사별 수업 보기</a><a href="../gradient-expedition/">기울기 원정대 게임</a><a href="../gradient-descent/">경사하강법 탐구실</a></div>
 </header>
+
+<div class="glance" aria-label="한눈에 보기">
+  <a href="#pipeline"><b>① 7개 교과 파이프라인</b><span>앞 교과의 산출물이 다음 교과의 재료가 되는 4일 16차시 설계</span></a>
+  <a href="#feedback"><b>② 중간점검 의견 6건 반영</b><span>화학 차시 전진 배치, 상관·인과 추가, 설문과 수행자료 분리</span></a>
+  <a href="#effect"><b>③ 효과 검증 설계</b><span>이질 통제집단 사전·사후, ANCOVA, 3영역 루브릭</span></a>
+</div>
 
 <!-- 1 -->
 <section class="section" id="overview">
-  <h2 class="stitle"><span class="num">01</span>연구 개요</h2>
+  <h2 class="stitle"><span class="num">01</span>연구 모형 — 교사의 설계와 학생의 탐구를 겹치다</h2>
   <p class="lead">교과별로 끊겨 있던 배움을 하나의 사회 문제 해결 과정으로 잇는다.</p>
+  <div class="model" role="table" aria-label="TPACK-AI와 AI-IBL 결합 모형">
+    <div class="h" role="rowheader">교사 층<small>TPACK-AI 설계</small></div>
+    <div class="row" role="cell"><span class="pill">CK 교과 내용</span><span class="arrow">+</span><span class="pill">PK 교수법</span><span class="arrow">+</span><span class="pill">TK AI 도구</span><span class="arrow">→</span><span class="pill" style="border-color:var(--purple);color:var(--purple)">TPACK: 이 차시에서 이 도구로 이 개념을 탐구하게 한다</span></div>
+    <div class="h" role="rowheader">연결 고리<small>파이프라인</small></div>
+    <div class="row" role="cell">교사 7명이 한 차시씩 설계하고, 각 차시의 <b>산출물</b>(연표 → 설계서 → 키워드 → 정제 데이터 → 센서 자료 → 결론 카드 → 예측 모델)이 다음 차시의 <b>입력</b>이 된다.</div>
+    <div class="h" role="rowheader">학생 층<small>AI-IBL 탐구</small></div>
+    <div class="row" role="cell"><span class="pill s1">① 문제 파악</span><span class="arrow">→</span><span class="pill s2">② 탐색·검증</span><span class="arrow">→</span><span class="pill s3">③ 분석·구조화</span><span class="arrow">→</span><span class="pill s4">④ 산출·공유</span><span class="arrow">→</span><span class="pill s5">⑤ 성찰·확장</span></div>
+  </div>
   <div class="grid2">
-    <div class="box"><div class="bt">왜 이 연구인가</div><ul>
-      <li>2022 개정 교육과정은 교과 간 연계·통합을 강조하나 현장은 여전히 교과별로 분절</li>
-      <li>TPACK-AI는 교사의 설계 역량을 설명하지만 학생 탐구 과정 설계에는 한계 → AI-IBL과 결합</li>
-      <li>사회적 재난은 텍스트·수치 데이터가 함께 있는 복합 문제라 다교과 융합 맥락에 적합</li>
-    </ul></div>
     <div class="box orange"><div class="bt">연구 문제</div><ul>
       <li><b>RQ1</b> TPACK-AI × AI-IBL 다교과 파이프라인 수업은 학생의 AI·데이터 리터러시와 수학적 모델링 역량을 높이는가?</li>
       <li><b>RQ2</b> 공동 설계·실행 과정에서 교사의 TPACK-AI 역량과 AI 융합 교수효능감은 어떻게 변하는가?</li>
-      <li><b>RQ3</b> 비전공(역사·국어·정보) 교사의 AI 도구 효능감 변화는 전공 교사와 어떻게 다른가?</li>
+      <li><b>RQ3</b> 비전공(역사·국어·정보) 교사의 AI 도구 효능감 변화는 수학·과학 교사와 어떻게 다른가?</li>
     </ul></div>
+    <div class="box"><div class="bt">설계 원리 세 가지</div><ol>
+      <li><b>이어받기</b> — 앞 교과의 산출물을 다음 교과의 입력으로 쓴다.</li>
+      <li><b>두 질문</b> — 핵심 질문은 탐구 방향을, 정답 없는 발산 질문은 AI·데이터를 비판적으로 보게 한다.</li>
+      <li><b>검산 후 신뢰</b> — AI가 낸 결과는 손계산·원문·다른 기준으로 확인한 뒤 쓴다.</li>
+    </ol></div>
   </div>
-  <div class="grid2">
-    <div class="box purple"><div class="bt">TPACK-AI · 교사의 설계 원리</div><p>교과 내용(<b>CK</b>)·교수법(<b>PK</b>)·AI 도구(<b>TK</b>)를 한 차시 안에서 결합한다. 각 교사 카드에 차시별 CK·PK·TK를 적었다.</p></div>
-    <div class="box green"><div class="bt">AI-IBL · 학생의 탐구 구조</div><p>AI를 지적 파트너로 삼아 질문 설정 → 검증 → 구조화 → 공유 → 성찰로 나아간다. 7개 교과가 다섯 단계를 나눠 맡는다.</p></div>
-  </div>
-  <div class="ibl">
-    <div><b>①</b><span>문제 파악</span><small>역사 · 화학</small></div>
-    <div><b>②</b><span>탐색·검증</span><small>국어 · 정보</small></div>
-    <div><b>③</b><span>분석·구조화</span><small>수학B · 수학A</small></div>
-    <div><b>④</b><span>산출·공유</span><small>수학C · 통합 발표</small></div>
-    <div><b>⑤</b><span>성찰·확장</span><small>수학C · 통합 발표</small></div>
-  </div>
+  <details class="gloss"><summary>처음 보는 용어 풀이 (12개)</summary>
+    <dl>
+      <dt>TPACK-AI</dt><dd>교과 내용(CK)·교수법(PK)·기술(TK)을 한 수업 안에서 엮는 교사 지식 틀을 AI 도구에 맞춘 것</dd>
+      <dt>AI-IBL</dt><dd>AI를 함께 생각하는 도구로 쓰며 학생이 질문하고 검증하는 탐구 학습</dd>
+      <dt>빅카인즈</dt><dd>한국언론진흥재단의 뉴스 빅데이터 분석 서비스. 키워드 트렌드·연관어를 보여 준다</dd>
+      <dt>Orange3</dt><dd>코딩 없이 블록을 이어 데이터를 정제·분석하는 프로그램</dd>
+      <dt>TF-IDF</dt><dd>한 문서에 자주 나오지만 다른 문서엔 드문 단어에 높은 점수를 주는 계산법</dd>
+      <dt>상관과 인과</dt><dd>함께 움직인다고 해서 원인이라고 할 수는 없다는 구분</dd>
+      <dt>퍼지집합</dt><dd>'밝다/어둡다'처럼 경계가 애매한 판단을 0과 1 사이 정도로 나타내는 방법</dd>
+      <dt>손실함수(MSE)</dt><dd>예측이 얼마나 틀렸는지를 오차 제곱의 평균 하나로 나타낸 값</dd>
+      <dt>경사하강법</dt><dd>손실이 줄어드는 방향(기울기의 반대)으로 조금씩 움직이며 최적값을 찾는 방법</dd>
+      <dt>R²(결정계수)</dt><dd>모델이 자료의 흩어짐을 얼마나 설명하는지(설명력)를 0~1로 나타낸 값</dd>
+      <dt>ANCOVA</dt><dd>사전 점수 차이를 보정한 뒤 두 집단의 사후 점수를 비교하는 통계 방법</dd>
+      <dt>Cohen's d</dt><dd>두 집단 차이가 얼마나 큰지 나타내는 효과 크기</dd>
+    </dl>
+  </details>
 </section>
 
 <!-- 2 -->
 <section class="section" id="pipeline">
   <h2 class="stitle"><span class="num">02</span>7개 교과가 잇는 16차시 파이프라인</h2>
-  <p class="lead">칩을 누르면 해당 교사의 수업 카드로 이동합니다. 화살표 아래는 다음 교과로 넘기는 산출물입니다.</p>
-  <div class="flow">
-    <a class="chip" href="#history"><div class="no">1일차 · 역사</div><div class="nm">최장문</div><div class="mp">재난 연표·원인 범주표</div></a>
-    <a class="chip" href="#chem"><div class="no">1일차 · 화학</div><div class="nm">임대호</div><div class="mp">모둠 탐구 설계서</div></a>
-    <a class="chip" href="#korean"><div class="no">2일차 · 국어</div><div class="nm">이선복</div><div class="mp">핵심 키워드·탐구 질문</div></a>
-    <a class="chip" href="#info"><div class="no">2일차 · 정보</div><div class="nm">김선규</div><div class="mp">정제 데이터셋</div></a>
-    <a class="chip" href="#mathb"><div class="no">3일차 · 수학B</div><div class="nm">김세환</div><div class="mp">센서 실측 1차 자료</div></a>
-    <a class="chip" href="#matha"><div class="no">3일차 · 수학A</div><div class="nm">신형철</div><div class="mp">핵심 변수·결론 카드</div></a>
-    <a class="chip" href="#mathc"><div class="no">4일차 · 수학C</div><div class="nm">하진수</div><div class="mp">예측 모델·행동 제안</div></a>
-    <a class="chip" href="#final" style="border-color:var(--orange)"><div class="no">4일차 · 통합</div><div class="nm">대응방안 발표</div><div class="mp">포스터·시뮬레이션</div></a>
-  </div>
-  <div class="box orange"><div class="bt">설계 원리</div><ul>
-    <li><b>파이프라인</b> — 앞 교과의 산출물이 다음 교과의 입력 자료가 된다.</li>
-    <li><b>핵심 질문 + 발산 질문</b> — 핵심 질문은 탐구 방향, 정답 없는 발산 질문은 AI·데이터를 비판적으로 보게 한다.</li>
-    <li><b>BIE PBL 8대 요소</b> — 학생 선택권, 동료 비평, 성찰을 각 차시 정리 단계에 둔다.</li>
-  </ul></div>
-  <div class="gal" style="margin-top:14px">
-    <img src="img/open_1.jpg" alt="11월 6일 프로젝트 안내 — 연구회 교사 소개">
-    <img src="img/open_2.jpg" alt="11월 6일 프로젝트 안내 — 전체 학생 오리엔테이션">
+  <p class="lead">칸을 누르면 해당 교사의 수업 카드가 펼쳐집니다. 주황 꼬리표는 다음 교과로 넘긴 산출물입니다.</p>
+  <div class="legend"><span><i style="background:var(--s1)"></i>① 문제 파악</span><span><i style="background:var(--s2)"></i>② 탐색·검증</span><span><i style="background:var(--s3)"></i>③ 분석·구조화</span><span><i style="background:var(--s4)"></i>④ 산출·공유</span><span><i style="background:var(--s5)"></i>⑤ 성찰·확장</span><span><i style="border:1.5px dashed var(--sub)"></i>교사가 준비한 가상 자료로 연결</span></div>
+  <ol class="pipe">
+    <li class="day"><div class="dh">1일차 · 11. 9.(월)</div>
+      <a class="stage s1" href="#history"><div class="nm">역사<small>최장문</small></div><span class="handoff">재난 연표·원인 범주표</span></a>
+      <a class="stage s1" href="#chem"><div class="nm">화학<small>임대호</small></div><span class="handoff">모둠 탐구 설계서</span></a></li>
+    <li class="day"><div class="dh">2일차 · 11. 10.(화)</div>
+      <a class="stage s2" href="#korean"><div class="nm">국어<small>이선복</small></div><span class="handoff">핵심 키워드·탐구 질문</span></a>
+      <a class="stage s2" href="#info"><div class="nm">정보<small>김선규</small></div><span class="handoff">정제 데이터셋</span></a></li>
+    <li class="day"><div class="dh">3일차 · 11. 12.(목)</div>
+      <a class="stage s3" href="#mathb"><div class="nm">수학B<small>김세환</small></div><span class="handoff">센서 실측 1차 자료</span></a>
+      <a class="stage s3" href="#matha"><div class="nm">수학A<small>신형철</small></div><span class="handoff">핵심 변수·결론 카드</span></a></li>
+    <li class="day"><div class="dh">4일차 · 11. 13.(금)</div>
+      <a class="stage s4" href="#mathc"><div class="nm">수학C<small>하진수</small></div><span class="handoff virt">+ 가상 침식 센서 자료</span> <span class="handoff">예측 모델·행동 제안</span></a>
+      <a class="stage s5" href="#final"><div class="nm">통합 발표<small>전원</small></div><span class="handoff">대응방안 포스터</span></a></li>
+  </ol>
+  <h3 style="margin:26px 0 6px;color:var(--navy);font-size:1.1em">운영 시간표</h3>
+  <div class="tbl"><table class="tt">
+    <thead><tr><th>일차</th><th>날짜</th><th>시간</th><th>전반 2차시</th><th>후반 2차시</th><th>다룬 재난 맥락</th></tr></thead>
+    <tbody>
+      <tr><th>안내</th><td>11. 6.(금)</td><td>점심 이후</td><td colspan="2">프로젝트 안내 · 연구회 교사 소개 · 모둠 편성</td><td>—</td></tr>
+      <tr><th>1일차</th><td>11. 9.(월)</td><td>16:50~21:00</td><td>역사 · 최장문</td><td>화학 · 임대호</td><td>하천 범람·유등교</td></tr>
+      <tr><th>2일차</th><td>11. 10.(화)</td><td>16:50~21:00</td><td>국어 · 이선복</td><td>정보 · 김선규</td><td>화재 보도·화재 통계</td></tr>
+      <tr><th>3일차</th><td>11. 12.(목)</td><td>16:50~21:00</td><td>수학B · 김세환</td><td>수학A · 신형철</td><td>센서 판단·재난 텍스트</td></tr>
+      <tr><th>4일차</th><td>11. 13.(금)</td><td>16:50~21:00</td><td>수학C · 하진수</td><td>통합 발표 · 전원</td><td>구조물 침식 → 모둠별 선택</td></tr>
+    </tbody></table></div>
+  <p class="note">하루 4차시, 교과당 2차시로 운영했습니다. 일차마다 재난 맥락이 달라진 것은 1차 적용의 한계로 보고, 2차 적용에서는 재난 하나와 데이터셋 하나로 끝까지 이어 가도록 고칩니다.</p>
+  <h3 style="margin:26px 0 6px;color:var(--navy);font-size:1.1em">수업 현장</h3>
+  <div class="mosaic">
+    <figure><img src="img/open_2.jpg" alt="11월 6일 프로젝트 안내 — 연구회 교사 7명이 학생 앞에 섰다"><figcaption>프로젝트 안내 · 교사 7명 소개</figcaption></figure>
+    <figure><img src="img/history_1.jpg" alt="역사 — 1904년 대전역 사진으로 여는 수업"><figcaption>1일차 역사 · 1904년 대전역</figcaption></figure>
+    <figure><img src="img/korean_1.jpg" alt="국어 — AI 튜터와 기사 읽기"><figcaption>2일차 국어 · AI 필터와 기사 읽기</figcaption></figure>
+    <figure><img src="img/mathb_1.jpg" alt="수학B — 회로에서 센서로, MATLAB 안내"><figcaption>3일차 수학B · 회로 → 센서</figcaption></figure>
+    <figure><img src="img/mathc_1.jpg" alt="수학C — k-NN을 손으로 만들고 스마트 화분을 움직이게"><figcaption>4일차 수학C · k-NN 화분</figcaption></figure>
   </div>
 </section>
 
 <!-- 3 -->
 <section class="section" id="lessons">
   <h2 class="stitle"><span class="num">03</span>교사별 수업 — 계획서와 실제 수업</h2>
-  <p class="lead">카드마다 ① 핵심·발산 질문 ② TPACK-AI ③ 수업 지도안(약안) ④ 계획서 대비 실천 ⑤ 수업 사진 ⑥ 수업 자료(지도안·PPT·활동지)를 담았습니다.</p>
-
-  <div class="timeline">
+  <p class="lead">카드마다 핵심·발산 질문, TPACK-AI, 수업 지도안(약안)과 준비물, 계획 대비 실천, 수업 사진, 수업 자료를 담았습니다.</p>
+  <div class="tools"><button type="button" id="openAll">모두 펼치기</button><button type="button" id="closeAll">모두 접기</button></div>
 
   <!-- 역사 -->
-  <div class="t-item" id="history"><div class="t-dot">1일<br>차</div>
-  <div class="t-card"><div class="t-head"><span class="subj">역사</span><div class="t-title">재난은 왜 반복되는가 — 문명과 하천, 그리고 우리 지역<small>최장문 · AI-IBL ① 문제 파악 · 세계사·한국사2</small></div><span class="t-arrow">펼치기</span></div>
+  <div class="t-item" id="history"><details class="t-card"><summary class="t-head"><img class="t-thumb" src="img/history_1.jpg" alt=""><div class="t-main"><div class="t-top"><span class="subj">역사</span>1일차 · 최장문 · <span class="tag">① 문제 파악</span></div><div class="t-title">재난은 왜 반복되는가 — 문명과 하천, 그리고 우리 지역</div><div class="t-key">경신대기근 · 지구 평균기온 1℃ 하강 · 유등교</div></div><span class="t-arrow"></span></summary>
   <div class="t-body">
     <h4>핵심 질문 · 발산 질문</h4>
     <div class="qq"><div class="k"><b>핵심 질문</b>재난은 왜 반복되는가?</div><div class="d"><b>발산 질문(정답 없음)</b>기술은 재난을 줄이는가, 키우는가?</div></div>
     <h4>TPACK-AI</h4>
-    <div class="tp"><div class="ck"><b>CK 내용</b>문명 형성과 생태환경, 재난 원인의 3범주(자연·기술·제도)</div><div class="pk"><b>PK 교수법</b>모둠 조사·갤러리 워크, 명제 비교 토론, 논증적 탐구 리포트</div><div class="tk"><b>TK 기술</b>생성형 AI로 지역 하천 범람 자료 탐색, 유등교의 역사성을 담은 이미지 제작</div></div>
-    <h4>수업 지도안(약안)</h4>
+    <div class="tp"><div class="ck"><b>CK 내용</b>문명 형성과 생태환경, 재난 원인의 3범주(자연·기술·제도)</div><div class="pk"><b>PK 교수법</b>모둠 조사, 명제 비교 토론, 논증적 탐구 리포트</div><div class="tk"><b>TK 기술</b>생성형 AI로 지역 하천 자료 탐색, 유등교 이미지 제작</div><div class="all"><b>TPACK 통합</b>생성형 AI로 과거 유등교를 재구성하며, AI가 만든 이미지가 사료인지 해석인지를 따져 보게 한다.</div></div>
+    <h4>수업 지도안(약안) · 2차시</h4>
     <table class="lp">
       <tr><th>학습 목표</th><td>기후변화와 재난의 역사를 지역 하천(갑천·유등천) 사례와 연결해, 재난 원인을 자연·기술·제도의 범주로 설명한다.</td></tr>
       <tr><th>성취기준</th><td>[12세사01-01] 생태환경과 문명 형성 · [10한사2-02-04] 산업화가 사회·환경에 미친 영향 · [12세사04-03] 현대 세계의 과제 해결 노력</td></tr>
       <tr><th>도입</th><td>1904년 대전역·갑천 사진으로 "이집트는 나일강의 선물, 대전은 갑천의 선물" 명제 제시</td></tr>
       <tr><th>전개</th><td>경신대기근(1670~71)과 지구 평균기온 1℃ 하강 → 정림동 홍수·유등교 사례 → 생성형 AI로 유등교의 역사성을 담은 이미지 제작</td></tr>
-      <tr><th>정리</th><td>지역 하천 재난 연표·원인 범주표 작성, 다음 차시(화학)의 탐구 질문 후보로 넘김</td></tr>
-      <tr><th>평가</th><td>논증적 탐구 리포트, 재난 연표·원인 범주표 산출물, 모둠 발표 관찰(지식·과정·태도 3영역)</td></tr>
+      <tr><th>정리</th><td>지역 하천 재난 연표·원인 범주표 작성, 화학 차시의 탐구 질문 후보로 넘김</td></tr>
+      <tr><th>평가</th><td>논증적 탐구 리포트, 연표·원인 범주표(3영역 루브릭), 모둠 발표 관찰</td></tr>
+      <tr><th>준비물</th><td>학생 노트북, 생성형 AI 이미지 도구(교사 계정 시연), 지역 하천 사진 자료</td></tr>
     </table>
     <h4>계획서 대비 실천</h4>
-    <div class="pv"><div><b>계획(중간보고서)</b>4대 문명과 하천 → 생성형 AI로 지역 하천 범람 데이터 수집 → 연표·원인 범주표</div><div class="act"><b>실제 수업 <span class="tag g">계획대로 + 심화</span></b>경신대기근·기온 하강이라는 기후사 사례를 더하고, 유등교를 AI 이미지로 재구성하는 활동으로 확장</div></div>
+    <div class="pv"><div><b>계획(중간보고서)</b>4대 문명과 하천 → 생성형 AI로 지역 하천 범람 데이터 수집 → 연표·원인 범주표</div><div class="act"><b>실제 수업 <span class="tag g">계획대로 + 심화</span></b>경신대기근·기온 하강이라는 기후사 사례를 더하고, 유등교를 AI 이미지로 재구성하는 활동으로 넓혔다.</div></div>
     <span class="out">산출 ▸ 재난 연표·원인 범주표 → 화학 탐구 질문</span>
-    <h4>수업 사진 (11. 9.)</h4>
-    <div class="gal"><img src="img/history_1.jpg" alt="역사 — 1904년 대전역 사진으로 여는 수업"><img src="img/history_2.jpg" alt="역사 — 유등교와 지역 하천"><img src="img/history_3.jpg" alt="역사 — 하천 범람 사례 설명"></div>
+    <h4>수업 사진 · 11. 9.</h4>
+    <div class="gal"><figure><img src="img/history_1.jpg" alt="역사 — 1904년 대전역 사진으로 여는 수업" loading="lazy"><figcaption>1904년 대전역 사진으로 연 도입</figcaption></figure><figure><img src="img/history_2.jpg" alt="역사 — 유등교와 지역 하천" loading="lazy"><figcaption>유등교와 지역 하천</figcaption></figure><figure><img src="img/history_3.jpg" alt="역사 — 하천 범람 사례 설명" loading="lazy"><figcaption>하천 범람 사례</figcaption></figure></div>
     <h4>수업 자료</h4>
-    <div class="files"><a href="../materials/teachers/history/역사_기후재난과 하천 범람_최장문.pdf">📕 수업 PPT(PDF) · 기후재난과 하천 범람</a><span>📄 지도안 원본 · 수합 예정</span><span>📝 학생 활동지 · 수합 예정</span></div>
-  </div></div></div>
+    <div class="files"><a href="../materials/teachers/history/역사_기후재난과 하천 범람_최장문.pdf">📕 수업 PPT(PDF) · 기후재난과 하천 범람</a></div>
+    <p class="note">지도안 원본과 학생 활동지는 2차 적용(12월) 뒤 함께 공개합니다.</p>
+  </div></details></div>
 
   <!-- 화학 -->
-  <div class="t-item" id="chem"><div class="t-dot">1일<br>차</div>
-  <div class="t-card"><div class="t-head"><span class="subj">화학</span><div class="t-title">재난을 데이터로 읽다 ② — 검증 가능한 탐구 설계<small>임대호 · AI-IBL ① 탐구 설계 · 물질과 에너지·화학 반응의 세계</small></div><span class="t-arrow">펼치기</span></div>
+  <div class="t-item" id="chem"><details class="t-card"><summary class="t-head"><img class="t-thumb" src="img/chem_1.jpg" alt=""><div class="t-main"><div class="t-top"><span class="subj">화학</span>1일차 · 임대호 · <span class="tag">① 문제 파악</span></div><div class="t-title">검증 가능한 질문은 어떻게 만들까 — 탐구 설계와 변인</div><div class="t-key">연역적 탐구 7단계 · 독립·종속·통제 변인 · 유등교 부등침하</div></div><span class="t-arrow"></span></summary>
   <div class="t-body">
     <h4>핵심 질문 · 발산 질문</h4>
     <div class="qq"><div class="k"><b>핵심 질문</b>검증 가능한 질문은 어떻게 만들까?</div><div class="d"><b>발산 질문(정답 없음)</b>과학자마다 결론이 다르면 무엇을 믿을까?</div></div>
     <h4>TPACK-AI</h4>
-    <div class="tp"><div class="ck"><b>CK 내용</b>연역적 탐구 7단계, 가설과 독립·종속·통제 변인, 1차·2차 자료, 상관과 인과, 하천 범람·구조물 붕괴의 화학적 원인</div><div class="pk"><b>PK 교수법</b>질문과 근거 중심 연역적 탐구, 모둠 탐구 설계서, 연구 윤리 3약속</div><div class="tk"><b>TK 기술</b>공개 데이터와 직접 잰 자료를 함께 쓰는 자료 탐색, 생성형 AI 활용 근거 점검</div></div>
-    <h4>수업 지도안(약안)</h4>
+    <div class="tp"><div class="ck"><b>CK 내용</b>연역적 탐구, 가설과 독립·종속·통제 변인, 1차·2차 자료, 상관과 인과, 하천 범람·붕괴의 화학적 원인</div><div class="pk"><b>PK 교수법</b>질문과 근거 중심 연역적 탐구, 모둠 탐구 설계서, 연구 윤리 3약속</div><div class="tk"><b>TK 기술</b>직접 잰 자료와 공개 데이터를 함께 쓰는 자료 탐색</div><div class="all"><b>TPACK 통합</b>텍스트에서 나온 사회적 단어를 측정 가능한 과학 변인으로 바꾸는 기준을 먼저 세운다 — 뒤 차시 모델의 변수 선정 기준이 된다.</div></div>
+    <h4>수업 지도안(약안) · 2차시</h4>
     <table class="lp">
-      <tr><th>학습 목표</th><td>재난 사례에서 검증 가능한 탐구 질문을 세우고, 가설을 변인(독립·종속·통제)으로 바꿔 모둠 탐구 설계서를 작성한다.</td></tr>
+      <tr><th>학습 목표</th><td>재난 사례에서 검증 가능한 탐구 질문을 세우고, 가설을 변인(독립·종속·통제)으로 바꿔 모둠 탐구 설계서를 쓴다.</td></tr>
       <tr><th>성취기준</th><td>[12물에03-02] 화학 반응의 자발성 · [12화세01-03] 이온화 상수와 pH · [12화세02-02] 금속 부식 메커니즘 · (연계) [12인수03-02] 경향성 예측</td></tr>
-      <tr><th>도입</th><td>"이번 프로젝트는 이렇게" — 문제 인식 → 가설 설정 → 탐구 설계 흐름 안내</td></tr>
-      <tr><th>전개</th><td>좋은 탐구 질문 → 가설과 변인(물 vs 소금물 예) → 직접 잰 자료와 공개 자료 → 상관과 인과 → 2024 하천 범람·2023 붕괴·2018 기후재난 사례를 물리·지구과학·화학으로 분석(유등교 부등침하)</td></tr>
+      <tr><th>도입</th><td>"이번 프로젝트는 이렇게" — 문제 인식 → 가설 설정 → 탐구 설계</td></tr>
+      <tr><th>전개</th><td>좋은 탐구 질문 → 가설과 변인(물 vs 소금물 예) → 직접 잰 자료와 공개 자료 → 상관과 인과 → 2024 하천 범람·2023 붕괴·2018 기후재난을 물리·지구과학·화학으로 분석(유등교 부등침하)</td></tr>
       <tr><th>정리</th><td>연구 윤리(출처 밝히기 등) 확인, 금요일 발표까지 이어 갈 모둠 탐구 설계서 완성</td></tr>
-      <tr><th>평가</th><td>변인 설정의 과학적 근거, 설계서 산출물, 융합적 탐구 태도(3영역 루브릭)</td></tr>
+      <tr><th>평가</th><td>변인 설정의 과학적 근거, 설계서(3영역 루브릭), 탐구 태도 관찰</td></tr>
+      <tr><th>준비물</th><td>탐구 설계서 양식, 재난 사례 자료(2024·2023·2018), 학생 노트북</td></tr>
     </table>
     <h4>계획서 대비 실천</h4>
-    <div class="pv"><div><b>계획(중간보고서)</b>9~10차시: 시멘트 탄산화·철근 부식 메커니즘, Min-Max 정규화 데이터셋 구축</div><div class="act"><b>실제 수업 <span class="tag o">조정 — 점검의견 반영</span></b>화학 차시를 <b>1일차로 앞당겨</b> 탐구 설계와 변인 통제를 먼저 배우게 함 → 뒤 차시에서 텍스트 속 사회적 단어와 측정 가능한 과학적 변수를 구분</div></div>
-    <span class="out">산출 ▸ 모둠 탐구 설계서 → 전 차시의 변수 선정 기준</span>
-    <h4>수업 사진 (11. 9.)</h4>
-    <div class="gal"><img src="img/chem_1.jpg" alt="화학 — 이번 프로젝트는 이렇게: 문제 인식·가설 설정·탐구 설계"><img src="img/chem_2.jpg" alt="화학 — 탐구 설계 강의"><img src="img/chem_3.jpg" alt="화학 — 모둠 활동"></div>
+    <div class="pv"><div><b>계획(중간보고서)</b>9~10차시: 시멘트 탄산화·철근 부식 메커니즘, Min-Max 정규화 데이터셋 구축</div><div class="act"><b>실제 수업 <span class="tag o">조정 · 점검의견 반영</span></b>화학 차시를 <b>1일차로 앞당겨</b> 탐구 설계와 변인 통제를 먼저 배우게 했다. 사회과학적 변수와 과학적 변수를 섞지 않게 하려는 조치다.</div></div>
+    <span class="out">산출 ▸ 모둠 탐구 설계서 → 이후 차시의 변수 선정 기준</span>
+    <h4>수업 사진 · 11. 9.</h4>
+    <div class="gal"><figure><img src="img/chem_1.jpg" alt="화학 — 이번 프로젝트는 이렇게: 문제 인식·가설 설정·탐구 설계" loading="lazy"><figcaption>"이번 프로젝트는 이렇게"</figcaption></figure><figure><img src="img/chem_2.jpg" alt="화학 — 탐구 설계 강의" loading="lazy"><figcaption>탐구 설계 강의</figcaption></figure><figure><img src="img/chem_3.jpg" alt="화학 — 모둠 활동" loading="lazy"><figcaption>모둠 활동</figcaption></figure></div>
     <h4>수업 자료</h4>
-    <div class="files"><a href="../materials/teachers/chem/화학_재난을 데이터로 읽다(과학적 탐구 방법)_임대호.pptx">📊 수업 PPT · 과학적 탐구 방법(31장)</a><span>📄 지도안 원본 · 수합 예정</span><span>📝 모둠 탐구 설계서 양식 · 수합 예정</span></div>
-  </div></div></div>
+    <div class="files"><a href="../materials/teachers/chem/화학_재난을 데이터로 읽다(과학적 탐구 방법)_임대호.pptx">📊 수업 PPT · 과학적 탐구 방법(31장)</a></div>
+    <p class="note">지도안 원본과 모둠 탐구 설계서 양식은 2차 적용(12월) 뒤 함께 공개합니다.</p>
+  </div></details></div>
 
   <!-- 국어 -->
-  <div class="t-item" id="korean"><div class="t-dot">2일<br>차</div>
-  <div class="t-card"><div class="t-head"><span class="subj">국어</span><div class="t-title">뉴스 데이터로 읽고 쓰는 재난<small>이선복 · AI-IBL ② 탐색·검증 · 매체 의사소통</small></div><span class="t-arrow">펼치기</span></div>
+  <div class="t-item" id="korean"><details class="t-card"><summary class="t-head"><img class="t-thumb" src="img/korean_1.jpg" alt=""><div class="t-main"><div class="t-top"><span class="subj">국어</span>2일차 · 이선복 · <span class="tag">② 탐색·검증</span></div><div class="t-title">뉴스 데이터로 읽고 쓰는 재난</div><div class="t-key">빅카인즈 '화재 AND ○○' · AI 튜터와 기사 읽기 · 사설 쓰기</div></div><span class="t-arrow"></span></summary>
   <div class="t-body">
     <h4>핵심 질문 · 발산 질문</h4>
     <div class="qq"><div class="k"><b>핵심 질문</b>뉴스는 재난을 어떻게 재현하는가?</div><div class="d"><b>발산 질문(정답 없음)</b>'객관적인 데이터'는 존재할까?</div></div>
     <h4>TPACK-AI</h4>
-    <div class="tp"><div class="ck"><b>CK 내용</b>매체 자료의 재현 방식과 생산자 관점, 기사 신뢰성 판단, 관점을 담은 글쓰기</div><div class="pk"><b>PK 교수법</b>60분 3활동 구조, 데이터 카드, 기사 A·사설 B 비교 읽기</div><div class="tk"><b>TK 기술</b>빅카인즈 키워드 트렌드·연관어, AI 튜터와 기사 읽기, CSV 저장</div></div>
+    <div class="tp"><div class="ck"><b>CK 내용</b>매체 자료의 재현 방식과 생산자 관점, 기사 신뢰성 판단, 관점을 담은 글쓰기</div><div class="pk"><b>PK 교수법</b>60분 3활동 구조, 데이터 카드, 기사 A·사설 B 비교 읽기</div><div class="tk"><b>TK 기술</b>빅카인즈 키워드 트렌드·연관어, AI 튜터와 기사 읽기, CSV 저장</div><div class="all"><b>TPACK 통합</b>검색어를 바꾸면 결과가 달라지는 것을 직접 보며 '데이터도 누군가의 선택'임을 깨닫게 한다.</div></div>
     <h4>수업 지도안(약안) · 60분</h4>
     <table class="lp">
       <tr><th>학습 목표</th><td>빅카인즈로 재난 보도를 분석하고 AI 튜터와 기사 신뢰성을 따진 뒤, 사설을 읽고 자기 관점을 담은 글을 쓴다.</td></tr>
@@ -287,116 +379,118 @@ footer b{color:#FFD166}
       <tr><th>활동2 20~35분</th><td>기사 A를 AI 튜터와 읽기, 기사의 관점을 따지는 질문</td></tr>
       <tr><th>활동3 35~55분</th><td>사설 B를 읽고 내 관점 세우기 → 관점을 담은 글 쓰기</td></tr>
       <tr><th>정리 55~60분</th><td>핵심 키워드·탐구 질문을 정보 차시로 넘김</td></tr>
+      <tr><th>평가</th><td>관점 글: 주장·근거·반론 고려(3영역 루브릭), 데이터 카드 완성도, 기사 신뢰성 판단 근거</td></tr>
+      <tr><th>준비물</th><td>빅카인즈 접속(회원가입 없이 검색 가능 범위), 기사 A·사설 B 인쇄본, 학생 노트북</td></tr>
     </table>
     <h4>계획서 대비 실천</h4>
-    <div class="pv"><div><b>계획(중간보고서)</b>빅카인즈로 하천 범람·붕괴 보도 분석, 3유형 분류, 바이브코딩 자동 수집 시연</div><div class="act"><b>실제 수업 <span class="tag g">계획대로 + 조정</span></b>빅카인즈 분석은 그대로 하고, 주제를 '화재'로 좁혀 데이터 카드로 운영. AI 튜터 기사 읽기와 사설 쓰기를 더해 리터러시를 강화</div></div>
+    <div class="pv"><div><b>계획(중간보고서)</b>빅카인즈로 하천 범람·붕괴 보도 분석, 3유형 분류, 바이브코딩 자동 수집 시연</div><div class="act"><b>실제 수업 <span class="tag g">계획대로 + 조정</span></b>빅카인즈 분석은 그대로 하고, 주제를 '화재'로 좁혀 데이터 카드로 운영했다. AI 튜터 기사 읽기와 사설 쓰기를 더해 리터러시를 강화했다.</div></div>
     <span class="out">산출 ▸ 핵심 키워드 CSV·탐구 질문 → 정보 정제 대상</span>
-    <h4>수업 사진 (11. 10.)</h4>
-    <div class="gal"><img src="img/korean_1.jpg" alt="국어 — AI 튜터와 기사 읽기"><img src="img/korean_2.jpg" alt="국어 — 재난 보도 기사 분석"><img src="img/korean_3.jpg" alt="국어 — 기사의 관점 따져 보기"></div>
+    <h4>수업 사진 · 11. 10.</h4>
+    <div class="gal"><figure><img src="img/korean_1.jpg" alt="국어 — AI 튜터와 기사 읽기" loading="lazy"><figcaption>AI 필터와 기사 읽기</figcaption></figure><figure><img src="img/korean_2.jpg" alt="국어 — 재난 보도 기사 분석" loading="lazy"><figcaption>재난 보도 기사 분석</figcaption></figure><figure><img src="img/korean_3.jpg" alt="국어 — 기사의 관점 따져 보기" loading="lazy"><figcaption>기사의 관점 따져 보기</figcaption></figure></div>
     <h4>수업 자료</h4>
-    <div class="files"><a href="../materials/teachers/korean/국어_뉴스 데이터로 읽고 쓰는 재난_이선복.pptx">📊 수업 PPT · 뉴스 데이터로 읽고 쓰는 재난(16장)</a><span>📄 지도안 원본 · 수합 예정</span><span>📝 데이터 카드·글쓰기 활동지 · 수합 예정</span></div>
-  </div></div></div>
+    <div class="files"><a href="../materials/teachers/korean/국어_뉴스 데이터로 읽고 쓰는 재난_이선복.pptx">📊 수업 PPT · 뉴스 데이터로 읽고 쓰는 재난(16장)</a></div>
+    <p class="note">지도안 원본과 데이터 카드·글쓰기 활동지는 2차 적용(12월) 뒤 함께 공개합니다.</p>
+  </div></details></div>
 
   <!-- 정보 -->
-  <div class="t-item" id="info"><div class="t-dot">2일<br>차</div>
-  <div class="t-card"><div class="t-head"><span class="subj">정보</span><div class="t-title">기준이 바뀌면 결론도 바뀔까 — 데이터 정제와 편향<small>김선규 · AI-IBL ② 탐색·검증 · 정보·인공지능 기초·데이터 과학</small></div><span class="t-arrow">펼치기</span></div>
+  <div class="t-item" id="info"><details class="t-card"><summary class="t-head"><img class="t-thumb" src="img/info_1.jpg" alt=""><div class="t-main"><div class="t-top"><span class="subj">정보</span>2일차 · 김선규 · <span class="tag">② 탐색·검증</span></div><div class="t-title">기준이 바뀌면 결론도 바뀔까 — 데이터 정제와 결측 처리</div><div class="t-key">'미상' 제외 시 부주의 비율 32.75% → 34.65%</div></div><span class="t-arrow"></span></summary>
   <div class="t-body">
     <h4>핵심 질문 · 발산 질문</h4>
     <div class="qq"><div class="k"><b>핵심 질문</b>기준이 바뀌면 결론도 바뀔까?</div><div class="d"><b>발산 질문(정답 없음)</b>지운 단어 속 중요한 목소리는 없었을까?</div></div>
     <h4>TPACK-AI</h4>
-    <div class="tp"><div class="ck"><b>CK 내용</b>빅데이터 3V, 문제 목적에 맞는 데이터 적합성 기준, 전처리가 결론에 주는 영향</div><div class="pk"><b>PK 교수법</b>노코드 도구로 진입장벽 완화, 정제 전후 비교, 동료 검토와 성찰 저널</div><div class="tk"><b>TK 기술</b>Orange3 전처리, Python 기사 정제</div></div>
-    <h4>수업 지도안(약안)</h4>
+    <div class="tp"><div class="ck"><b>CK 내용</b>빅데이터 3V, 문제 목적에 맞는 데이터 적합성, 결측 처리 기준이 분석 결과에 주는 영향</div><div class="pk"><b>PK 교수법</b>노코드 도구로 진입장벽 완화, 정제 전후 비교, 동료 검토</div><div class="tk"><b>TK 기술</b>Orange3 전처리, Python 기사 정제</div><div class="all"><b>TPACK 통합</b>같은 통계라도 '미상'을 빼느냐 넣느냐에 따라 비율이 바뀌는 것(분모 효과)을 숫자로 확인하게 한다.</div></div>
+    <h4>수업 지도안(약안) · 2차시</h4>
     <table class="lp">
-      <tr><th>학습 목표</th><td>재난 통계와 기사 데이터를 정제하며, 정제 기준이 분석 결과를 바꿀 수 있음을 수치로 확인한다.</td></tr>
+      <tr><th>학습 목표</th><td>재난 통계와 기사 데이터를 정제하며, 결측 처리 기준이 분석 결과를 바꿀 수 있음을 수치로 확인한다.</td></tr>
       <tr><th>성취기준</th><td>[12정02-03] 문제 해결에 적합한 데이터 수집 · [12정02-04] 빅데이터 시각화와 의미 해석</td></tr>
-      <tr><th>도입</th><td>"같은 데이터라도 정제 기준에 따라 결론이 달라질까?" 발문</td></tr>
+      <tr><th>도입</th><td>"같은 데이터라도 정제 기준에 따라 결론이 달라질까?"</td></tr>
       <tr><th>전개</th><td>화재 통계를 Orange3로 전처리: '미상'을 빼면 부주의 비율이 <b>32.75% → 34.65%</b>, 분모만 103건 줄어듦을 확인 → Python으로 기사 텍스트 정제</td></tr>
       <tr><th>정리</th><td>모둠별 정제 기준과 결과 비교, 정제 데이터셋을 수학 차시로 넘김</td></tr>
-      <tr><th>평가</th><td>정제 기준의 타당성, 정제 데이터셋 산출물, 성찰 저널</td></tr>
+      <tr><th>평가</th><td>정제 기준의 타당성 설명, 정제 데이터셋(3영역 루브릭)</td></tr>
+      <tr><th>준비물</th><td>Orange3 설치 노트북, 화재 통계 CSV, 국어 차시 키워드 CSV</td></tr>
     </table>
     <h4>계획서 대비 실천</h4>
-    <div class="pv"><div><b>계획(중간보고서)</b>빅데이터 3V 판단, Orange3 불용어 정제, Bag of Words·Word Cloud</div><div class="act"><b>실제 수업 <span class="tag g">계획대로 + 심화</span></b>정형 데이터(화재 통계)까지 넓혀 '기준이 결론을 바꾼다'는 편향 인식을 숫자로 보여 줌</div></div>
-    <span class="out">산출 ▸ 정제 데이터셋 → 수학A TF-IDF·수학C 모델 입력</span>
-    <h4>수업 사진 (11. 10.)</h4>
-    <div class="gal"><img src="img/info_1.jpg" alt="정보 — 정제 기준에 따라 결론이 달라질까"><img src="img/info_2.jpg" alt="정보 — 노트북 데이터 실습"></div>
-    <h4>수업 자료</h4>
-    <div class="files"><span>📊 수업 PPT · 수합 예정</span><span>📄 지도안 원본 · 수합 예정</span><span>📝 Orange3 실습 활동지 · 수합 예정</span></div>
-  </div></div></div>
+    <div class="pv"><div><b>계획(중간보고서)</b>빅데이터 3V 판단, Orange3 불용어 정제, Bag of Words·Word Cloud</div><div class="act"><b>실제 수업 <span class="tag g">계획대로 + 심화</span></b>정형 데이터(화재 통계)까지 넓혀, 결측 처리 기준이 결론을 바꿀 수 있음을 숫자로 보여 주었다.</div></div>
+    <span class="out">산출 ▸ 정제 데이터셋 → 수학A TF-IDF</span>
+    <h4>수업 사진 · 11. 10.</h4>
+    <div class="gal"><figure><img src="img/info_1.jpg" alt="정보 — 정제 기준에 따라 결론이 달라질까" loading="lazy"><figcaption>"정제 기준에 따라 결론이 달라질까?"</figcaption></figure><figure><img src="img/info_2.jpg" alt="정보 — 노트북 데이터 실습" loading="lazy"><figcaption>노트북 데이터 실습</figcaption></figure></div>
+    <p class="note">수업 PPT·지도안·Orange3 실습 활동지는 2차 적용(12월) 뒤 공개합니다.</p>
+  </div></details></div>
 
   <!-- 수학B -->
-  <div class="t-item" id="mathb"><div class="t-dot">3일<br>차</div>
-  <div class="t-card"><div class="t-head"><span class="subj">수학B</span><div class="t-title">센서 판단을 어디까지 믿을까 — MATLAB·아두이노와 퍼지<small>김세환 · AI-IBL ③ 분석·구조화 · 수학Ⅱ</small></div><span class="t-arrow">펼치기</span></div>
+  <div class="t-item" id="mathb"><details class="t-card"><summary class="t-head"><img class="t-thumb" src="img/mathb_1.jpg" alt=""><div class="t-main"><div class="t-top"><span class="subj">수학B</span>3일차 · 김세환 · <span class="tag">③ 분석·구조화</span></div><div class="t-title">센서 판단을 어디까지 믿을까 — MATLAB·아두이노와 퍼지집합</div><div class="t-key">조도센서 야간등 · 기준값 경계의 깜빡임 → 퍼지집합</div></div><span class="t-arrow"></span></summary>
   <div class="t-body">
     <h4>핵심 질문 · 발산 질문</h4>
     <div class="qq"><div class="k"><b>핵심 질문</b>센서 판단을 어디까지 믿을까?</div><div class="d"><b>발산 질문(정답 없음)</b>애매함을 다루면 더 정확해질까?</div></div>
     <h4>TPACK-AI</h4>
-    <div class="tp"><div class="ck"><b>CK 내용</b>함수의 극한·연속, 미분(변화율), 정적분(역퍼지화), 퍼지집합</div><div class="pk"><b>PK 교수법</b>모둠 설계, 회로 → 센서 단계형 실습, 탐구 과정 발표</div><div class="tk"><b>TK 기술</b>MATLAB, 아두이노(LED·가변저항·조도센서)</div></div>
-    <h4>수업 지도안(약안)</h4>
+    <div class="tp"><div class="ck"><b>CK 내용</b>함수의 극한·연속, 미분(변화율), 정적분, 퍼지집합</div><div class="pk"><b>PK 교수법</b>회로 → 센서 단계형 실습, 모둠 설계, 탐구 과정 발표</div><div class="tk"><b>TK 기술</b>MATLAB, 아두이노(LED·가변저항·조도센서)</div><div class="all"><b>TPACK 통합</b>'켜짐/꺼짐' 기준선에서 생기는 깜빡임을 직접 겪게 한 뒤, 경계를 연속적인 함수로 다루는 퍼지집합의 필요를 스스로 찾게 한다.</div></div>
+    <h4>수업 지도안(약안) · 2차시</h4>
     <table class="lp">
       <tr><th>학습 목표</th><td>센서 값으로 판단하는 장치를 만들고, 기준값 경계의 불안정을 퍼지집합으로 해결하는 수학적 원리를 설명한다.</td></tr>
-      <tr><th>성취기준</th><td>[12수학Ⅱ02-08] 증가·감소와 극대·극소 · [12수학Ⅱ02-09] 그래프의 개형 · [12수학Ⅱ03-03] 정적분의 뜻</td></tr>
+      <tr><th>성취기준</th><td>2022 개정 미적분Ⅰ 함수의 극한과 연속·미분·적분 단원 — [12미적Ⅰ-02-05] 증가·감소, 극대·극소 판정 등 (계획서에는 2015 개정 수학Ⅱ 코드로 적었던 것을 바로잡음)</td></tr>
       <tr><th>도입</th><td>회로 → 센서 흐름 안내: 아두이노(C 기반)와 MATLAB의 차이</td></tr>
       <tr><th>전개</th><td>MATLAB으로 아두이노 LED·가변저항·조도센서 야간등 제작 → 기준값 경계에서 깜빡이는 문제 관찰 → 퍼지집합으로 해결</td></tr>
-      <tr><th>정리</th><td>센서 실측 1차 자료를 정리해 수학C 모델 학습 데이터로 넘김</td></tr>
-      <tr><th>평가</th><td>모둠 탐구 과정·결과 발표, 수학적 모델링 수행 관찰</td></tr>
+      <tr><th>정리</th><td>센서 실측 1차 자료 정리, 모둠별 오차 원인 발표</td></tr>
+      <tr><th>평가</th><td>모둠 탐구 과정·결과 발표, 수학적 모델링 수행 관찰(3영역 루브릭)</td></tr>
+      <tr><th>준비물</th><td>MATLAB(학교 라이선스), 아두이노 키트(LED·가변저항·조도센서), 노트북</td></tr>
     </table>
     <h4>계획서 대비 실천</h4>
-    <div class="pv"><div><b>계획(중간보고서)</b>Simulink·아두이노(초음파 센서·서보 모터), 가중치 알고리즘, Build·Deploy</div><div class="act"><b>실제 수업 <span class="tag o">조정 — 학생 수준 반영</span></b>1차 적용 학생 수준에 맞춰 LED·가변저항·조도센서 야간등으로 단순화하고, 퍼지집합의 핵심 원리에 집중</div></div>
-    <span class="out">산출 ▸ 센서 실측 1차 자료 → 수학C 학습 데이터</span>
-    <h4>수업 사진 (11. 12.)</h4>
-    <div class="gal"><img src="img/mathb_1.jpg" alt="수학B — 회로에서 센서로, MATLAB 안내"><img src="img/mathb_2.jpg" alt="수학B — 아두이노와 MATLAB"><img src="img/mathb_3.jpg" alt="수학B — 실습 화면 설명"></div>
-    <h4>수업 자료</h4>
-    <div class="files"><span>📊 수업 PPT · 수합 예정</span><span>📄 지도안 원본 · 수합 예정</span><span>📝 센서 실습 활동지 · 수합 예정</span></div>
-  </div></div></div>
+    <div class="pv"><div><b>계획(중간보고서)</b>Simulink·아두이노(초음파 센서·서보 모터), 가중치 알고리즘, Build·Deploy</div><div class="act"><b>실제 수업 <span class="tag o">조정 · 학생 수준 반영</span></b>학생 수준에 맞춰 LED·가변저항·조도센서 야간등으로 단순화하고, 퍼지집합의 핵심 원리에 집중했다.</div></div>
+    <span class="out">산출 ▸ 센서 실측 1차 자료</span>
+    <h4>수업 사진 · 11. 12.</h4>
+    <div class="gal"><figure><img src="img/mathb_1.jpg" alt="수학B — 회로에서 센서로, MATLAB 안내" loading="lazy"><figcaption>회로 → 센서, MATLAB 안내</figcaption></figure><figure><img src="img/mathb_2.jpg" alt="수학B — 아두이노와 MATLAB" loading="lazy"><figcaption>아두이노와 MATLAB</figcaption></figure><figure><img src="img/mathb_3.jpg" alt="수학B — 실습 화면 설명" loading="lazy"><figcaption>실습 화면 설명</figcaption></figure></div>
+    <p class="note">수업 PPT·지도안·센서 실습 활동지는 2차 적용(12월) 뒤 공개합니다.</p>
+  </div></details></div>
 
   <!-- 수학A -->
-  <div class="t-item" id="matha"><div class="t-dot">3일<br>차</div>
-  <div class="t-card"><div class="t-head"><span class="subj">수학A</span><div class="t-title">자주 나온 단어가 중요한 단어일까 — TF-IDF와 상관·인과<small>신형철 · AI-IBL ③ 분석·구조화 · 인공지능 수학·공통수학1·대수</small></div><span class="t-arrow">펼치기</span></div>
+  <div class="t-item" id="matha"><details class="t-card"><summary class="t-head"><img class="t-thumb" src="img/matha_1.jpg" alt=""><div class="t-main"><div class="t-top"><span class="subj">수학A</span>3일차 · 신형철 · <span class="tag">③ 분석·구조화</span></div><div class="t-title">자주 나온 단어가 중요한 단어일까 — TF-IDF와 상관·인과</div><div class="t-key">이상치 한 점에 r 0.06 → 0.57 · 인과의 네 계단</div></div><span class="t-arrow"></span></summary>
   <div class="t-body">
     <h4>핵심 질문 · 발산 질문</h4>
     <div class="qq"><div class="k"><b>핵심 질문</b>자주 나온 단어가 중요한 단어일까?</div><div class="d"><b>발산 질문(정답 없음)</b>말을 숫자로 바꿀 때 사라지는 것은?</div></div>
     <h4>TPACK-AI</h4>
-    <div class="tp"><div class="ck"><b>CK 내용</b>TF-IDF와 로그의 성질, 문서×단어 행렬, 산점도·상관계수, 상관과 인과(네 계단)</div><div class="pk"><b>PK 교수법</b>손계산 → 도구 2단계 설계, "먼저 생각해 보기" 발문, 결론 카드</div><div class="tk"><b>TK 기술</b>TEXTOM, 생성형 AI로 기사 vs 논문 비교</div></div>
-    <h4>수업 지도안(약안)</h4>
+    <div class="tp"><div class="ck"><b>CK 내용</b>TF-IDF와 로그의 성질, 문서×단어 행렬, 산점도·상관계수, 상관과 인과</div><div class="pk"><b>PK 교수법</b>손계산 → 도구 2단계, "먼저 생각해 보기" 발문, 결론 카드</div><div class="tk"><b>TK 기술</b>TEXTOM, 생성형 AI로 기사 vs 논문 비교</div><div class="all"><b>TPACK 통합</b>이상치 한 점이 상관계수를 0.06에서 0.57로 바꾸는 것을 보여 주어, 텍스트에서 나온 단어를 곧바로 원인 변수로 쓰지 않게 한다.</div></div>
+    <h4>수업 지도안(약안) · 2차시</h4>
     <table class="lp">
-      <tr><th>학습 목표</th><td>TF-IDF로 단어의 중요도를 수로 나타내고, 상관계수와 인과의 차이를 구분해 핵심 변수에 대한 결론 카드를 쓴다.</td></tr>
+      <tr><th>학습 목표</th><td>TF-IDF로 단어의 중요도를 수로 나타내고, 상관과 인과를 구분해 핵심 변수에 대한 결론 카드를 쓴다.</td></tr>
       <tr><th>성취기준</th><td>[12인수02-01] 집합·벡터로 텍스트 표현 · [12인수02-02] 빈도수 벡터로 요약 · [12인수02-03] 텍스트 분석의 수학적 방법 · (연계) [12대수01-03] 로그</td></tr>
       <tr><th>도입</th><td>"먼저 생각해 보기: 가장 많이 나온 단어가 가장 중요한 단어일까?"</td></tr>
       <tr><th>전개</th><td>TF-IDF 손계산 → TEXTOM·AI로 기사 vs 논문 비교 → 산점도·상관계수(이상치 한 점에 r 0.06 → 0.57) → 인과의 네 계단</td></tr>
       <tr><th>정리</th><td>핵심 변수와 근거를 결론 카드로 정리해 수학C 모델의 변수 후보로 넘김</td></tr>
       <tr><th>평가</th><td>TF-IDF 개념 이해, 상관·인과 구분, 결론 카드(3영역 루브릭)</td></tr>
+      <tr><th>준비물</th><td>TF-IDF 손계산 학습지, TEXTOM 접속, 노트북</td></tr>
     </table>
     <h4>계획서 대비 실천</h4>
-    <div class="pv"><div><b>계획(중간보고서)</b>TF-IDF 손풀이, 문서×단어 행렬, 코사인 유사도, Colab 히트맵, 통제 변수 가설</div><div class="act"><b>실제 수업 <span class="tag o">조정 — 점검의견 반영</span></b>TF-IDF는 그대로 하고 <b>상관과 인과(네 계단)</b>를 더해, 텍스트에서 나온 단어를 곧바로 원인 변수로 쓰지 않도록 함</div></div>
+    <div class="pv"><div><b>계획(중간보고서)</b>TF-IDF 손풀이, 문서×단어 행렬, 코사인 유사도, Colab 히트맵, 통제 변수 가설</div><div class="act"><b>실제 수업 <span class="tag o">조정 · 점검의견 반영</span></b>TF-IDF는 그대로 하고 <b>상관과 인과(네 계단)</b>를 더해, 텍스트에서 나온 단어를 곧바로 원인 변수로 쓰지 않도록 했다.</div></div>
     <span class="out">산출 ▸ 핵심 변수·결론 카드 → 수학C 모델 변수</span>
-    <h4>수업 사진 (11. 12.)</h4>
-    <div class="gal"><img src="img/matha_1.jpg" alt="수학A — 먼저 생각해 보기: 가장 많이 나온 단어가 가장 중요한 단어일까"><img src="img/matha_2.jpg" alt="수학A — TF-IDF 수업 전경"><img src="img/matha_3.jpg" alt="수학A — 학생 노트북 실습 화면"></div>
-    <h4>수업 자료</h4>
-    <div class="files"><span>📊 수업 PPT · 수합 예정</span><span>📄 지도안 원본 · 수합 예정</span><span>📝 TF-IDF 손계산 활동지 · 수합 예정</span></div>
-  </div></div></div>
+    <h4>수업 사진 · 11. 12.</h4>
+    <div class="gal"><figure><img src="img/matha_1.jpg" alt="수학A — 먼저 생각해 보기: 가장 많이 나온 단어가 가장 중요한 단어일까" loading="lazy"><figcaption>"먼저 생각해 보기"</figcaption></figure><figure><img src="img/matha_2.jpg" alt="수학A — TF-IDF 수업 전경" loading="lazy"><figcaption>TF-IDF 수업 전경</figcaption></figure><figure><img src="img/matha_3.jpg" alt="수학A — 학생 노트북 실습 화면" loading="lazy"><figcaption>학생 실습 화면</figcaption></figure></div>
+    <p class="note">수업 PPT·지도안·TF-IDF 손계산 활동지는 2차 적용(12월) 뒤 공개합니다.</p>
+  </div></details></div>
 
   <!-- 수학C -->
-  <div class="t-item" id="mathc"><div class="t-dot">4일<br>차</div>
-  <div class="t-card"><div class="t-head"><span class="subj">수학C</span><div class="t-title">어떻게 반복하여 최적값에 도달할까 — 경사하강법과 R² 검증<small>하진수 · AI-IBL ④ 산출 · ⑤ 성찰 · 인공지능 수학(미적분Ⅰ 연계)</small></div><span class="t-arrow">펼치기</span></div>
+  <div class="t-item" id="mathc"><details class="t-card"><summary class="t-head"><img class="t-thumb" src="img/mathc_1.jpg" alt=""><div class="t-main"><div class="t-top"><span class="subj">수학C</span>4일차 · 하진수 · <span class="tag">④ 산출·공유</span></div><div class="t-title">어떻게 반복하여 최적값에 도달할까 — 경사하강법과 모델 검증</div><div class="t-key">y = 0.5x + 1.1 · R² = 0.947 · 학습률 1/44 수렴, 0.12 발산</div></div><span class="t-arrow"></span></summary>
   <div class="t-body">
     <h4>핵심 질문 · 발산 질문</h4>
     <div class="qq"><div class="k"><b>핵심 질문</b>어떻게 반복하여 최적값에 도달할까?</div><div class="d"><b>발산 질문(정답 없음)</b>예측이 틀리면 책임은 누구에게 있을까?</div></div>
     <h4>TPACK-AI</h4>
-    <div class="tp"><div class="ck"><b>CK 내용</b>MSE 손실함수, 미분과 경사하강법, 학습률·에폭, 과대적합, 결정계수 R²</div><div class="pk"><b>PK 교수법</b>손계산 → 시뮬레이터 → Colab 3단계, 실패 수용(발산 디버깅), AI 모의토론</div><div class="tk"><b>TK 기술</b>경사하강법 탐구실(시뮬레이터 7종), 기울기 원정대 게임, Google Colab, k-NN 스마트 화분</div></div>
-    <h4>수업 지도안(약안) · 3차시</h4>
+    <div class="tp"><div class="ck"><b>CK 내용</b>MSE 손실함수, 미분과 경사하강법, 학습률·에폭, 과대적합, 결정계수 R²</div><div class="pk"><b>PK 교수법</b>손계산 → 시뮬레이터 → Colab 3단계, 실패 수용(발산 디버깅), AI 모의토론</div><div class="tk"><b>TK 기술</b>경사하강법 탐구실(시뮬레이터 7종), 기울기 원정대 게임, Google Colab, k-NN 화분</div><div class="all"><b>TPACK 통합</b>모든 수치를 손으로 검산할 수 있는 5점 데이터로 설계해, 학생이 AI·코드의 결과를 직접 확인한 뒤 믿게 한다.</div></div>
+    <h4>수업 지도안(약안) · 3차시 세안 중 요약</h4>
     <table class="lp">
-      <tr><th>학습 목표</th><td>침식 데이터로 예측 모델을 경사하강법으로 학습시키고, R²로 신뢰도를 검증한 뒤 점검 시기를 제안한다.</td></tr>
+      <tr><th>학습 목표</th><td>침식 데이터로 예측 모델을 경사하강법으로 학습시키고, R²로 설명력을 확인한 뒤 점검 시기를 제안한다.</td></tr>
       <tr><th>성취기준</th><td>[12인수04-03] 손실함수와 최적 추세선 · [12인수04-04] 경사하강법과 인공지능의 학습 · [12인수05-02] 인공지능 수학 탐구 · (연계) [12미적Ⅰ-02-05] 증가·감소, 극대·극소</td></tr>
-      <tr><th>1차시</th><td>등고선 게임 → 5주 침식 데이터 손계산, 손실함수 정의 → 학습률 1/44에서 수렴, 0.12에서 발산 확인</td></tr>
-      <tr><th>2차시</th><td>3D 시각화 → 이변수 편미분, 표준화(444 → 130에폭) → Colab 실습</td></tr>
-      <tr><th>3차시</th><td>y = 0.5x + 1.1, R² = 0.947 → 4차 다항식의 과대적합 진단 → 24주 다변수 R² 0.998 → "6주차 정밀 점검 권고" 행동 제안·AI 모의토론</td></tr>
-      <tr><th>평가</th><td>R² 기반 성능·신뢰도 리포트, AI 모의토론, 3영역 루브릭</td></tr>
+      <tr><th>1단계</th><td>등고선 게임 → 5주 침식 데이터 손계산, 손실함수 정의 → 학습률 1/44에서 수렴, 1/11에서 영구 진동, 0.12에서 발산 확인</td></tr>
+      <tr><th>2단계</th><td>3D 시각화 → 이변수 편미분, 표준화(444 → 130에폭) → Colab 실습</td></tr>
+      <tr><th>3단계</th><td>y = 0.5x + 1.1, R² = 0.947 → 4차 다항식의 과대적합 진단 → 24주 다변수 R² 0.998 → 행동 제안·AI 모의토론</td></tr>
+      <tr><th>검증</th><td>R²는 훈련 자료에 대한 <b>설명력</b>이다. 4주차 점을 숨기고 나머지로 학습하면 훈련 R² 0.967, <b>숨긴 점 예측 오차 0.29mm</b> — 처음 보는 점도 잘 맞히는지 따로 확인한다.</td></tr>
+      <tr><th>행동 제안</th><td>0.5x + 1.1 = 5 → 7.8주차 도달 예측 → "6주차 정밀 점검 권고". 가속 조건(1주 ≈ 실제 약 2년)이고 관측 범위(1~5주) 밖으로 늘린 <b>외삽</b>이라 불확실하므로, 안전 여유를 두었다는 점을 함께 토론한다.</td></tr>
+      <tr><th>평가</th><td>모델 설명력·한계 리포트, AI 모의토론, 3영역 루브릭</td></tr>
+      <tr><th>데이터</th><td>수학B 실측값 대신 <b>화학 조건으로 만든 가상 침식 센서 자료</b>(5점·24주)를 썼다. 손계산이 가능하도록 교사가 설계한 자료다.</td></tr>
     </table>
     <h4>계획서 대비 실천</h4>
-    <div class="pv"><div><b>계획(중간보고서)</b>가상 센서 시계열, 에폭 반복, ChatGPT 튜닝, 과대적합 진단, R²</div><div class="act"><b>실제 수업 <span class="tag g">계획대로 + 심화</span></b>모든 수치를 손계산으로 검산 가능한 5주 데이터로 바꾸고, 기울기 원정대 게임·k-NN 화분(분류) 비교로 확장</div></div>
-    <span class="out">산출 ▸ 예측 모델·신뢰도 리포트·행동 제안 → 통합 발표 근거</span>
-    <h4>수업 사진 (11. 13.)</h4>
-    <div class="gal"><img src="img/mathc_1.jpg" alt="수학C — k-NN을 손으로 만들고 스마트 화분을 스스로 움직이게"><img src="img/mathc_2.jpg" alt="수학C — MSE 손실함수 수식"><img src="img/mathc_3.jpg" alt="수학C — 모둠별 실습 지도"></div>
+    <div class="pv"><div><b>계획(중간보고서)</b>가상 센서 시계열, 에폭 반복, ChatGPT 튜닝, 과대적합 진단, R²</div><div class="act"><b>실제 수업 <span class="tag g">계획대로 + 심화</span></b>모든 수치를 손계산으로 검산 가능한 5주 데이터로 바꾸고, 기울기 원정대 게임·k-NN 화분(분류)과 견주는 활동으로 넓혔다.</div></div>
+    <span class="out">산출 ▸ 예측 모델·한계 리포트·행동 제안 → 통합 발표 근거</span>
+    <h4>수업 사진 · 11. 13.</h4>
+    <div class="gal"><figure><img src="img/mathc_1.jpg" alt="수학C — k-NN을 손으로 만들고 스마트 화분을 스스로 움직이게" loading="lazy"><figcaption>k-NN 스마트 화분</figcaption></figure><figure><img src="img/mathc_2.jpg" alt="수학C — MSE 손실함수 수식" loading="lazy"><figcaption>MSE 손실함수</figcaption></figure><figure><img src="img/mathc_3.jpg" alt="수학C — 모둠별 실습 지도" loading="lazy"><figcaption>모둠별 실습 지도</figcaption></figure></div>
     <h4>수업 자료</h4>
     <div class="files">
       <a class="web" href="../gradient-descent/">🧪 경사하강법 탐구실(웹)</a>
@@ -407,54 +501,67 @@ footer b{color:#FFD166}
       <a href="../materials/수업PPT_경사하강법_3차시.pptx">📊 수업 PPT(51장)</a>
       <a href="../materials/활동지_학생용.hwpx">📝 학생 활동지(한글)</a>
       <a href="../materials/활동지_학생용.html">📝 학생 활동지(인쇄용)</a>
-      <a href="../materials/활동지_교사용(정답·지도).html">✅ 교사용 정답·지도</a>
+      <a href="../materials/활동지_교사용(정답·지도).hwpx">✅ 교사용 정답·지도(한글)</a>
+      <a href="../materials/활동지_교사용(정답·지도).html">✅ 교사용 정답·지도(인쇄용)</a>
       <a href="../materials/경사하강법_실습_학생용.ipynb">💻 Colab 실습(학생)</a>
+      <a href="../materials/경사하강법_실습_교사용(정답).ipynb">💻 Colab 실습(교사용 정답)</a>
+      <a href="../materials/data/erosion_core5.csv">📈 데이터 · 5주 침식</a>
+      <a href="../materials/data/erosion_sensor24.csv">📈 데이터 · 24주 다변수</a>
+      <a href="../gradient-expedition/B1_경사하강법/teacher.html">📘 기울기 원정대 교사용 안내</a>
       <a href="../gradient-expedition/B1_경사하강법/unplugged.html">🖨 기울기 원정대 언플러그드 활동지</a>
     </div>
-  </div></div></div>
+  </div></details></div>
 
   <!-- 통합 -->
-  <div class="t-item fin" id="final"><div class="t-dot">4일<br>차</div>
-  <div class="t-card"><div class="t-head"><span class="subj" style="background:var(--orange)">통합</span><div class="t-title">지역 사회에 무엇을 제안할까 — 대응방안 발표<small>연구회 전원 · 공유·확산</small></div><span class="t-arrow">펼치기</span></div>
+  <div class="t-item" id="final"><details class="t-card"><summary class="t-head"><img class="t-thumb" src="img/open_1.jpg" alt=""><div class="t-main"><div class="t-top"><span class="subj" style="background:var(--s5)">통합</span>4일차 · 연구회 전원 · <span class="tag">⑤ 성찰·확장</span></div><div class="t-title">지역 사회에 무엇을 제안할까 — 대응방안 발표</div><div class="t-key">2인 1조 20모둠 · 재난 주제 직접 선택 · 동료 평가</div></div><span class="t-arrow"></span></summary>
   <div class="t-body">
     <div class="qq"><div class="k"><b>핵심 질문</b>지역 사회에 무엇을 제안할까?</div><div class="d"><b>발산 질문(정답 없음)</b>데이터가 위험을 보여도 사람들이 움직이지 않는다면?</div></div>
     <h4>운영</h4>
-    <p>2인 1조 20모둠이 재난 주제를 직접 고르고, 앞 차시 산출물(연표·설계서·키워드·정제 데이터·센서 자료·결론 카드·예측 모델)을 근거로 대응방안 포스터·시뮬레이션을 발표했다. 동료 평가로 서로의 근거를 점검했다.</p>
+    <p>2인 1조 20모둠이 재난 주제를 직접 고르고, 앞 차시 산출물(연표·설계서·키워드·정제 데이터·센서 자료·결론 카드·예측 모델)을 근거로 대응방안 포스터·시뮬레이션을 발표했다. 동료 평가로 서로의 근거를 점검하고, 각 차시를 돌아보는 성찰로 마무리했다.</p>
     <span class="out">산출 ▸ 대응방안 포스터·시뮬레이션</span>
-  </div></div></div>
-  </div>
+    <p class="note">모둠 포스터 실물(이름 가림)과 동료 평가지는 산출물 채점이 끝나면 싣습니다.</p>
+  </div></details></div>
 </section>
 
 <!-- 4 -->
 <section class="section" id="feedback">
   <h2 class="stitle"><span class="num">04</span>중간점검 의견, 이렇게 반영했다</h2>
-  <p class="lead">한국과학창의재단 중간점검 검토의견서의 지적 사항과 반영 내용입니다.</p>
-  <table class="fb">
-    <tr><td><b>선수학습 수준</b><br>희망 학생 대상 변경 → 선수학습 수준 고려</td><td>학급별 2명씩 고르게 선발, <b>2인 1조 20모둠</b>, 보조강사 2명 배치. 수학B는 학생 수준에 맞춰 장치를 단순화했다.</td></tr>
-    <tr><td><b>연구 설계</b><br>참여·미참여 학생의 사전 차이, 자기보고와 수행자료 구분</td><td>사전검사(11. 11.)에서 실험집단이 전 영역에서 낮게 출발한 것을 확인 → <b>사전 점수를 공변량으로 둔 ANCOVA</b>. 설문(자기보고)과 클래스룸 산출물·루브릭(수행자료)을 <b>따로 분석</b>한다.</td></tr>
-    <tr><td><b>프로그램 개발</b><br>사회과학적 변수와 과학적 변수 혼동 방지, 교과별 자료·평가기준</td><td><b>화학 차시를 1일차로 앞당겨</b> 변인 설계를 먼저 배우고, 수학A에 <b>상관과 인과(네 계단)</b>를 넣었다. 교과별 지도안·PPT·활동지·루브릭은 이 페이지에 공개한다.</td></tr>
-    <tr><td><b>적용·확산</b><br>적용 대상 100명 기준 미달 → 추가 대상 확보</td><td>12월 중순 <b>2차 적용·공개수업</b>(참관 가능한 형태), 12. 12. <b>대전정보문화산업진흥원 AI 활용 데이터 교육 전체 참여</b>, 이수 학생의 학급 AI 멘토 활동으로 대상을 넓힌다.</td></tr>
-    <tr><td><b>개선 확인</b><br>1차 적용 결과 반영 → 2차 적용으로 확인</td><td>운영하며 바꾼 점: 방학 집중 → 학기 중 방과 후 4일, 화학 차시 전진 배치, 수학A 상관·인과 추가, 설문에 재단 추가활용 문항 반영, 클래스룸으로 차시별 산출물 수합.</td></tr>
-  </table>
+  <p class="lead">한국과학창의재단 중간점검 검토의견서의 지적 사항과 반영 내용입니다. <span class="st done">반영</span> 이미 실행 <span class="st ing">진행</span> 12월 중 실행</p>
+  <div class="fb">
+    <div class="r"><div class="q"><b>① 예산 집행 관리</b>중간 기준 집행률 37.7%로 저조</div><div class="a"><span class="st ing">진행</span>중간보고(10. 19.) 이후 수업 운영·협의회 경비를 집행 중이며, 남은 항목(연구수당·전문가활용비·재료구입비·회의비·기타)의 집행 내역과 최종 집행률은 결과보고서에 밝힌다.</div></div>
+    <div class="r"><div class="q"><b>② 선수학습 수준</b>희망 학생 대상 → 수준 고려 운영</div><div class="a"><span class="st done">반영</span>학급별 2명씩 고르게 선발하고 <b>2인 1조 20모둠</b>, 보조강사 2명을 두었다. 수학B는 학생 수준에 맞춰 장치를 단순화했다.</div></div>
+    <div class="r"><div class="q"><b>③ 연구 설계</b>참여·미참여 학생의 사전 차이, 자기보고와 수행자료 구분</div><div class="a"><span class="st done">반영</span>사전검사에서 실험집단이 전 영역에서 낮게 출발한 것을 확인해 <b>사전 점수를 공변량으로 둔 ANCOVA</b>로 분석한다. 설문(자기보고 '인식')과 산출물 루브릭(수행자료)을 <b>따로 보고</b>한다.</div></div>
+    <div class="r"><div class="q"><b>④ 프로그램 개발</b>사회과학적 변수와 과학적 변수 혼동 방지, 교과별 자료·평가기준</div><div class="a"><span class="st done">반영</span><b>화학 차시를 1일차로 앞당겨</b> 변인 설계를 먼저 배우고, 수학A에 <b>상관과 인과(네 계단)</b>를 넣었다. 교과별 지도안 약안과 공통 루브릭을 이 페이지에 공개하고, 원본 파일은 순차 공개한다.</div></div>
+    <div class="r"><div class="q"><b>⑤ 적용 대상 확대</b>학생 100명 기준 미달</div><div class="a"><span class="st ing">진행</span>12월 중순 <b>2차 적용</b>, 12. 12. <b>대전정보문화산업진흥원 AI 활용 데이터 교육 전체 참여</b>, 이수 학생의 학급 AI 멘토 활동으로 대상을 넓힌다.</div></div>
+    <div class="r"><div class="q"><b>⑥ 개선 확인</b>1차 적용 결과 반영 → 2차 적용·공개수업으로 확인</div><div class="a"><span class="st ing">진행</span>1차에서 바꾼 점(방학 → 학기 중 4일, 화학 전진, 상관·인과 추가, 재단 추가 문항 반영, 클래스룸 산출물 수합)을 2차 적용·공개수업에서 확인한다. 2차에서는 재난 하나·데이터셋 하나로 끝까지 잇는다.</div></div>
+  </div>
 </section>
 
 <!-- 5 -->
 <section class="section" id="effect">
-  <h2 class="stitle"><span class="num">05</span>효과 검증</h2>
-  <p class="lead">이질 통제집단 전후검사 설계 — 실험(40명) vs 통제(동일 학년).</p>
+  <h2 class="stitle"><span class="num">05</span>효과 검증 <span class="pending">사후 결과 미산출 · 12월 분석</span></h2>
+  <p class="lead">이질 통제집단 전후검사 설계 — 실험(1차 참여 학생) vs 통제(동일 학년 미참여 학생).</p>
   <div class="grid3">
     <div class="stat"><div class="n">30<small>문항</small></div><div class="d">학생 설문(5점) · AI 활용 8, 데이터 리터러시 12, 모델링 4, 역사적 사고 3, 데이터 윤리 3</div></div>
     <div class="stat"><div class="n">22<small>문항</small></div><div class="d">교사 설문 · 재단 공통 10, TPACK-AI 7, 교수효능감 5</div></div>
-    <div class="stat"><div class="n">3.64</div><div class="d">사전검사 실험집단 수학적 모델링 평균 — 전 영역에서 낮게 출발</div></div>
-    <div class="stat"><div class="n">12<small>월</small></div><div class="d">사후검사 · ANCOVA · Cohen's d 분석 예정</div></div>
+    <div class="stat"><div class="n">3.64</div><div class="d">사전검사 실험집단의 수학적 모델링 인식 평균(5점) — 전 영역에서 통제집단보다 낮게 출발</div></div>
   </div>
   <div class="grid2" style="margin-top:14px">
-    <div class="box"><div class="bt">① 자기보고(설문)</div><p>재단 공통 핵심문항 + 자체 문항, Cronbach's α .70 이상, 대응표본 t검정, ANCOVA, 효과 크기 Cohen's d</p></div>
-    <div class="box green"><div class="bt">② 수행자료(실제 산출물)</div><p>차시별 산출물(연표·설계서·키워드 CSV·정제 데이터·결론 카드·신뢰도 리포트·대응방안 포스터)을 3영역 루브릭으로 채점, 성찰 저널, 학생 FGI 5명</p></div>
+    <div class="box"><div class="bt">① 자기보고 — '인식'의 변화</div><p>재단 공통 핵심문항 + 자체 문항. Cronbach's α .70 이상 확인, 사전 점수를 공변량으로 둔 ANCOVA, 효과 크기 Cohen's d와 95% 신뢰구간 중심으로 보고한다(표본이 작아 p값보다 효과 크기를 앞세운다).</p></div>
+    <div class="box green"><div class="bt">② 수행자료 — 실제로 해낸 것</div><p>차시별 산출물(연표·설계서·키워드 CSV·정제 데이터·결론 카드·모델 리포트·대응방안 포스터)을 아래 공통 루브릭으로 채점하고, 교사 2명이 나누어 채점해 일치도를 확인한다. 성찰 저널, 학생 FGI 5명을 함께 분석한다.</p></div>
   </div>
-  <div class="grid2" style="margin-top:6px">
+  <h3 style="margin:22px 0 6px;color:var(--navy);font-size:1.1em">공통 3영역 루브릭</h3>
+  <div class="tbl"><table class="tt">
+    <thead><tr><th>영역</th><th>상(3점)</th><th>중(2점)</th><th>하(1점)</th></tr></thead>
+    <tbody>
+      <tr><th>지식·이해</th><td>차시 핵심 개념의 원리와 의미를 정확히 설명한다</td><td>절차는 알지만 의미 설명이 부분적이다</td><td>기본 개념을 이해하지 못한다</td></tr>
+      <tr><th>과정·기능</th><td>도구로 자료를 정확히 산출·정제·시각화하고 근거를 들어 해석한다</td><td>기본 활용은 하나 세부 처리(조건 설정·정제·검산)가 미숙하다</td><td>교사의 지속적인 도움이 필요하다</td></tr>
+      <tr><th>가치·태도</th><td>데이터·AI 결과의 편향과 한계를 비판적으로 따지고 협력에 기여한다</td><td>협력에 참여하나 비판적 인식이 약하다</td><td>참여가 소극적이다</td></tr>
+    </tbody></table></div>
+  <p class="note">교과별 채점 대상: 역사 연표·범주표 / 화학 탐구 설계서 / 국어 관점 글 / 정보 정제 데이터셋 / 수학B 센서 자료 / 수학A 결론 카드 / 수학C 모델 리포트 / 통합 대응방안 포스터. 각 요소 3점, 총 9점.</p>
+  <div class="grid2" style="margin-top:14px">
     <div class="quote2"><div class="who">학생의 말</div>"많이 나온 단어와 중요한 단어는 다르다"<br>"AI의 숫자는 검산한 뒤에 믿는다"</div>
-    <div class="quote2"><div class="who">교사의 말</div>"학교에서 실질적으로 처음 진행된 융합수업"<br>"한 명에게라도 씨앗이 심어졌다면 만족"</div>
+    <div class="quote2"><div class="who">연구회 교사의 말</div>"학교에서 실질적으로 처음 진행된 융합수업"<br>"한 명에게라도 씨앗이 심어졌다면 만족"</div>
   </div>
 </section>
 
@@ -462,27 +569,21 @@ footer b{color:#FFD166}
 <section class="section" id="growth">
   <h2 class="stitle"><span class="num">06</span>AI 융합 수업의 장점과 함께 애쓴 과정</h2>
   <div class="grid2">
-    <div class="box"><div class="bt">AI 융합 수업의 장점</div><ul>
+    <div class="box"><div class="bt">AI 융합 수업이 준 것</div><ul>
       <li>한 교과의 산출물이 다음 교과의 재료가 되어 <b>배운 것이 쓰이는 경험</b>을 한다.</li>
       <li>같은 재난을 역사·언어·데이터·수학·과학의 눈으로 보며 <b>관점이 넓어진다</b>.</li>
       <li>AI 결과를 그대로 받지 않고 <b>검산하고 의심하는</b> 데이터 리터러시가 자란다.</li>
       <li>수집 → 정제 → 분석 → 예측 → 제안까지 <b>문제 해결 전 과정</b>을 경험한다.</li>
     </ul></div>
-    <div class="box orange"><div class="bt">교사와 학생의 노력</div><ul>
+    <div class="box orange"><div class="bt">교사와 학생이 애쓴 과정</div><ul>
       <li><b>교사</b> — 비전공 교과를 포함한 7명이 협의회로 공동 설계, 교원 6명 AICE Basic 함께 공부·전원 합격, MS 연계 역량강화 워크숍 참여</li>
-      <li><b>학생</b> — 4일간 방과 후 16:50~21:00 야간 수업, 1일차 38명 출석, 클래스룸으로 차시별 과제 제출, 20모둠 대응방안 발표</li>
+      <li><b>학생</b> — 4일간 방과 후 16:50~21:00 수업, 1일차 38명 출석, 클래스룸으로 차시별 과제 제출, 20모둠 대응방안 발표</li>
     </ul></div>
   </div>
   <div class="gal" style="margin-top:12px">
-    <img src="img/meet_1.jpg" alt="연구회 협의회(9. 22.)">
-    <img src="img/meet_2.jpg" alt="연구회 협의회 — 수업 설계 검토">
-  </div>
-  <h3 style="margin:30px 0 10px;color:var(--navy)">연구책임자 AI 교육 지도 실적</h3>
-  <div class="grid2">
-    <div class="award"><div class="ic">🏆</div><div><b>SW·AI 동행 프로젝트 과학기술정보통신부 장관상 3건</b><small>2024 SW 동행 해커톤 · 2026 AI 동행 AI 에이전트 외</small></div></div>
-    <div class="award"><div class="ic">🏅</div><div><b>AI 자율탐구 과학기술정보통신부 장관상</b><small>2021 · 2022</small></div></div>
-    <div class="award"><div class="ic">🎨</div><div><b>AI ART 과학기술정보통신부 장관상</b><small>2021</small></div></div>
-    <div class="award"><div class="ic">🤝</div><div><b>연계 활동</b><small>AI 통계 연구회 · AI 동행 프로젝트 · 디지털새싹 · YSC · STEAM 클럽 · 코드페어 해커톤</small></div></div>
+    <figure><img src="img/meet_1.jpg" alt="연구회 협의회(9. 22.) — 연구회 교사들" loading="lazy"><figcaption>연구회 협의회 · 9. 22.</figcaption></figure>
+    <figure><img src="img/meet_2.jpg" alt="연구회 협의회 — 수업 설계 검토" loading="lazy"><figcaption>수업 설계 검토</figcaption></figure>
+    <figure><img src="img/open_1.jpg" alt="프로젝트 안내 — 연구회 교사 소개" loading="lazy"><figcaption>프로젝트 안내 · 11. 6.</figcaption></figure>
   </div>
 </section>
 
@@ -492,29 +593,42 @@ footer b{color:#FFD166}
   <div class="plan">
     <div class="w">12. 11.</div><div>한국과학창의재단 성과교류회 포스터 발표(서울 과학기술회관)</div>
     <div class="w">12. 12.</div><div>대전정보문화산업진흥원 <b>AI 활용 데이터 교육</b> 전체 참여</div>
-    <div class="w">12월 중순</div><div>2차 적용·공개수업·참관교사 협의회 — 산출물 기반 프로젝트 수업, 사후검사</div>
-    <div class="w">12월</div><div>3·4차 협의회 — 차시별 성찰, 설문 분석, 지도안 수정</div>
+    <div class="w">12월 중순</div><div>2차 적용·공개수업·참관교사 협의회 — 재난 하나·데이터셋 하나로 잇는 산출물 기반 프로젝트 수업, 사후검사</div>
+    <div class="w">12월</div><div>3·4차 협의회 — 차시별 성찰, 설문·산출물 분석, 지도안 수정, 교과별 원본 자료 공개</div>
     <div class="w">2027. 1.</div><div>최종보고서·이슈페이퍼 발간, AI·STEAM 플랫폼 게시, 논문 투고</div>
     <div class="w">2027~</div><div>학교 진로캠프로 교육과정 안에서 지속 운영, 재난 유형·공공데이터만 바꿔 환경·보건·안전 주제로 전이, 이수 학생은 학급 AI 멘토</div>
   </div>
+  <details class="gloss" style="margin-top:24px"><summary>부록 · 연구책임자 AI 교육 지도 실적</summary>
+    <div class="grid2" style="margin-top:10px">
+      <div class="award"><b>SW·AI 동행 프로젝트 과학기술정보통신부 장관상 3회</b><br>2024 SW 동행 해커톤 · 2026 AI 동행 AI 에이전트 외</div>
+      <div class="award"><b>AI 자율탐구 과학기술정보통신부 장관상</b><br>2021 · 2022</div>
+      <div class="award"><b>AI ART 과학기술정보통신부 장관상</b><br>2021</div>
+      <div class="award"><b>연계 활동</b><br>AI 통계 연구회 · AI 동행 프로젝트 · 디지털새싹 · YSC · STEAM 클럽 · 코드페어 해커톤</div>
+    </div>
+  </details>
 </section>
 
 <footer>
   <p><b>AI-DIVE</b> (AI-Data, Inquiry, Value, Education) · 대전대신고등학교 AI·융합교육 교사연구회</p>
   <p>연구책임자 하진수 · 참여연구원 최장문(역사) · 이선복(국어) · 김선규(정보) · 신형철(수학) · 임대호(화학) · 김세환(수학)</p>
+  <p>자문 장병철(한양대) · 오세준(홍익대)</p>
   <p style="margin-top:8px;font-size:12.5px">본 자료는 2026년 교육부·17개 시도교육청의 재원으로 한국과학창의재단의 지원을 받아 수행되었음</p>
 </footer>
 
-<div id="lb"><img alt=""><p></p></div>
+<div id="lb" role="dialog" aria-modal="true" aria-label="사진 크게 보기"><button class="x" type="button" aria-label="닫기">✕</button><button class="pv1" type="button" aria-label="이전 사진">‹</button><img alt=""><button class="nx" type="button" aria-label="다음 사진">›</button><p></p></div>
 <script>
-document.querySelectorAll('.t-head').forEach(h=>h.addEventListener('click',()=>h.parentElement.classList.toggle('open')));
-function openHash(){var id=location.hash.slice(1);var el=id&&document.getElementById(id);if(el){var c=el.querySelector('.t-card');if(c)c.classList.add('open');}}
+var cards=[].slice.call(document.querySelectorAll('details.t-card'));
+document.getElementById('openAll').onclick=function(){cards.forEach(function(d){d.open=true})};
+document.getElementById('closeAll').onclick=function(){cards.forEach(function(d){d.open=false})};
+function openHash(){var id=location.hash.slice(1);var el=id&&document.getElementById(id);if(el){var d=el.querySelector('details.t-card');if(d){d.open=true;}}}
 window.addEventListener('hashchange',openHash);openHash();
-document.querySelectorAll('.chip').forEach(a=>a.addEventListener('click',()=>setTimeout(openHash,30)));
-var lb=document.getElementById('lb');
-document.querySelectorAll('.gal img').forEach(i=>i.addEventListener('click',()=>{lb.querySelector('img').src=i.src;lb.querySelector('p').textContent=i.alt;lb.classList.add('on')}));
-lb.addEventListener('click',()=>lb.classList.remove('on'));
-document.querySelectorAll('.gal img').forEach(i=>i.loading='lazy');
+var imgs=[].slice.call(document.querySelectorAll('.gal img,.mosaic img')),lb=document.getElementById('lb'),cur=0,last=null;
+function show(i){cur=(i+imgs.length)%imgs.length;var s=imgs[cur];lb.querySelector('img').src=s.src;lb.querySelector('img').alt=s.alt;lb.querySelector('p').textContent=s.alt}
+imgs.forEach(function(im,i){im.tabIndex=0;im.addEventListener('click',function(){last=im;show(i);lb.classList.add('on');lb.querySelector('.x').focus()});im.addEventListener('keydown',function(e){if(e.key==='Enter'){im.click()}})});
+function close(){lb.classList.remove('on');if(last)last.focus()}
+lb.querySelector('.x').onclick=close;lb.querySelector('.pv1').onclick=function(e){e.stopPropagation();show(cur-1)};lb.querySelector('.nx').onclick=function(e){e.stopPropagation();show(cur+1)};
+lb.addEventListener('click',function(e){if(e.target===lb)close()});
+document.addEventListener('keydown',function(e){if(!lb.classList.contains('on'))return;if(e.key==='Escape')close();if(e.key==='ArrowLeft')show(cur-1);if(e.key==='ArrowRight')show(cur+1)});
 </script>
 </body>
 </html>
