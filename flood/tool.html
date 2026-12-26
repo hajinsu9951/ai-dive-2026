@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리 기록으로 기준값 찾기</title><link rel="stylesheet" href="app.css"></head>
+<body><header class="top"><div class="wrap"><a class="name" href="index.html">침수를 묻고, 재고, 예측하기</a></div></header>
+<main class="wrap plain"><h2>우리 기록으로 기준값 찾기</h2>
+<p>한 줄에 하루씩, 바꾸는 것과 재는 것을 적습니다. 엑셀에서 두 칸을 복사해 붙여도 됩니다. 이름이나 학번은 넣지 마세요.</p>
+<p><button class="btn w" data-s="meal">급식 줄 보기</button> <button class="btn w" data-s="river">산책로 보기</button> <button class="btn w" data-s="none">비우기</button></p>
+<div class="two"><div><label for="xy">기록 (x, y)</label><textarea id="xy" rows="9" placeholder="1, 2&#10;2, 5&#10;3, 6"></textarea></div>
+<div><p><label for="xn">바꾸는 것 (단위)</label><input class="t" id="xn"></p><p><label for="yn">재는 것 (단위)</label><input class="t" id="yn"></p>
+<p><label>행동을 정하는 기준 <input class="n" id="y0" inputmode="decimal"></label></p><p><label>덮어 둘 날 (끝에서부터) <input class="n" id="hd" inputmode="numeric"></label></p><p><label><input type="checkbox" id="org"> 원점을 지나는 직선으로 맞추기</label></p></div></div>
+<div id="out" class="gx" aria-live="polite"></div></main>
+<script src="calc.js"></script><script src="data.js"></script><script src="plot.js"></script><script src="tool.js"></script></body></html>
