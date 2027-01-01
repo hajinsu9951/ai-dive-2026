@@ -1,0 +1,199 @@
+<!DOCTYPE html><html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>수업과 연수 웹 잇기 · AI-DIVE</title>
+<meta name="description" content="AI-DIVE 재난 융합 수업의 차시와 인공지능 수학 연수 웹 여섯 개를 차시와 수학 개념으로 이어 봅니다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Gothic+A1:wght@500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --paper:#FBFAF7; --ink:#1A1A18; --ink2:#5F5D56; --rule:#D9D5CB; --rule2:#EDE9E0;
+  --accent:#7B2D26; --link:#1B3A5C; --panel:#FFFEFB;
+  --serif:'Noto Serif KR',Georgia,serif; --sans:'Gothic A1','Malgun Gothic',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --paper:#15171A; --ink:#E7E4DD; --ink2:#A09C92; --rule:#2F3338; --rule2:#23262A;
+  --accent:#D98B74; --link:#8FB8DE; --panel:#1A1D21; color-scheme:dark;
+}}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.7;margin:0;
+  word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(24px,env(safe-area-inset-left,0px));
+  padding-right:max(24px,env(safe-area-inset-right,0px))}
+h1,h2{font-family:var(--serif);font-weight:700;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:var(--link)}
+a:focus-visible{outline:3px solid var(--link);outline-offset:4px;border-radius:4px}
+.sep{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+header{padding-block:64px 72px;border-bottom:1px solid var(--rule)}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:64px;align-items:center}
+.eyebrow{font-size:14px;font-weight:700;color:var(--accent)}
+h1{font-size:clamp(36px,4.6vw,58px);line-height:1.18;letter-spacing:-.03em;margin:16px 0 24px}
+.lede{font-family:var(--serif);font-size:17.5px;line-height:1.9;text-wrap:pretty}
+.meta{font-size:13.5px;line-height:1.7;color:var(--ink2);margin-top:28px;padding-top:18px;border-top:1px solid var(--rule)}
+
+.card{display:flex;flex-direction:column;min-width:0;text-decoration:none;color:var(--ink)}
+.pic{display:block;overflow:hidden;border-radius:6px;background:var(--rule2)}
+.pic img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.card:hover .pic img{transform:scale(1.03)}
+.card b{display:block;font-weight:700;font-size:19px;line-height:1.4;letter-spacing:-.01em;margin-top:18px;text-wrap:balance}
+.card b span.k{display:block;font-size:14px;font-weight:500;letter-spacing:0;color:var(--accent);margin-top:3px}
+.card small{display:block;font-size:15px;color:var(--ink2);line-height:1.7;margin-top:10px;text-wrap:pretty}
+.card .go{margin-top:auto;padding-top:14px;font-size:15px;font-weight:700;color:var(--link)}
+.card:hover .go{text-decoration:underline;text-underline-offset:5px}
+.lead b{font-family:var(--serif);font-size:27px;margin-top:22px}
+.lead b span.k{font-family:var(--sans);font-size:15px;margin-top:4px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:52px 32px}
+
+section{padding-block:72px 0}
+main section:last-child{padding-bottom:88px}
+h2{font-size:clamp(25px,2.6vw,32px);line-height:1.35;letter-spacing:-.02em}
+h2 + p.sub{font-size:15.5px;color:var(--ink2);margin:8px 0 32px}
+.note{font-family:var(--serif);font-size:16px;line-height:1.9;color:var(--ink2);margin-top:48px;max-width:760px}
+.note b{color:var(--ink)}
+
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{padding:15px 16px 15px 0;text-align:left;vertical-align:baseline}
+th{font-size:14px;color:var(--ink2);font-weight:500;padding-block:10px;border-bottom:1px solid var(--ink)}
+td{border-bottom:1px solid var(--rule)}
+td:first-child{font-weight:700;white-space:nowrap;width:21%}
+th:last-child,td:last-child{text-align:right;white-space:nowrap;padding-right:0}
+td a{display:inline-block;padding:4px 2px;font-weight:700;text-underline-offset:4px}
+
+.flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.flow li{position:relative;padding:30px 16px 0 0}
+.flow li::before{content:"";position:absolute;left:0;right:0;top:7px;height:2px;background:var(--rule)}
+.flow li:last-child::before{display:none}
+.flow li::after{content:"";position:absolute;left:0;top:1px;width:14px;height:14px;border-radius:50%;background:var(--paper);border:2px solid var(--ink2)}
+.flow .n{display:block;font-size:14px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.flow .s{display:block;font-size:18px;font-weight:700;line-height:1.5}
+.flow .o{display:block;font-size:14.5px;line-height:1.6;color:var(--ink2);margin-top:6px}
+.flow .here::after{background:var(--accent);border-color:var(--accent)}
+.flow .here .n,.flow .here .s{color:var(--accent)}
+.flow .here .o{color:var(--ink);font-weight:700}
+
+footer{border-top:1px solid var(--rule);padding-block:36px 56px;font-size:14px;line-height:1.8;color:var(--ink2)}
+footer p{max-width:820px}
+footer p + p{margin-top:10px}
+
+@media (max-width:1000px){
+  .top{grid-template-columns:1fr;gap:44px}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:44px 24px}
+  .flow{grid-template-columns:1fr}
+  .flow li{padding:0 0 24px 34px}
+  .flow li::before{left:6px;right:auto;top:8px;bottom:-8px;width:2px;height:auto}
+  .flow li::after{top:6px}
+}
+@media (max-width:640px){
+  .wrap{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+  header{padding-block:40px 52px}
+  section{padding-top:56px}
+  .cards{grid-template-columns:1fr;gap:44px}
+  .lead b{font-size:23px}
+  thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  tbody,tr,td{display:block;width:auto}
+  tr{padding:16px 0;border-bottom:1px solid var(--rule)}
+  td,td:first-child{border:0;padding:0;width:auto}
+  td:nth-child(2){color:var(--ink2);font-size:15px;margin:2px 0 6px}
+  td:last-child{text-align:left}
+  td a{padding:8px 4px 8px 0}
+}
+@media (prefers-reduced-motion:reduce){.pic img{transition:none}.card:hover .pic img{transform:none}}
+
+.back{display:inline-block;font-weight:700;font-size:15px;margin-bottom:26px}
+header.sub{padding-block:44px 48px}
+.ways{display:flex;gap:28px;border-bottom:1px solid var(--rule);margin-bottom:32px}
+.ways button{font:700 17px var(--sans);color:var(--ink2);background:none;border:0;border-bottom:3px solid transparent;padding:12px 0;cursor:pointer}
+.ways button[aria-selected=true]{color:var(--ink);border-color:var(--accent)}
+button:focus-visible{outline:3px solid var(--link);outline-offset:3px;border-radius:4px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
+.steps li{position:relative}
+.steps li::before{content:"";position:absolute;left:0;right:0;top:15px;height:2px;background:var(--rule)}
+.steps li:last-child::before{display:none}
+.steps button{position:relative;display:block;width:100%;min-height:96px;text-align:left;font:inherit;color:inherit;background:none;border:0;padding:36px 12px 8px 0;cursor:pointer}
+.steps button::before{content:"";position:absolute;left:0;top:9px;width:14px;height:14px;border-radius:50%;background:var(--paper);border:2px solid var(--ink2)}
+.steps b{display:block;font-size:18px}.steps small{display:block;font-size:14px;line-height:1.5;color:var(--ink2)}
+.steps button[aria-pressed=true]::before{background:var(--accent);border-color:var(--accent)}
+.steps button[aria-pressed=true] b{color:var(--accent)}
+.maths{display:flex;flex-wrap:wrap;gap:10px}
+.maths button,.tag{font:500 15px var(--sans);color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:10px 15px;min-height:44px;cursor:pointer}
+.maths button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.now{margin-top:40px;padding-top:28px;border-top:1px solid var(--ink);display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:56px;align-items:start}
+.now h2{font-size:25px}.now .q{font-family:var(--serif);font-size:17px;line-height:1.85;margin:12px 0 18px}
+.now .lk a{display:block;font-weight:700;padding:7px 0;text-underline-offset:4px}
+.it{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;padding:24px 0;border-bottom:1px solid var(--rule)}
+.it:first-child{padding-top:4px}
+.it img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:6px;display:block;background:var(--rule2)}
+.it h3{margin:0;font-size:19px;line-height:1.4}.it h3 a{color:var(--ink);text-decoration:none}.it h3 a:hover{text-decoration:underline}
+.it .st{color:var(--accent);font-size:14.5px;font-weight:500}.it p{font-size:15.5px;line-height:1.75;margin:8px 0 10px}
+.it .open{font-weight:700;margin-right:10px;display:inline-block;padding:8px 0;text-underline-offset:4px}
+.tag{font-size:14px;padding:5px 11px;min-height:36px;margin:0 6px 6px 0;color:var(--ink2)}
+[hidden]{display:none!important}
+@media(max-width:1000px){.steps{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:12px}.now{grid-template-columns:1fr;gap:28px}}
+@media(max-width:640px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.it{grid-template-columns:1fr;gap:14px}.ways{gap:22px}.ways button{font-size:16px}}
+</style></head><body>
+<header class="sub"><div class="wrap">
+  <a class="back" href="../">← AI-DIVE 수업 자료실</a>
+  <h1>수업과 연수 웹 잇기</h1>
+  <p class="lede">재난 융합 수업의 차시를 누르면 이어서 할 수 있는 연수 웹 활동이 나옵니다. 쓰는 수학으로도 찾을 수 있습니다.</p>
+</div></header>
+<main class="wrap"><section>
+  <div class="ways" role="tablist" aria-label="찾는 방법"><button type="button" role="tab" id="td" aria-controls="pd">차시로 찾기</button><button type="button" role="tab" id="tm" aria-controls="pm">수학으로 찾기</button></div>
+  <div id="pd" role="tabpanel" aria-labelledby="td"><ol class="steps" id="steps"></ol></div>
+  <div id="pm" role="tabpanel" aria-labelledby="tm" hidden><div class="maths" id="maths"></div></div>
+  <div class="now" aria-live="polite"><div id="about"></div><div id="out"></div></div>
+  <p class="note"><a href="https://hajinsu9951.github.io/ai-math-pro-lab/six/">연수 웹 여섯 개 첫 화면</a>에서 전체 활동을 볼 수 있습니다. 차시와 활동은 다루는 질문과 수학이 비슷한 것끼리 이었으며, 실제로 이어서 수업한 기록은 아닙니다.</p>
+</section></main>
+<footer><div class="wrap"><p>대전대신고등학교 AI·융합교육 교사연구회 (AI-DIVE)</p></div></footer>
+<script>
+const P='https://hajinsu9951.github.io/ai-math-pro-lab/';
+const M={
+history:['역사','1일차','재난 연표·원인 범주표','재난은 왜 반복되는가?',[]],
+chem:['화학','1일차','모둠 탐구 설계서','검증 가능한 질문은 어떻게 만들까?',[]],
+korean:['국어','2일차','핵심 키워드·탐구 질문','뉴스는 재난을 어떻게 재현하는가?',[]],
+info:['정보','2일차','정제 데이터셋','기준이 바뀌면 결론도 바뀔까?',[]],
+mathb:['수학 B','3일차','센서 실측 1차 자료','센서 판단을 어디까지 믿을까?',[]],
+matha:['수학 A','3일차','핵심 변수·결론 카드','자주 나온 단어가 중요한 단어일까?',[]],
+mathc:['수학 C','4일차','예측 모델·행동 제안','어떻게 반복하여 최적값에 도달할까?',[['../gradient-descent/','경사하강법 탐구실'],['../gradient-expedition/','기울기 원정대 B-1·B-2']]],
+final:['통합 발표','4일차','대응방안 포스터','지역 사회에 무엇을 제안할까?',[]]};
+const T=['로그와 TF-IDF','벡터의 내적','행렬과 필터','기준값과 판정','이차함수와 미분계수','경사하강법과 학습률'];
+const R='rain/web/',F='flaw/',I='six/image/',X='six/text/',G='six/slope/',W='six/stride/';
+const IT=[
+['rain1','같은 비, 다른 말','1차시 역사',R,'lesson.html?m=c#0','옛 대전 사진과 재난 연표를 읽고 침수 원인을 나눕니다.',['history'],[]],
+['image6','이미지 복원 프로젝트','6차시 우리 사진으로',I,'lesson.html?m=c#3','무엇을 그대로 두고 무엇을 바꿔 찍을지 정합니다. 변인을 정하는 연습을 사진으로 이어 갑니다.',['chem'],[]],
+['rain2','같은 비, 다른 말','2차시 국어',R,'lesson.html?m=c#1','침수를 다룬 기사 네 편을 읽고 제목을 바꿔 씁니다.',['korean'],[]],
+['text4','텍스트 데이터 분석','표본과 결론',X,'app.html#4-1','긴 리뷰 두 건을 빼도 같은 결론인지 확인합니다. 정제 기준이 결과를 바꾸는 경우를 글에서 봅니다.',['info'],[]],
+['flaw1','흠집탐정단','1차시 필터',F,'lesson.html?m=c#0','밝기 표에서 경계를 찾고 필터를 하나씩 만듭니다.',[],[2]],
+['flaw2','흠집탐정단','2차시 판정',F,'lesson.html?m=c#1','필터 값을 활성화 함수에 넣어 재검과 통과를 가릅니다. 센서의 켜짐과 꺼짐처럼 기준값을 정하는 문제입니다.',['mathb'],[3]],
+['rain3','같은 비, 다른 말','3차시 수학',R,'lesson.html?m=c#2','글 여덟 편의 단어를 세어 TF-IDF를 구합니다.',['matha'],[0]],
+['rain4','같은 비, 다른 말','4차시 수학',R,'lesson.html?m=c#3','코사인으로 기사와 논문이 닮은 정도를 구합니다.',['matha'],[1]],
+['text1','텍스트 데이터 분석','순위 읽기',X,'app.html#1-1','많이 나온 단어와 그곳다운 단어가 왜 다른지 리뷰로 봅니다.',['matha'],[0]],
+['text3','텍스트 데이터 분석','함께 나온 말',X,'app.html#3-1','0과 1로 쓴 표를 곱해 함께 나온 리뷰를 셉니다.',[],[2]],
+['stride1','내 보폭을 학습하는 AI','손실의 그래프',W,'app.html#1-3','보폭마다 손실을 구해 골짜기 모양의 그래프를 보고, 바닥에서 내 보폭을 정합니다.',['mathc'],[4]],
+['slope2','기울기 원정대','학습률의 벽',G,'app.html#2-3','학습률이 얼마보다 크면 멀어지는지 찾습니다. 수학 C에서 본 수렴과 발산을 다시 확인합니다.',['mathc'],[5]],
+['image2','이미지 복원 프로젝트','2~3차시 색 되돌리기',I,'lesson.html?m=c#1','짝지은 색으로 보정식을 배웁니다. 침식 자료에 직선을 맞춘 방법을 사진에 씁니다.',['mathc'],[5]],
+['image4','이미지 복원 프로젝트','4~5차시 경계 되살리기',I,'lesson.html?m=c#2','선명화 필터를 만들어 흐린 사진에 겁니다.',[],[2]],
+['rain5','같은 비, 다른 말','5차시 함께',R,'lesson.html?m=c#4','새 글로 다시 해 보고 우리 주제로 바꿉니다.',['final'],[]]];
+const $=s=>document.querySelector(s),E=(t,a={},h='')=>{const e=document.createElement(t);for(const k in a)e.setAttribute(k,a[k]);e.innerHTML=h;return e};
+const key={};Object.keys(M).forEach(k=>{const b=E('button',{type:'button'},`<b>${M[k][0]}</b><small>${M[k][1]}<br>${M[k][2]}</small>`);b.onclick=()=>go(k);key[k]=b;const l=E('li');l.append(b);$('#steps').append(l)});
+T.forEach((t,i)=>{const b=E('button',{type:'button'},t);b.onclick=()=>go('m'+(i+1));key['m'+(i+1)]=b;$('#maths').append(b)});
+let last={d:'history',m:'m1'};
+function show(k){
+ const m=/^m\d$/.test(k),n=m?+k[1]-1:-1;last[m?'m':'d']=k;
+ for(const x in key)key[x].setAttribute('aria-pressed',x===k);
+ $('#td').setAttribute('aria-selected',!m);$('#tm').setAttribute('aria-selected',m);$('#pd').hidden=m;$('#pm').hidden=!m;
+ const list=IT.filter(i=>m?i[7].includes(n):i[6].includes(k));
+ const mods=m?Object.keys(M).filter(x=>list.some(i=>i[6].includes(x))):[k];
+ $('#about').innerHTML=m?`<h2>${T[n]}</h2><p class="q">이 수학을 쓰는 활동 ${list.length}개입니다.</p><div class="lk">${mods.map(x=>`<a href="../lessons/#${x}">AI-DIVE ${M[x][0]} 수업 보기</a>`).join('')}</div>`
+  :`<h2>${M[k][0]}</h2><p class="q">${M[k][3]}</p><div class="lk"><a href="../lessons/#${k}">AI-DIVE ${M[k][0]} 수업 보기</a>${M[k][4].map(l=>`<a href="${l[0]}">${l[1]}</a>`).join('')}</div>`;
+ const o=$('#out');o.innerHTML='';
+ list.forEach(i=>{const u=P+i[3]+i[4],tags=m?i[6].map(x=>[x,M[x][0]+' 차시']):i[7].map(x=>['m'+(x+1),T[x]]);
+  const a=E('article',{class:'it'},`<a href="${u}" tabindex="-1" aria-hidden="true"><img src="${P+i[3]}img/hero.jpg" alt="" loading="lazy"></a><div><h3><a href="${u}">${i[1]}</a></h3><span class="st">${i[2]}</span><p>${i[5]}</p><a class="open" href="${u}">열기 →</a></div>`);
+  tags.forEach(t=>{const b=E('button',{type:'button',class:'tag'},t[1]);b.onclick=()=>go(t[0]);a.lastChild.append(b)});o.append(a)});
+}
+function go(k){if(location.hash.slice(1)===k)show(k);else location.hash=k}
+$('#td').onclick=()=>go(last.d);$('#tm').onclick=()=>go(last.m);
+const cur=()=>{const k=location.hash.slice(1);return key[k]?k:'history'};
+addEventListener('hashchange',()=>show(cur()));show(cur());
+</script></body></html>
