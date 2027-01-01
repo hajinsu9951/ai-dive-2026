@@ -100,7 +100,11 @@ footer p + p{margin-top:10px}
   td a{padding:8px 4px 8px 0}
 }
 @media (prefers-reduced-motion:reduce){.pic img{transition:none}.card:hover .pic img{transform:none}}
+.hub{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;margin-top:32px;padding:20px 24px;background:var(--panel);border:1px solid var(--ink);border-radius:8px;color:var(--ink);text-decoration:none}
+.hub b{font-size:21px}.hub span{color:var(--ink2);font-size:16px}.hub i{font-style:normal;font-weight:700;color:var(--link);margin-left:auto}.hub:hover b{text-decoration:underline;text-underline-offset:5px}.hub:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+@media(max-width:640px){.hub i{margin-left:0}}
 </style></head><body>
+<script src="https://hajinsu9951.github.io/ai-dive-2026/nav.js"></script>
 
 <header><div class="wrap top">
   <div>
@@ -122,6 +126,7 @@ footer p + p{margin-top:10px}
 </div></header>
 
 <main class="wrap">
+<a class="hub" href="connect/"><b>수업과 학생 사례 잇기</b><span>학생 사례와 이어서 할 연수 활동을 한곳에서 찾습니다.</span><i>열기 →</i></a>
 
 <section>
   <h2>바로 열어 보는 수업 페이지</h2>
@@ -166,7 +171,6 @@ footer p + p{margin-top:10px}
       <span class="go">열기 →</span>
     </a>
   </div>
-  <div class="note"><a href="connect/"><b>수업과 연수 웹 잇기</b></a>에서는 재난 융합 수업의 차시나 쓰는 수학을 눌러, 이어서 할 인공지능 수학 연수 활동을 찾습니다.</div>
   <div class="note">「경사하강법 탐구실」과 「k-NN 스마트 화분 실습실」은 서로 짝입니다. 경사하강법 쪽은 <b>연속값을 예측</b>하고 손실을 미분해
   매개변수를 찾습니다. 화분 쪽은 <b>상태를 분류</b>하고 가장 닮은 기록에 투표합니다.
   검증 지표도 결정계수와 혼동행렬로 갈라집니다.</div>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>인공지능 수학 우수 활동 갤러리</title>
+<meta name="claude:search" content="고등학교 인공지능 수학 2학기 우수 활동 갤러리입니다. 포스터와 수학적 원리로 쓴 수상 이유, 수식을 등급별로 보고 검색하며, 학생이 만든 웹앱을 바로 실행합니다. 파란 등고선 위에 포스터를 건 온라인 전시, 탐구 작품 아카이브입니다.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<link rel="preload" href="assets/lib/pretendard.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/lib/katex.min.css"><link rel="stylesheet" href="style.css">
+</head><body>
+<script src="https://hajinsu9951.github.io/ai-dive-2026/nav.js"></script>
+<header class="hero"><svg id="field" aria-hidden="true"></svg>
+<nav class="top"><b>대전대신고 인공지능 수학</b><span class="scroll"><a href="#works">수상작</a><a href="#make">산출물</a><a href="#dive">AI-DIVE</a><a href="#more">다른 활동</a><a href="#about">심사 기준</a></span></nav>
+<div class="intro"><h1>인공지능 수학<br>우수 활동 갤러리</h1>
+<div><p>2026학년도 2학기, 학생들이 우리 지역의 문제를 데이터로 묻고 수학으로 답했습니다. 작품마다 어떤 수학적 원리로 상을 받았는지 함께 적었습니다.</p><p class="cnt" id="cnt"></p></div></div>
+<div class="shelfhead"><h2>대상 10편</h2><span class="arrows"><button id="prev" aria-label="이전 작품">←</button><button id="next" aria-label="다음 작품">→</button></span></div>
+<div class="shelf" id="shelf" tabindex="0" aria-label="대상 작품"></div></header>
+<main>
+<section id="works" class="band"><h2>수상작</h2><p class="note sub" id="tn2"></p>
+<div class="tools"><div class="seg scroll" id="tier" role="group" aria-label="등급"></div>
+<div class="pick"><label class="vh" for="cat">분야</label><select id="cat"></select><label class="vh" for="q">검색</label><input id="q" type="search" placeholder="제목, 원리, 자료 검색"></div></div>
+<div class="topics" id="topics" role="group" aria-label="수학 원리"></div><p class="hit" id="hit" role="status"></p><div id="list"></div></section>
+<section id="make" class="band blue"><div class="lead"><h2>직접 열어 보는 산출물</h2><p>웹앱과 깃허브, 외부 링크로 낸 최종 산출물을 따로 모았습니다. ‘바로 실행’은 이 갤러리 안에서 열리고, ‘주소 보류’는 학생 계정이 드러나 가린 주소입니다.</p></div>
+<div class="seg scroll" id="kind" role="group" aria-label="산출물 종류"></div><div class="apps" id="apps"></div></section>
+<section id="dive" class="band"><div class="lead"><h2>AI-DIVE 교사연구회</h2><p>7명의 교사가 5개 교과, 7개 모듈을 16차시로 이은 융합 수업 ‘재난, 데이터로 읽다’입니다. 앞 교과의 산출물이 다음 교과의 입력 자료가 됩니다.</p></div>
+<ol class="pipe" id="pipe"></ol>
+<div class="divemath"><div><h3>수학C, 반복하여 최적값에 도달하기</h3><p>구조물 침식 자료 다섯 점에 직선을 맞추며 경사하강법을 손으로 확인합니다. 기울기만 있는 모형 y = ax에서 학습률이 1/11을 넘으면 발산하고, 1/44에서는 수렴하는 것을 직접 봅니다. 절편까지 두면 결정계수가 0.530에서 0.947로 올라갑니다.</p>
+<div class="tex" data-tex="a_{k+1}-a^{*}=(1-22\alpha)\,(a_k-a^{*}),\qquad 0<\alpha<\tfrac{1}{11}"></div>
+<label for="lr">학습률 α <output id="lro">0.023</output></label><input id="lr" type="range" min="0.005" max="0.1" step="0.001" value="0.023"><p id="lrm" class="note" role="status"></p></div><svg id="gd" role="img" aria-label="학습률에 따른 경사하강법의 경로"></svg></div>
+<div class="divelinks" id="divelinks"></div><p class="note">수업에 쓴 침식 자료는 가상 센서 자료입니다. 수업의 사후 효과 검증은 진행 중이라 결과를 싣지 않았습니다.</p></section>
+<section id="more" class="band" style="padding-top:0"><div class="lead"><h2>다른 활동 이어 보기</h2><p>AI-DIVE 수업과 융합프로젝트, 교사 연수 활동으로 이어집니다.</p></div>
+<div class="divelinks"><a href="https://hajinsu9951.github.io/ai-dive-2026/"><b>AI-DIVE 수업 자료실</b><span>재난을 다룬 융합 수업의 첫 화면으로 갑니다.</span></a><a href="https://hajinsu9951.github.io/ai-dive-2026/connect/"><b>수업과 학생 사례 잇기</b><span>학생 사례와 이어지는 활동을 한곳에서 찾습니다.</span></a><a href="https://hajinsu9951.github.io/ai-dive-2026/lessons/cases/"><b>AI-DIVE 학생 우수 사례</b><span>비 예측, 누전 예보, 빗물받이 정비를 다룬 보고서를 봅니다.</span></a><a href="https://hajinsu9951.github.io/aifp-2026/portfolio.html"><b>인공지능 융합프로젝트 포트폴리오</b><span>공동교육과정 학생들의 탐구 열두 건을 봅니다.</span></a><a href="https://hajinsu9951.github.io/aifp-2026/"><b>융합프로젝트 수업 운영실</b><span>회차별 수업 자료와 실습을 봅니다.</span></a><a href="https://hajinsu9951.github.io/ai-math-pro-lab/six/"><b>인공지능 수학 연수 웹</b><span>이미지, 텍스트, 기울기 활동을 직접 조작합니다.</span></a><a href="https://hajinsu9951.github.io/ai-math-pro-lab/rain/web/"><b>같은 비, 다른 말</b><span>침수 기사와 논문의 단어를 세어 얼마나 닮았는지 봅니다.</span></a><a href="https://hajinsu9951.github.io/ai-math-pro-lab/"><b>연수 실습 허브</b><span>TF-IDF와 경사하강 계산기, 실습 엑셀을 씁니다.</span></a></div></section>
+<section id="about" class="band ink"><h2>심사 기준</h2><div class="crit"><div><h3>보고서</h3><p>순서도와 단계별 수학 설명, 지역 문제를 데이터 문제로 바꾼 과정, 모델의 분석과 검증을 보았습니다.</p></div><div><h3>포스터</h3><p>탐구 흐름의 구성, 결과의 시각화, 수학 모델과 코드의 연결을 보았습니다.</p></div><div><h3>수학적 깊이</h3><p>식을 직접 유도했는지, 결과를 수학으로 해석했는지, 한계를 정직하게 밝혔는지를 함께 보았습니다.</p></div></div>
+<p id="tn"></p><p class="note">같은 등급 안에서는 가나다순으로 놓았습니다. 수치는 학생이 낸 보고서와 포스터의 값이며, 학생 이름은 가렸습니다.</p><p class="note">ⓒ 2026 대전대신고등학교. 학생 산출물을 허락 없이 복제하거나 배포할 수 없습니다. 지도교사 하진수</p></section>
+</main>
+<dialog id="dlg" aria-labelledby="dt"><div class="bar"><span id="dtier"></span><span><button id="dp" aria-label="이전 작품">←</button><button id="dn" aria-label="다음 작품">→</button><button id="dx">닫기</button></span></div><div id="body"></div></dialog>
+<dialog id="view" aria-label="크게 보기"><div class="bar"><span id="vt"></span><span><button id="vx">닫기</button></span></div><div id="vb"></div></dialog>
+<script src="config.js"></script><script src="data.js"></script><script src="assets/lib/katex.min.js"></script><script src="app.js"></script>
+</body></html>

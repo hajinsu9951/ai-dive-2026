@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>전력 수급 위기 예측기</title>
+<meta name="claude:search" content="월과 예상 최대전력을 입력하면 공급예비율 10% 미만 위기 확률을 계산하는 웹 도구입니다. 시그모이드 뉴런 모델과 관리도 판정을 비교하고 계산 과정과 혼동행렬 결과를 보여줍니다. 흰색과 검은색 타일을 번갈아 쓰는 제품 소개 페이지 스타일입니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+:root{color-scheme:light;--blue:#0066cc;--blue2:#2997ff;--ink:#1d1d1f;--sub:#6e6e73;--par:#f5f5f7;--tile:#1d1d1f;--line:#d2d2d7;--red:#e30000}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.47 "Pretendard Variable",Pretendard,-apple-system,sans-serif;letter-spacing:-.374px;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-x:clip}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+h1,h2,h3,p{margin:0}
+:root{--ease:cubic-bezier(.28,.11,.32,1)}
+.ch{display:inline-block;animation:charIn 1.05s var(--ease) both}
+@keyframes charIn{from{opacity:0;transform:translateY(.7em) rotate(6deg);filter:blur(8px)}60%{filter:blur(0)}to{opacity:1;transform:none;filter:none}}
+.in{animation:rise .9s var(--ease) both}.d1{animation-delay:.08s}.d3{animation-delay:.26s}.d4{animation-delay:.36s}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+.rv{opacity:0;transform:translateY(28px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.rv.on{opacity:1;transform:none}
+.btn,.chips button{transition:transform .15s var(--ease),translate .6s cubic-bezier(.2,.8,.2,1.25),scale .6s cubic-bezier(.2,.8,.2,1.25)}
+.btn.mag{transition:transform .15s var(--ease),translate .14s linear,scale .3s var(--ease)}
+.btn:active{transform:scale(.95)}.chips button:active{transform:scale(.97)}
+[data-tilt]{transition:transform .7s var(--ease)}[data-tilt].tilting{transition:transform .12s linear}
+.stmt{padding:clamp(80px,12vw,160px) 0}
+.stmt p{font-size:clamp(28px,4.4vw,52px);font-weight:700;line-height:1.2;letter-spacing:-.025em;max-width:22ch}
+.stmt .w{color:#d2d2d7;transition:color .35s var(--ease)}.stmt .w.lit{color:var(--ink)}
+.pop{animation:pop .45s var(--ease)}
+@keyframes pop{from{transform:scale(.94);opacity:.4}to{transform:none;opacity:1}}
+.sbar{height:2px;background:#3a3a3c;border-radius:2px;margin-top:14px;overflow:hidden}
+.sbar i{display:block;height:100%;background:#fff;transform-origin:0 50%;transform:scaleX(0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}.stmt .w{color:var(--ink)}}
+</style></head><body>
+
+<style>
+.nav{background:#000;color:#fff;font-size:12px}
+.nav .wrap{height:44px;display:flex;align-items:center;justify-content:space-between}
+.nav b{font-weight:600;font-size:14px}
+.nav a{color:#fff;opacity:.8;text-decoration:none;margin-left:22px}
+.hero{text-align:center;padding:80px 0 56px}
+.eyebrow{font-size:21px;font-weight:600;color:var(--blue)}
+.hero h1{font-size:clamp(38px,7vw,76px);font-weight:700;line-height:1.07;letter-spacing:-.03em;margin-top:12px}
+.hero p{font-size:clamp(19px,2.4vw,26px);color:var(--sub);margin:18px auto 0;max-width:30ch;line-height:1.3}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:999px;font:inherit;font-size:17px;text-decoration:none;cursor:pointer;border:0}
+.btn.p{background:var(--blue);color:#fff}
+.btn.s{box-shadow:inset 0 0 0 1px var(--blue);color:var(--blue);background:none}
+</style>
+<nav class="nav"><div class="wrap"><b>전력 수급 위기 예측기</b><span><a href="#tool">예측하기</a><a href="#how">원리</a><a href="#result">결과</a></span></div></nav>
+<section class="hero"><div class="wrap">
+<p class="eyebrow in d1">인공지능 수학 프로젝트</p>
+<h1 id="ht"><span class="ln">블랙아웃 위기,</span><br><span class="ln">한 달 먼저 알아챕니다.</span></h1>
+<p class="in d3">월과 예상 최대전력만 넣으면 인공신경망이 공급예비율 10% 미만 위기 확률을 계산합니다.</p>
+<div class="btns in d4"><a class="btn p" href="#tool">지금 예측하기</a><a class="btn s" href="#how">어떻게 계산하나요</a></div>
+</div></section>
+<section class="stmt"><div class="wrap"><p id="st">매년 여름, 전력 예비율이 10% 아래로 떨어집니다. 132개월 중 16번, 그중 12번이 7월과 8월이었습니다. 위기는 놓치지 않으면서 헛경보는 줄이는 기준을 찾았습니다.</p></div></section>
+
+<style>
+.toolsec{background:var(--par);padding:72px 0}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:20px}
+@media(max-width:780px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:#fff;border-radius:18px;padding:28px}
+.k{font-size:14px;font-weight:600;color:var(--sub)}
+label{display:block;font-weight:600;margin:18px 0 8px;font-size:15px}
+select,input[type=number]{width:100%;font:inherit;font-size:17px;padding:12px 14px;min-height:48px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+select:focus,input:focus{outline:2px solid var(--blue);outline-offset:1px}
+input[type=range]{width:100%;accent-color:var(--blue);margin-top:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips button{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.chips button:hover{border-color:var(--blue);color:var(--blue)}
+.prob{font-size:clamp(64px,10vw,96px);font-weight:700;letter-spacing:-.04em;line-height:1;margin-top:8px;font-variant-numeric:tabular-nums}
+.bar{height:10px;background:#e8e8ed;border-radius:5px;position:relative;margin:22px 0 6px;overflow:visible}
+.bar i{display:block;height:100%;border-radius:5px;background:var(--blue);transition:width .3s}
+.bar span{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--red);left:15%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.two div{background:var(--par);border-radius:12px;padding:14px}
+.pill{display:inline-block;margin-top:6px;padding:4px 14px;border-radius:999px;font-weight:700;font-size:15px;color:#fff}
+.calc{margin-top:16px;font-size:14px;color:var(--sub);line-height:1.8;font-variant-numeric:tabular-nums}
+</style>
+<section class="toolsec" id="tool"><div class="wrap">
+<div class="grid rv">
+ <div class="card" data-tilt="4">
+  <p class="k">입력</p>
+  <label for="m">월</label><select id="m"></select>
+  <label for="p">예상 최대전력 (MW)</label>
+  <input id="p" type="number" min="60000" max="110000" step="100" value="93000">
+  <input id="pr" type="range" min="60000" max="110000" step="100" value="93000" aria-label="예상 최대전력 슬라이더">
+  <label>실제 기록 불러오기</label>
+  <div class="chips" id="pre"></div>
+ </div>
+ <div class="card" data-tilt="4">
+  <p class="k">인공신경망이 계산한 위기 확률</p>
+  <div class="prob" id="prob">–</div>
+  <div class="bar"><i id="fill"></i><span></span></div>
+  <p style="font-size:13px;color:var(--sub)">빨간 선은 총비용이 가장 작은 경보 기준 15%</p>
+  <div class="two">
+   <div><p class="k">신경망 판정</p><span id="nn" class="pill"></span></div>
+   <div><p class="k">관리도 판정 (평균+1σ)</p><span id="spc" class="pill"></span></div>
+  </div>
+  <div class="calc" id="calc"></div>
+ </div>
+</div>
+</div></section>
+
+<style>
+.dark{background:var(--tile);color:#fff;padding:88px 0}
+.dark h2,.res h2{font-size:clamp(32px,4.6vw,52px);font-weight:700;letter-spacing:-.03em;line-height:1.1}
+.dark .lead{color:#a1a1a6;margin-top:12px;max-width:40ch}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:40px}
+@media(max-width:780px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.steps div{background:#2a2a2c;border-radius:18px;padding:22px}
+.steps b{display:block;color:var(--blue2);font-size:14px}
+.steps h3{font-size:21px;font-weight:700;margin:6px 0 8px}
+.steps p{font-size:14px;color:#cfcfd4;line-height:1.5}
+</style>
+<section class="dark" id="how"><div class="wrap">
+<h2 class="rv">네 단계로 위기 확률을 계산합니다.</h2>
+<p class="lead rv">2016~2022년 85개월 데이터로 교차엔트로피 손실을 경사하강법(학습률 0.5, 3,000회)으로 줄여 가중치를 얻었습니다. 손실 0.693 → 0.202.</p>
+<div class="steps" id="steps">
+<div class="rv" data-tilt="6"><b>01</b><h3>정규화</h3><p>x₁ = (최대전력 − 65,700) ÷ 31,415<br>x₂ = 7·8월이면 1</p><div class="sbar"><i></i></div></div>
+<div class="rv" data-tilt="6"><b>02</b><h3>가중합</h3><p>z = 4.658x₁ + 2.466x₂ − 5.724</p><div class="sbar"><i></i></div></div>
+<div class="rv" data-tilt="6"><b>03</b><h3>시그모이드</h3><p>확률 = 1 ÷ (1 + e<sup>−z</sup>)</p><div class="sbar"><i></i></div></div>
+<div class="rv" data-tilt="6"><b>04</b><h3>경보 판정</h3><p>확률 15% 이상이면 경보. 놓친 위기 비용을 헛경보의 10배로 두고 고른 기준입니다.</p><div class="sbar"><i></i></div></div>
+</div>
+</div></section>
+
+<style>
+.res{padding:88px 0;background:#fff}
+.big3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:36px}
+@media(max-width:780px){.big3{grid-template-columns:minmax(0,1fr)}}
+.big3 div{background:var(--par);border-radius:18px;padding:24px}
+.big3 strong{display:block;font-size:44px;font-weight:700;letter-spacing:-.03em;color:var(--blue)}
+.big3 span{font-size:15px;color:var(--sub)}
+.scroll{overflow-x:auto;margin-top:28px}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:15px}
+th,td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:center}
+th{color:var(--sub);font-weight:600;font-size:13px}
+td:first-child,th:first-child{text-align:left}
+tr.hl td{font-weight:700;color:var(--blue)}
+footer{background:var(--par);color:var(--sub);font-size:12px;padding:28px 0}
+</style>
+<section class="res" id="result"><div class="wrap">
+<h2 class="rv">같은 재현율, 헛경보는 절반 이하.</h2>
+<p class="rv" style="color:var(--sub);margin-top:12px">2023~2026년 47개월(위기 7개월)로 시험한 결과입니다.</p>
+<div class="big3">
+<div class="rv" data-tilt="5"><strong data-to="85.7" data-suf="%">85.7%</strong><span>재현율 · 위기 7개월 중 6개월 포착</span></div>
+<div class="rv" data-tilt="5"><strong>11 → <span data-to="4">4</span></strong><span>헛경보 횟수 · 관리도 대비</span></div>
+<div class="rv" data-tilt="5"><strong>21 → <span data-to="14">14</span></strong><span>총비용 · 놓친 위기×10 + 헛경보×1</span></div>
+</div>
+<div class="scroll rv"><table><thead><tr><th>방법</th><th>TP</th><th>FP</th><th>FN</th><th>TN</th><th>정확도</th><th>재현율</th><th>비용</th></tr></thead><tbody id="tb"></tbody></table></div>
+</div></section>
+<footer><div class="wrap">데이터: 한국전력거래소, 「전력수급실적」, 전력통계정보시스템(EPSIS), epsis.kpx.or.kr (2026.11.29 접속) · 인공지능 수학 프로젝트 최종 제작물</div></footer>
+
+<script>{
+const W1=4.65835963,W2=2.46595983,B=-5.7244977,PMIN=65700,PMAX=97115,SPC=86393,T=0.15;
+const $=id=>document.getElementById(id);
+$('m').innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}"${i===7?' selected':''}>${i+1}월</option>`).join('');
+const pre=[['2024년 8월 · 위기',8,97115],['2019년 8월 · 위기',8,90314],['2023년 8월 · 정상',8,93615],['2025년 12월 · 정상',12,82812]];
+$('pre').innerHTML=pre.map((p,i)=>`<button type="button" data-i="${i}">${p[0]}</button>`).join('');
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=pre[+b.dataset.i];$('m').value=p[1];$('p').value=p[2];$('pr').value=p[2];run()});
+const rows=[['전부 정상으로 찍기',0,0,7,40,'85.1%','0%',70],['관리도 (평균+1σ)',6,11,1,29,'74.5%','85.7%',21],['신경망 (기준 50%)',5,2,2,38,'91.5%','71.4%',22],['신경망 (기준 15%, 비용 최적)',6,4,1,36,'89.4%','85.7%',14]];
+$('tb').innerHTML=rows.map((r,i)=>`<tr${i===3?' class="hl"':''}>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+const tag=(el,on)=>{el.textContent=on?'위기 경보':'정상';el.style.background=on?'var(--red)':'var(--ink)'};
+function run(){const m=+$('m').value,p=+$('p').value||0;const x1=(p-PMIN)/(PMAX-PMIN),x2=(m===7||m===8)?1:0;const z=W1*x1+W2*x2+B,pr=1/(1+Math.exp(-z));
+$('prob').textContent=(pr*100).toFixed(1)+'%';$('fill').style.width=Math.min(100,pr*100).toFixed(1)+'%';tag($('nn'),pr>=T);tag($('spc'),p>SPC);
+$('calc').innerHTML=`x₁ = (${p.toLocaleString()} − 65,700) ÷ 31,415 = ${x1.toFixed(3)} · x₂ = ${x2}<br>z = 4.658×${x1.toFixed(3)} + 2.466×${x2} − 5.724 = ${z.toFixed(3)}<br>확률 = 1 ÷ (1 + e<sup>${(-z).toFixed(3)}</sup>) = ${pr.toFixed(3)}`}
+$('p').addEventListener('input',()=>{$('pr').value=$('p').value;run()});
+$('pr').addEventListener('input',()=>{$('p').value=$('pr').value;run()});
+$('m').addEventListener('change',run);run();
+const probEl=$('prob');let last='';new MutationObserver(()=>{if(probEl.textContent!==last){last=probEl.textContent;probEl.classList.remove('pop');void probEl.offsetWidth;probEl.classList.add('pop')}}).observe(probEl,{childList:true});
+}</script>
+<script>{
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $$=s=>Array.from(document.querySelectorAll(s));
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+let ci=0;$$('#ht .ln').forEach(l=>{const t=l.textContent;l.setAttribute('aria-label',t);l.textContent='';[...t].forEach(c=>{if(c===' '){l.append(' ');return}const s=document.createElement('span');s.className='ch';s.setAttribute('aria-hidden','true');s.textContent=c;s.style.animationDelay=(.1+ci++*.045).toFixed(3)+'s';l.append(s)})});
+const st=document.getElementById('st');st.innerHTML=st.textContent.trim().split(/\s+/).map(w=>'<span class="w">'+w+'</span>').join(' ');const words=$$('#st .w');
+function countUp(el){const to=parseFloat(el.dataset.to),suf=el.dataset.suf||'',dec=String(el.dataset.to).includes('.')?1:0,t0=performance.now();if(reduce){el.textContent=to.toFixed(dec)+suf;return}const f=n=>{const p=clamp((n-t0)/1200,0,1);el.textContent=(to*ease(p)).toFixed(dec)+suf;if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;const sib=el.parentElement?Array.from(el.parentElement.children).filter(c=>c.classList.contains('rv')):[];const i=Math.max(0,sib.indexOf(el));el.style.transitionDelay=(i*.08)+'s';el.classList.add('on');el.querySelectorAll('[data-to]').forEach(countUp);io.unobserve(el)}),{threshold:.15});
+$$('.rv').forEach(el=>reduce?el.classList.add('on'):io.observe(el));
+const steps=document.getElementById('steps'),bars=$$('#steps .sbar i');
+function frame(){const vh=innerHeight;const r=st.getBoundingClientRect();const sp=reduce?1:clamp((vh*.8-r.top)/(r.height+vh*.25),0,1);const lit=Math.round(sp*words.length);words.forEach((w,i)=>w.classList.toggle('lit',i<lit));
+const sr=steps.getBoundingClientRect();const p=reduce?1:clamp((vh*.85-sr.top)/(vh*.6),0,1);bars.forEach((b,i)=>b.style.transform='scaleX('+clamp(p*4-i,0,1).toFixed(3)+')')}
+let tk=false;addEventListener('scroll',()=>{if(!tk){tk=true;requestAnimationFrame(()=>{frame();tk=false})}},{passive:true});addEventListener('resize',frame);frame();
+const fine=matchMedia('(hover: hover) and (pointer: fine)').matches&&!reduce;
+if(fine){$$('[data-tilt]').forEach(el=>{const max=+el.dataset.tilt||5;el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;el.classList.add('tilting');el.style.transform='perspective(1000px) rotateX('+(-y*max).toFixed(2)+'deg) rotateY('+(x*max).toFixed(2)+'deg)'});el.addEventListener('pointerleave',()=>{el.classList.remove('tilting');el.style.transform=''})});
+const mags=$$('.btn');let mx=-999,my=-999,raf=0;const mag=()=>{raf=0;mags.forEach(b=>{const r=b.getBoundingClientRect();const dx=mx-(r.left+r.width/2),dy=my-(r.top+r.height/2),reach=Math.max(r.width,r.height)/2+44,d=Math.hypot(dx,dy);if(d<reach){const f=1-d/reach;b.classList.add('mag');b.style.translate=clamp(dx*.32,-12,12).toFixed(1)+'px '+clamp(dy*.42,-9,9).toFixed(1)+'px';b.style.scale=(1+f*.06).toFixed(3)}else if(b.classList.contains('mag')){b.classList.remove('mag');b.style.translate='';b.style.scale=''}})};addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;if(!raf)raf=requestAnimationFrame(mag)},{passive:true})}
+}</script></body></html>

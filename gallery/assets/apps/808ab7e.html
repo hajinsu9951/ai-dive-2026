@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>대전 화재 인명피해 위험 예측기</title>
+<meta name="claude:search" content="화재 신고 정보(화재유형, 장소, 시간대, 계절)를 고르면 인명피해가 날 확률과 그 확률을 끌어올린 요인 3가지를 보여 주는 예측 웹앱. 전통시장 화재예방센서의 누설전류와 전류값을 움직여 경보 여부를 AI 결정경계와 단일 문턱 규칙으로 비교하는 시뮬레이터도 있다. 로지스틱 회귀와 소형 신경망 가중치가 페이지 안에 들어 있는 학생 프로젝트 결과물.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141010);--ink:light-dark(#1c1917,#f5f0ee);--mut:light-dark(#57534e,#b9aea9);--line:light-dark(#e7e1de,#3a302d);--panel:light-dark(#faf7f5,#1e1817);--red:#d62d20;--deep:light-dark(#2a0f0c,#2a0f0c);--amb:#e08a00;--blue:light-dark(#1d4ed8,#7ea2ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+select,input,button{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--deep);color:#fff4f0;padding:28px 0 24px}
+header h1{font-size:clamp(28px,5vw,46px);font-weight:900;letter-spacing:-.02em}
+header p{margin:8px 0 0;color:#f2c7bd;max-width:760px}
+header .who{font-size:14px;color:#e8a99c;margin-top:12px}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;margin-top:18px}
+nav a{flex:none;color:#fff;text-decoration:none;border:1px solid #7a2a20;padding:8px 14px;border-radius:999px;font-size:14px}
+nav a:hover{background:#4a1a14}
+</style>
+<header><div class="wrap">
+<h1>대전 화재 인명피해 위험 예측기</h1>
+<p>119 신고 때 알 수 있는 정보만으로 "이 화재에서 사람이 다칠 확률"을 계산하고, 그 확률을 끌어올린 요인을 보여 줍니다. 전국 2024년 화재 36,793건으로 학습하고 대전 화재 821건으로 검증했습니다.</p>
+<div class="who">대전대신고 학생 · 인공지능 수학 프로젝트</div>
+<nav class="scroll"><a href="#predict">인명피해 예측</a><a href="#sensor">시장 누설전류 경보</a><a href="#perf">모델 성능과 한계</a><a href="#src">데이터 출처</a></nav>
+</div></header>
+
+<style>
+#predict{padding:32px 0;background:var(--bg)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.form label{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
+.form select{width:100%;min-height:46px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.presets button{min-height:44px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.presets button:hover{border-color:var(--red)}
+.out{background:var(--panel);border-radius:18px;padding:24px;border:1px solid var(--line)}
+.prob{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.prob b{font-size:clamp(56px,10vw,88px);font-weight:900;line-height:1;color:var(--red);letter-spacing:-.03em}
+.prob span{color:var(--mut)}
+.meter{height:14px;border-radius:7px;background:linear-gradient(90deg,#3b82f6 0%,#f5d000 50%,#d62d20 100%);position:relative;margin:16px 0 6px}
+.meter i{position:absolute;top:-6px;width:4px;height:26px;background:var(--ink);border-radius:2px;transform:translateX(-2px);transition:left .3s}
+.ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.verdict{margin:16px 0 4px;padding:10px 14px;border-radius:10px;font-weight:700}
+.verdict.hi{background:#fde4e1;color:#8c1d14}.verdict.lo{background:#e3ecff;color:#1e3a8a}
+.sub{font-size:14px;color:var(--mut)}
+.factors h3{font-size:17px;margin:22px 0 8px}
+.f{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:14px;margin:7px 0}
+.f .bar{height:12px;border-radius:6px;background:var(--line);position:relative;overflow:hidden}
+.f .bar u{position:absolute;top:0;bottom:0;text-decoration:none}
+.f.top .n{font-weight:700}
+.f .v{text-align:right;font-variant-numeric:tabular-nums}
+.how{font-size:14px;color:var(--mut);margin-top:16px;border-top:1px dashed var(--line);padding-top:12px}
+</style>
+<section id="predict"><div class="wrap">
+<h2 style="font-size:30px">신고 정보로 인명피해 위험 계산</h2>
+<p class="sub">아래 5가지는 모두 신고 직후에 알 수 있는 정보입니다. 발화 원인처럼 조사가 끝나야 아는 정보는 일부러 넣지 않았습니다.</p>
+<div class="grid">
+<div class="form">
+<label for="s_type">화재유형</label><select id="s_type"></select>
+<label for="s_big">장소 대분류</label><select id="s_big"></select>
+<label for="s_mid">장소 중분류</label><select id="s_mid"></select>
+<label for="s_time">시간대</label><select id="s_time"></select>
+<label for="s_season">계절</label><select id="s_season"></select>
+<div class="presets" id="presets"></div>
+</div>
+<div class="out" aria-live="polite">
+<div class="sub">로지스틱 회귀가 계산한 인명피해 확률</div>
+<div class="prob"><b id="pLR">–</b><span>신경망: <strong id="pNN">–</strong></span></div>
+<div class="meter"><i id="needle"></i></div>
+<div class="ticks"><span>0</span><span>판정선 0.5</span><span>1</span></div>
+<div class="verdict" id="verdict"></div>
+<div class="sub" id="ctx"></div>
+<div class="factors"><h3>확률을 움직인 요인 (가중치 w, 굵은 3개가 가장 크게 올린 요인)</h3><div id="fac"></div></div>
+<div class="how">계산식: z = b + Σ wᵢxᵢ, p = 1 / (1 + e<sup>−z</sup>). 선택한 항목의 xᵢ만 1이고 나머지는 0이라서, 선택한 항목의 가중치를 더한 값이 곧 z입니다. 학습 때 인명피해 화재에 가중치 α = <span id="alpha"></span>를 주었기 때문에 확률은 "실제 발생률"이 아니라 "위험 점수"로 읽어야 합니다.</div>
+</div>
+</div>
+</div></section>
+
+<style>
+#sensor{background:var(--deep);color:#fff4f0;padding:36px 0}
+#sensor .sub{color:#e8b8ad}
+.sgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:18px}
+@media(max-width:820px){.sgrid{grid-template-columns:minmax(0,1fr)}}
+.ctl label{display:flex;justify-content:space-between;font-weight:700;margin:16px 0 6px}
+.ctl input[type=range]{width:100%;accent-color:var(--red);min-height:44px}
+.cards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.card{background:#3a1611;border-radius:14px;padding:16px}
+.card .k{font-size:13px;color:#e8b8ad}.card .x{font-size:28px;font-weight:900;margin-top:4px}
+.on{color:#ff7a6b}.off{color:#9ec1ff}
+#sv{width:100%;height:220px;display:block;margin-top:14px;background:#22100d;border-radius:12px}
+.note{font-size:14px;color:#e8b8ad;margin-top:14px}
+</style>
+<section id="sensor"><div class="wrap">
+<h2 style="font-size:30px">전통시장 누설전류 경보: AI 경계 vs 단일 규칙</h2>
+<p class="sub">대전 전통시장 화재예방센서 측정 100,000건으로 학습했습니다. 누설전류와 전류를 움직여 보세요.</p>
+<div class="sgrid">
+<div class="ctl">
+<label for="igr"><span>누설전류(IGR)</span><span id="igrv"></span></label><input type="range" id="igr" min="-2" max="1.7" step="0.01" value="0.4">
+<label for="cur"><span>전류값</span><span id="curv"></span></label><input type="range" id="cur" min="0" max="40" step="0.1" value="2">
+<svg id="sv" role="img" aria-label="누설전류 축 위의 결정경계와 규칙 위치"></svg>
+</div>
+<div>
+<div class="cards">
+<div class="card"><div class="k">AI 경보 확률</div><div class="x" id="sp">–</div></div>
+<div class="card"><div class="k">AI 판정 (p ≥ 0.5)</div><div class="x" id="sai">–</div></div>
+<div class="card"><div class="k">단일 규칙 (누설전류 ≥ <span id="ruleT"></span> mA)</div><div class="x" id="srule">–</div></div>
+<div class="card"><div class="k">AI 결정경계 (현재 전류에서)</div><div class="x" id="sb">–</div></div>
+</div>
+<p class="note" id="snote"></p>
+</div>
+</div>
+</div></section>
+
+<style>
+#perf{padding:36px 0}
+.pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:16px 0}
+@media(max-width:700px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kp{border-top:4px solid var(--red);padding-top:8px}.kp b{display:block;font-size:34px;font-weight:900}.kp span{font-size:14px;color:var(--mut)}
+.cm{display:grid;grid-template-columns:7em repeat(2,minmax(0,1fr));gap:6px;max-width:460px;font-size:14px}
+.cm div{padding:12px;border-radius:8px;background:var(--panel);text-align:center}
+.cm .h{background:transparent;font-weight:700}.cm .fn{color:var(--red);font-weight:700}
+ul.lim{padding-left:20px}ul.lim li{margin:6px 0}
+</style>
+<section id="perf"><div class="wrap">
+<h2 style="font-size:30px">대전 화재 821건으로 검증한 결과</h2>
+<div class="pgrid" id="kpis"></div>
+<div class="cm" id="cm"></div>
+<p class="sub" style="margin-top:10px">혼동행렬은 로지스틱 회귀(신고 정보 모델), 판정선 0.5 기준입니다. 빨간 FN은 위험한 화재를 놓친 경우입니다.</p>
+<h3 style="margin-top:24px">한계</h3>
+<ul class="lim">
+<li>정밀도가 낮습니다. "위험"이라고 판정한 화재 중 실제 인명피해는 약 9%라서, 출동 우선순위를 정하는 보조 도구로만 쓸 수 있습니다.</li>
+<li>모두 "피해 없음"이라고 찍어도 정확도는 95%입니다. 그래서 정확도 대신 재현율과 F1, AUC로 평가했습니다.</li>
+<li>2024년 한 해 자료이고, 대전 인명피해 화재는 41건뿐이라 결과가 흔들릴 수 있습니다.</li>
+<li>시장 센서 모델은 12.5시간 측정값으로 만든 것이라, 센서 회사의 실제 판정 규칙(지속 시간 등)을 모두 담지는 못합니다.</li>
+</ul>
+</div></section>
+
+<style>
+#src{background:var(--panel);padding:28px 0 40px;font-size:14px;color:var(--mut)}
+#src a{color:var(--blue)}
+</style>
+<section id="src"><div class="wrap">
+<h3 style="color:var(--ink)">데이터 출처</h3>
+<p>① 소방청, 「소방청_연간화재통계」 2024년(2024-12-31 기준), 공공데이터포털 <a href="https://www.data.go.kr/data/15060386/fileData.do">data.go.kr/data/15060386</a> (37,614건, 내려받은 날 2026-12-12)<br>
+② 에프에스·대전광역시, 「화재예방센서 전기측정」 「화재예방센서 알람이벤트」 「화재예방센서 목록」, 대전광역시 스마트시티 챌린지 허브 <a href="https://challenge.daejeon.go.kr">challenge.daejeon.go.kr</a> (내려받은 날 2026-12-12)</p>
+<p>모델은 Python(numpy)으로 직접 구현해 학습했고, 학습된 가중치를 이 페이지에 넣어 브라우저에서 바로 계산합니다. 코드 작성에 생성형 AI(Claude)를 활용했으며, 활용 내용은 활동 보고서에 적었습니다.</p>
+</div></section>
+
+<script>
+{
+const M={"cats":{"화재유형":["건축,구조물","기타(쓰레기 화재등)","기타(희소)","선박,항공기","임야","자동차,철도차량"],"장소대분류":["교육시설","기타","기타(희소)","기타서비스","산업시설","생활서비스","선박,항공기","운수자동차시설","의료,복지시설","임야","자동차,철도차량","주거","집합시설","판매,업무시설"],"장소중분류":["건강시설","건설기계","공공기관","공동주택","공장시설","기타(희소)","기타건축물","기타주택","노유자시설","농업기계","단독주택","도로","동식물시설","들불","발전시설","산불","선박","숙박시설","야외","역사,터미널","연구,학원","오락시설","운동시설","위락시설","위생시설","음식점","의료시설","일반업무","일상서비스","자동차","자동차시설","작업장","종교시설","창고시설","판매시설","학교"],"시간대":["새벽(0-5시)","오전(6-11시)","오후(12-17시)","저녁(18-23시)"],"계절":["가을","겨울","봄","여름"]},"names":["화재유형=건축,구조물","화재유형=기타(쓰레기 화재등)","화재유형=기타(희소)","화재유형=선박,항공기","화재유형=임야","화재유형=자동차,철도차량","장소대분류=교육시설","장소대분류=기타","장소대분류=기타(희소)","장소대분류=기타서비스","장소대분류=산업시설","장소대분류=생활서비스","장소대분류=선박,항공기","장소대분류=운수자동차시설","장소대분류=의료,복지시설","장소대분류=임야","장소대분류=자동차,철도차량","장소대분류=주거","장소대분류=집합시설","장소대분류=판매,업무시설","장소중분류=건강시설","장소중분류=건설기계","장소중분류=공공기관","장소중분류=공동주택","장소중분류=공장시설","장소중분류=기타(희소)","장소중분류=기타건축물","장소중분류=기타주택","장소중분류=노유자시설","장소중분류=농업기계","장소중분류=단독주택","장소중분류=도로","장소중분류=동식물시설","장소중분류=들불","장소중분류=발전시설","장소중분류=산불","장소중분류=선박","장소중분류=숙박시설","장소중분류=야외","장소중분류=역사,터미널","장소중분류=연구,학원","장소중분류=오락시설","장소중분류=운동시설","장소중분류=위락시설","장소중분류=위생시설","장소중분류=음식점","장소중분류=의료시설","장소중분류=일반업무","장소중분류=일상서비스","장소중분류=자동차","장소중분류=자동차시설","장소중분류=작업장","장소중분류=종교시설","장소중분류=창고시설","장소중분류=판매시설","장소중분류=학교","시간대=새벽(0-5시)","시간대=오전(6-11시)","시간대=오후(12-17시)","시간대=저녁(18-23시)","계절=가을","계절=겨울","계절=봄","계절=여름"],"w":[-0.06742,-0.41648,0.39591,0.35088,-0.02721,-0.31355,-0.04383,-0.41648,0.30608,-0.22513,0.05248,-0.07342,0.35088,-0.05019,-0.39931,-0.02721,-0.31355,0.55694,-0.12171,0.32657,-0.2616,-0.44272,-0.56065,0.05085,0.44129,0.71635,-0.22513,0.19184,-0.30669,-0.7314,0.31424,-0.21491,0.00537,-0.18584,-0.60713,0.15863,0.38446,0.96093,-0.20157,-0.48979,-0.46243,-0.03632,-0.33398,-0.32808,0.26655,0.02295,0.16898,-0.37734,0.26803,0.62576,0.6463,0.3604,0.04794,-0.17937,-0.18242,0.41861,0.15006,0.02935,-0.0742,-0.18308,-0.11436,0.09904,0.09598,-0.15852],"b":-0.09064,"nn":{"W1":[[0.1852,-0.14376,-0.07426,-0.26656,-0.16755,0.02707,0.28618,0.1097],[-0.11543,-0.07065,-0.08114,0.23675,-0.5416,-0.14854,-0.21692,-0.01161],[-0.17184,-0.03792,0.13666,0.02733,0.26461,0.35628,-0.07443,0.08591],[0.23563,0.01664,-0.11657,-0.04472,-0.07321,0.20787,-0.15829,-0.05302],[-0.25935,0.07513,0.09766,0.112,-0.20013,-0.05487,0.12759,0.18286],[-0.13847,0.26755,0.13272,0.31323,0.08096,-0.02755,0.07352,0.34827],[0.27722,0.23238,0.10432,-0.22231,-0.16757,0.25399,-0.13492,0.14117],[0.0623,0.23688,-0.16908,0.12653,-0.2455,-0.29764,0.25113,0.02545],[-0.00884,-0.02237,0.32037,0.09022,0.27836,-0.24143,0.06683,0.16696],[0.13032,-0.03786,0.48348,-0.05351,-0.17673,0.0201,-0.02157,0.25015],[-0.11197,-0.2563,-0.06051,-0.17406,-0.0099,0.20061,0.24199,0.1574],[-0.03293,-0.10091,-0.21382,0.16619,-0.34622,-0.12126,-0.04045,-0.21229],[0.11923,-0.08991,-0.21029,-0.11995,0.07737,0.32852,-0.02576,-0.18867],[0.25182,-0.28527,-0.12797,0.09733,-0.4577,0.06951,-0.2166,0.09638],[0.11229,0.07933,-0.04938,0.04483,-0.11598,-0.05631,0.24555,0.3732],[-0.1109,0.12267,0.07586,-0.16741,-0.1188,-0.1552,-0.2184,-0.01077],[-0.03021,-0.13127,-0.24183,0.23281,0.09573,0.22901,-0.15726,0.20427],[0.06158,0.25522,-0.38578,-0.10622,0.59151,0.30616,0.092,0.07914],[0.24304,-0.12141,-0.20929,-0.076,-0.30321,0.17454,-0.37814,0.10648],[-0.1791,0.25507,-0.15204,-0.37815,0.47972,-0.21234,0.06916,-0.42195],[0.21568,-0.02468,-0.09271,0.16025,0.4895,-0.30377,-0.16295,-0.20439],[0.33323,0.15724,0.33561,0.09531,0.00987,-0.0244,-0.06932,0.03817],[0.09776,0.36501,-0.30338,0.10477,-0.07707,-0.38537,0.11282,-0.03184],[0.05011,0.06407,-0.07472,0.29934,0.16211,0.01327,-0.44421,-0.03162],[0.06041,0.28606,-0.20561,0.3956,-0.17199,0.52409,-0.83304,0.31862],[-0.5519,-0.21289,-0.17956,-0.03149,0.31713,-0.03937,0.1284,-0.02135],[-0.10106,0.27506,0.2191,0.51575,-0.19644,-0.03552,-0.05991,0.02492],[-0.46678,-0.00397,-0.13603,0.29922,0.04058,-0.02075,-0.09562,0.17982],[0.31184,0.18679,0.05604,-0.03235,-0.22786,-0.10456,-0.25267,-0.15866],[0.48399,0.32551,-0.19753,0.037,-0.35363,-0.62391,-0.48703,-0.14451],[0.3921,-0.04589,0.11906,-0.2756,0.65461,-0.11212,0.10721,0.17239],[-0.32868,-0.08373,0.11163,0.16234,0.054,-0.17415,0.26,0.35564],[0.05024,-0.21088,-0.14562,0.38838,0.09724,-0.26,-0.03659,-0.4503],[-0.35664,-0.13391,-0.09543,0.18102,-0.29491,-0.40336,0.41549,-0.15862],[0.24119,-0.19819,-0.15296,0.10638,-0.09246,-0.48479,-0.04094,0.44026],[0.19215,0.18589,0.02913,-0.23689,-0.48513,0.25721,-0.1466,0.11337],[-0.03898,0.10375,-0.18352,-0.12508,0.13217,0.32461,-0.15035,0.06796],[0.07213,-0.01241,-0.1977,0.21242,0.56448,-0.14592,-0.21034,-0.59144],[0.31357,0.01602,-0.08645,-0.03702,-0.05521,-0.01997,-0.19677,-0.19138],[0.50227,-0.169,0.14535,0.13503,-0.12656,-0.25703,-0.11428,0.19938],[0.24807,-0.02056,-0.19591,0.17946,-0.11734,-0.04217,0.12789,0.09292],[0.0464,-0.01011,0.01633,-0.27367,0.24979,-0.0744,-0.04399,-0.23214],[0.26413,-0.14532,0.16518,0.0684,-0.24585,-0.01402,0.08088,0.03453],[0.05847,-0.14425,-0.03597,0.10362,-0.06062,0.17299,-0.14251,0.45446],[0.04402,-0.24909,0.39328,-0.18467,0.19065,0.00532,0.28352,0.00026],[-0.40562,0.18721,0.01545,0.10939,-0.27765,-0.0537,0.11161,-0.25889],[-0.52124,0.17937,0.00969,-0.08694,-0.27453,0.28721,0.26111,-0.00509],[0.08742,0.22825,-0.04545,0.06973,-0.219,0.05676,0.06837,-0.0246],[0.01743,-0.43074,-0.15287,-0.41655,-0.10973,-0.08365,-0.04427,-0.24995],[-0.00124,-0.1013,-0.16275,-0.01199,0.32104,0.14086,0.04651,0.06293],[-0.36962,-0.00062,-0.22554,0.13098,-0.20697,0.50732,-0.37501,0.14027],[-0.48261,-0.1171,0.01588,-0.10465,-0.30998,-0.02245,0.23275,-0.03699],[0.08349,0.04049,0.26931,-0.2331,-0.3386,0.18924,0.01309,0.00073],[0.08508,-0.0303,-0.17257,0.09253,0.42279,-0.34111,0.28831,-0.0865],[-0.2483,0.25786,-0.09339,-0.17671,-0.23943,0.26085,0.44797,-0.10282],[-0.08131,0.12562,0.19208,0.14849,0.27002,0.37663,-0.07986,-0.05595],[0.2246,0.16522,0.18432,0.38977,0.49999,-0.19364,-0.15688,-0.15373],[-0.48141,0.29755,-0.03255,-0.36986,-0.08683,-0.3489,-0.01877,0.23416],[0.34012,0.02485,-0.43561,-0.02642,-0.50145,0.29057,-0.60208,-0.09404],[-0.00478,0.02202,0.11705,0.55378,-0.12661,-0.00291,-0.50628,0.06627],[0.19742,0.36158,0.26631,0.01217,0.00833,-0.04633,-0.21925,-0.12856],[0.02308,-0.13538,-0.31568,0.2585,0.05496,-0.0401,0.39012,-0.49589],[-0.15931,0.16991,-0.08243,0.12613,-0.12548,0.11187,-0.41425,0.20366],[0.38926,0.07061,-0.38012,-0.07604,0.266,-0.19719,-0.0601,0.0435]],"b1":[-0.00416,0.04283,-0.11297,0.17425,-0.03202,0.17625,-0.06595,0.0693],"W2":[-1.46769,-0.80075,1.09753,-1.02877,1.6599,1.32356,-1.41489,-0.88363],"b2":0.37}}, MAP={"교육시설":["연구,학원","학교"],"기타":["도로","야외"],"기타서비스":["기타건축물"],"문화재시설":["문화재"],"산업시설":["공장시설","동식물시설","발전시설","위생시설","작업장","지중시설","창고시설"],"생활서비스":["오락시설","위락시설","음식점","일상서비스"],"선박,항공기":["선박","항공기"],"운수자동차시설":["역사,터미널","자동차시설","항공시설","항만시설"],"위험물,가스제조소":["가스제조소등","위험물제조소등"],"의료,복지시설":["건강시설","노유자시설","의료시설"],"임야":["들불","산불"],"자동차,철도차량":["건설기계","군용차량","농업기계","자동차","철도차량"],"주거":["공동주택","기타주택","단독주택"],"집합시설":["공연장","관람장","운동시설","전시장","종교시설"],"판매,업무시설":["공공기관","교정시설","군사시설","숙박시설","일반업무","청소년시설","판매시설"],"기타(희소)":[]}, S={"rule_T":3.0,"rule_test":{"TP":125,"FP":3,"FN":3,"TN":19869,"acc":0.9997,"recall":0.9766,"precision":0.9766,"f1":0.9766},"lr":{"w":[2.8882,0.0378],"b":-9.6181,"mu":[0.1582,1.4545],"sd":[0.2769,2.879],"alpha":155.2,"test":{"TP":128,"FP":127,"FN":0,"TN":19745,"acc":0.9937,"recall":1.0,"precision":0.502,"f1":0.6684}}}, A={"alpha":20.66,"LR":{"TP":28,"FP":298,"FN":13,"TN":482,"acc":0.6212,"recall":0.6829,"precision":0.0859,"f1":0.1526,"err":0.3788},"auc":0.6749};
+const $=id=>document.getElementById(id);
+const sig=z=>1/(1+Math.exp(-z));
+const cols=['화재유형','장소대분류','장소중분류','시간대','계절'];
+const ids={'화재유형':'s_type','장소대분류':'s_big','장소중분류':'s_mid','시간대':'s_time','계절':'s_season'};
+const idx={};M.names.forEach((n,i)=>idx[n]=i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fill=(c,list)=>{$(ids[c]).innerHTML=list.map(v=>`<option>${esc(v)}</option>`).join('')};
+['화재유형','장소대분류','시간대','계절'].forEach(c=>fill(c,M.cats[c]));
+const mids=()=>{const b=$('s_big').value;const l=(MAP[b]||[]).filter(v=>idx['장소중분류='+v]!==undefined);return l.length?l:M.cats['장소중분류']};
+const setMid=v=>{const l=mids();fill('장소중분류',l);if(v&&l.includes(v))$('s_mid').value=v};
+$('alpha').textContent=A.alpha;
+const presets=[['단독주택 겨울 새벽',{'화재유형':'건축,구조물','장소대분류':'주거','장소중분류':'단독주택','시간대':'새벽(0-5시)','계절':'겨울'}],
+['전통시장 판매시설 오후',{'화재유형':'건축,구조물','장소대분류':'판매,업무시설','장소중분류':'판매시설','시간대':'오후(12-17시)','계절':'가을'}],
+['숙박시설 저녁',{'화재유형':'건축,구조물','장소대분류':'판매,업무시설','장소중분류':'숙박시설','시간대':'저녁(18-23시)','계절':'겨울'}],
+['도로 쓰레기 화재',{'화재유형':'기타(쓰레기 화재등)','장소대분류':'기타','장소중분류':'도로','시간대':'오후(12-17시)','계절':'봄'}]];
+$('presets').innerHTML=presets.map((p,i)=>`<button type="button" data-i="${i}">${esc(p[0])}</button>`).join('');
+const apply=o=>{['화재유형','장소대분류','시간대','계절'].forEach(c=>$(ids[c]).value=o[c]);setMid(o['장소중분류']);run()};
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(b)apply(presets[+b.dataset.i][1])});
+function run(){
+ const sel=cols.map(c=>({c,v:$(ids[c]).value,i:idx[c+'='+$(ids[c]).value]})).filter(o=>o.i!==undefined);
+ let z=M.b;const x=new Array(M.names.length).fill(0);
+ sel.forEach(o=>{z+=M.w[o.i];x[o.i]=1});
+ const p=sig(z);
+ const h=M.nn.b1.map((b,j)=>Math.max(0,b+x.reduce((s,xi,i)=>xi?s+M.nn.W1[i][j]:s,0)));
+ const pn=sig(M.nn.b2+h.reduce((s,hj,j)=>s+hj*M.nn.W2[j],0));
+ $('pLR').textContent=p.toFixed(2);$('pNN').textContent=pn.toFixed(2);
+ $('needle').style.left=(p*100)+'%';
+ const v=$('verdict');v.className='verdict '+(p>=.5?'hi':'lo');
+ v.textContent=p>=.5?'판정: 인명피해 위험 높음 — 구급대 동시 출동 권고':'판정: 인명피해 위험 낮음 (판정선 0.5 미만)';
+ $('ctx').textContent=`대전 시험 데이터에서 이 판정선의 재현율은 ${(A.LR.recall*100).toFixed(0)}%, 정밀도는 ${(A.LR.precision*100).toFixed(0)}%였습니다.`;
+ const sorted=[...sel].sort((a,b)=>M.w[b.i]-M.w[a.i]);const mx=Math.max(...sel.map(o=>Math.abs(M.w[o.i])),.5);
+ $('fac').innerHTML=sorted.map((o,k)=>{const w=M.w[o.i];const pct=Math.abs(w)/mx*50;
+  return `<div class="f ${k<3&&w>0?'top':''}"><div class="n">${esc(o.v)}<br><span class="sub">${esc(o.c)}</span></div><div class="bar"><u style="${w>=0?'left:50%':'right:50%'};width:${pct}%;background:${w>=0?'var(--red)':'var(--blue)'}"></u></div><div class="v">${w>=0?'+':''}${w.toFixed(2)}</div></div>`}).join('');
+}
+cols.forEach(c=>$(ids[c]).addEventListener('change',()=>{if(c==='장소대분류')setMid();run()}));
+apply(presets[0][1]);
+
+// 센서
+$('ruleT').textContent=S.rule_T;
+const sv=$('sv');
+function srun(){
+ const igr=10**(+$('igr').value), cur=+$('cur').value;
+ $('igrv').textContent=igr.toFixed(igr<1?3:2)+' mA';$('curv').textContent=cur.toFixed(1)+' A';
+ const z=S.lr.b+S.lr.w[0]*(Math.log1p(igr)-S.lr.mu[0])/S.lr.sd[0]+S.lr.w[1]*(cur-S.lr.mu[1])/S.lr.sd[1];
+ const p=sig(z);const bd=Math.expm1((-(S.lr.b+S.lr.w[1]*(cur-S.lr.mu[1])/S.lr.sd[1])/S.lr.w[0])*S.lr.sd[0]+S.lr.mu[0]);
+ $('sp').textContent=p.toFixed(3);
+ const ai=p>=.5, ru=igr>=S.rule_T;
+ $('sai').textContent=ai?'경보':'정상';$('sai').className='x '+(ai?'on':'off');
+ $('srule').textContent=ru?'경보':'정상';$('srule').className='x '+(ru?'on':'off');
+ $('sb').textContent=bd.toFixed(2)+' mA';
+ $('snote').textContent=ai===ru?(ai?'두 방법 모두 경보입니다.':'두 방법 모두 정상입니다.'):
+  `판정이 엇갈립니다. AI는 위험한 누설을 놓치지 않도록(가중치 α=${S.lr.alpha}) 경계를 ${bd.toFixed(2)} mA로 낮게 잡아, ${bd.toFixed(1)}~${S.rule_T} mA 구간을 미리 경보합니다.`;
+ drawS(igr,bd);
+}
+function drawS(igr,bd){
+ const W=sv.clientWidth||600,H=220,L=30,R=W-20;const X=v=>L+(Math.log10(Math.max(v,.01))+2)/3.7*(R-L);
+ const t=[.01,.1,1,10,50];
+ sv.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ sv.innerHTML=`<rect x="${X(bd)}" y="40" width="${R-X(bd)}" height="80" fill="#d62d20" opacity=".25"/>
+ <line x1="${L}" x2="${R}" y1="120" y2="120" stroke="#e8b8ad"/>
+ ${t.map(v=>`<line x1="${X(v)}" x2="${X(v)}" y1="120" y2="126" stroke="#e8b8ad"/><text x="${X(v)}" y="144" fill="#e8b8ad" font-size="13" text-anchor="middle">${v}</text>`).join('')}
+ <text x="${(L+R)/2}" y="170" fill="#e8b8ad" font-size="13" text-anchor="middle">누설전류 mA (로그축)</text>
+ <line x1="${X(S.rule_T)}" x2="${X(S.rule_T)}" y1="30" y2="120" stroke="#fff" stroke-dasharray="5 4"/>
+ <text x="${X(S.rule_T)+4}" y="28" fill="#fff" font-size="13">규칙 ${S.rule_T}</text>
+ <line x1="${X(bd)}" x2="${X(bd)}" y1="44" y2="120" stroke="#ff7a6b" stroke-width="2.5"/>
+ <text x="${X(bd)-4}" y="58" fill="#ff7a6b" font-size="13" text-anchor="end">AI ${bd.toFixed(2)}</text>
+ <circle cx="${X(igr)}" cy="120" r="8" fill="#ffd34d" stroke="#22100d" stroke-width="2"/>
+ <text x="${L}" y="200" fill="#e8b8ad" font-size="12">시험 데이터: 규칙 재현율 ${(S.rule_test.recall*100).toFixed(1)}% · AI 재현율 ${(S.lr.test.recall*100).toFixed(0)}%, 정밀도 ${(S.lr.test.precision*100).toFixed(0)}%</text>`;
+}
+['igr','cur'].forEach(i=>$(i).addEventListener('input',srun));
+const ro=new ResizeObserver(srun);ro.observe(sv);srun();
+
+// 성능
+const k=[['재현율',A.LR.recall],['정밀도',A.LR.precision],['F1',A.LR.f1],['AUC',A.auc]];
+$('kpis').innerHTML=k.map(([n,v])=>`<div class="kp"><b>${v.toFixed(2)}</b><span>${n}</span></div>`).join('')+'';
+const c=A.LR;
+$('cm').innerHTML=`<div class="h"></div><div class="h">예측: 피해</div><div class="h">예측: 없음</div>
+<div class="h">실제: 피해</div><div>TP ${c.TP}</div><div class="fn">FN ${c.FN}</div>
+<div class="h">실제: 없음</div><div>FP ${c.FP}</div><div>TN ${c.TN}</div>`;
+}
+</script>
+</body>
+</html>

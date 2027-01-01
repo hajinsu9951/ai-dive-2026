@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="대전 도시철도 전동기 공개표 41행으로 두 검증 방식의 로지스틱 분류 결과를 비교합니다.">
+<title>대전 도시철도 전동기 검증 대시보드</title>
+<style>
+:root{color-scheme:light;--navy:#102e39;--ink:#17343f;--muted:#51696e;--green:#006e60;--light:#e5f4ec;--line:#d6e2de;--paper:#f4f8f6;--white:#fff;--orange:#a14f22;--warm:#fcf0e7}
+*{box-sizing:border-box}
+html{font-family:"Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;background:var(--paper);color:var(--ink)}
+body{margin:0;line-height:1.55}
+a{color:var(--green);text-underline-offset:.2em}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid #bd7000;outline-offset:4px}
+.shell{width:min(1170px,calc(100% - 52px));margin-inline:auto}
+.hero{background:var(--navy);color:white;border-top:6px solid #35a88f;padding:26px 0 56px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-bottom:20px;border-bottom:1px solid #35515a;font-size:.9rem;color:#bce9da;font-weight:700;letter-spacing:.03em}
+.topline a{color:#c8f4e3}
+.hero-layout{display:grid;grid-template-columns:1.55fr .95fr;align-items:end;gap:64px;padding-top:34px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(2rem,4.2vw,3.6rem);line-height:1.18;letter-spacing:-.045em;text-wrap:balance;word-break:keep-all}
+.hero p{margin-top:19px;color:#c7ddd8;max-width:55ch;word-break:keep-all}
+.headline-compare{border-left:2px solid #409b85;padding:3px 0 4px 22px;margin-bottom:2px}
+.headline-compare h2{font-size:.94rem;color:#bce9da;margin-bottom:10px}
+.hero-values{display:flex;flex-wrap:wrap;align-items:center;gap:9px 16px}
+.hero-values strong{display:block;font-size:clamp(1.75rem,3.5vw,2.95rem);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.045em}
+.hero-values small{display:block;margin-top:8px;color:#c7ddd8;font-size:.79rem}
+.arrow{font-size:1.4rem;color:#83dbc3}
+main{padding:0 0 34px}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:16px}
+.config{position:relative;margin-top:-27px;padding:22px 24px;display:grid;grid-template-columns:1.3fr 1.15fr .85fr;align-items:start;gap:18px 26px;box-shadow:0 7px 22px #102e390b}
+fieldset{margin:0;padding:0;border:0;min-width:0}
+legend,.field-title{color:var(--ink);font-size:.9rem;font-weight:750;margin-bottom:8px;padding:0}
+.choices{display:flex;flex-wrap:wrap;gap:6px}
+.choices label{position:relative;flex:0 1 auto}
+.choices input{position:absolute;opacity:0;width:1px;height:1px}
+.choices span{display:block;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:.9rem;white-space:nowrap;cursor:pointer}
+.choices input:checked+span{color:#fff;background:var(--green);border-color:var(--green);font-weight:700}
+.choices input:focus-visible+span{outline:3px solid #bd7000;outline-offset:3px}
+.slider-label{display:flex;justify-content:space-between;align-items:center;gap:10px}
+output{color:var(--green);font-variant-numeric:tabular-nums;font-weight:800}
+.slider-row{display:flex;align-items:center;gap:10px}
+input[type=range]{width:100%;min-width:60px;accent-color:var(--green)}
+.reset{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:7px;padding:5px 9px;white-space:nowrap;font-size:.83rem;cursor:pointer}
+.results-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px 18px;flex-wrap:wrap;margin:24px 0 13px}
+.results-heading h2,.section-title{font-size:1.29rem;letter-spacing:-.025em}
+.results-heading p,.subtitle{font-size:.91rem;color:var(--muted)}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.metric{padding:15px 19px 16px;border-left:3px solid var(--green)}
+.metric h3{font-size:.91rem;color:var(--muted)}
+.metric strong{font-size:2.05rem;line-height:1.25;color:var(--ink);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.metric p{font-size:.85rem;color:var(--muted);margin-top:3px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.chart,.matrix,.groups,.method{padding:19px 22px}
+.chart .subtitle,.matrix .subtitle,.groups .subtitle{margin:4px 0 13px}
+.compare-row{display:grid;grid-template-columns:minmax(110px,145px) 1fr 63px;align-items:center;gap:10px;margin:12px 0}
+.compare-row .title{font-size:.9rem;line-height:1.3;word-break:keep-all}
+.track{height:11px;border-radius:9px;background:#ebf0ee;overflow:hidden}
+.fill{width:var(--value);height:100%;border-radius:9px;background:#67938c}
+.compare-row.active .fill{background:var(--green)}
+.compare-row .amount{text-align:right;font-variant-numeric:tabular-nums;font-weight:750}
+.scale{display:flex;justify-content:space-between;color:var(--muted);font-size:.75rem;margin-left:calc(145px + 10px);margin-right:73px}
+.reference{border-top:1px solid var(--line);padding-top:10px;margin-top:9px;color:var(--muted);font-size:.85rem}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
+thead th{font-size:.87rem;color:var(--muted);background:var(--paper);font-weight:750}
+.confusion{border-spacing:5px;border-collapse:separate;table-layout:fixed}
+.confusion th,.confusion td{text-align:center;border:0;border-radius:8px}
+.confusion tbody th{background:var(--paper);font-size:.83rem;color:var(--muted)}
+.confusion td{background:var(--light);padding:7px 5px;color:#0c5549}
+.confusion td.error{background:var(--warm);color:#82431e}
+.confusion td strong{display:block;font-size:1.55rem;line-height:1.2}
+.confusion td small{font-size:.77rem}
+.groups{margin-top:14px}
+.scroll{overflow:auto}
+.groups table{min-width:455px}
+.groups td:not(:first-child),.groups th:not(:first-child){text-align:right}
+.method{margin:14px 0;display:grid;grid-template-columns:1fr 1fr;gap:12px 28px}
+.method h2{grid-column:1/-1}
+.method h3{font-size:1rem;margin-bottom:5px}
+.method p{font-size:.93rem;color:var(--muted);margin-bottom:9px}
+.formula{display:block;padding:8px 9px;background:var(--paper);border-radius:6px;color:var(--ink);font-size:.86rem;overflow-wrap:anywhere}
+details{padding:16px 22px}
+summary{cursor:pointer;font-weight:750}
+details .scroll{margin-top:12px;max-height:360px}
+details table{min-width:520px}
+details thead{position:sticky;top:0}
+.foot{padding:14px 0 26px;font-size:.88rem;color:var(--muted)}
+.foot p{margin-bottom:7px}
+@media(max-width:960px){.config{grid-template-columns:1fr 1fr}.hero-layout{gap:35px}.compare-row{grid-template-columns:109px 1fr 58px}.scale{margin-left:119px;margin-right:68px}}
+@media(max-width:680px){.shell{width:calc(100% - 28px)}.hero{padding:18px 0 45px}.topline{align-items:flex-start;padding-bottom:13px;font-size:.82rem}.hero-layout,.config,.grid,.method{grid-template-columns:1fr}.hero-layout{padding-top:23px;gap:20px}.hero p{margin-top:11px}.headline-compare{padding-left:13px}.hero-values strong{font-size:2rem}.config{padding:15px;margin-top:-23px;gap:13px}.metrics{grid-template-columns:repeat(2,1fr);gap:8px}.metric:last-child{grid-column:1/-1}.metric{padding:12px 13px}.metric strong{font-size:1.75rem}.chart,.matrix,.groups,.method,details{padding:16px}.compare-row{grid-template-columns:105px 1fr 54px;gap:7px}.scale{margin-left:112px;margin-right:61px}.method h2{grid-column:auto}}
+@media(prefers-reduced-motion:no-preference){.fill{transition:width .2s ease-out}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="shell">
+    <div class="topline"><span>인공지능 수학 · 대전 도시철도 전동기</span><a href="#data">설비 데이터 41행</a></div>
+    <div class="hero-layout">
+      <div>
+        <h1>검증 방식이 바뀌면<br>모델의 점수는?</h1>
+        <p>AI허브 공개표의 전동기 41대로 축정렬 불량 라벨을 분류하고, 같은 역을 섞는 검증과 새로운 역을 평가하는 검증을 비교합니다.</p>
+      </div>
+      <section class="headline-compare" aria-label="보고서의 대표 결과">
+        <h2>모델 B 균형정확도 · 임계값 0.50</h2>
+        <div class="hero-values">
+          <div><strong id="hero-mixed">62.0%</strong><small>역을 섞은 5겹 검증</small></div>
+          <span class="arrow" aria-hidden="true">→</span>
+          <div><strong id="hero-held">47.9%</strong><small>한 역씩 제외한 검증</small></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</header>
+<main class="shell">
+  <section class="config panel" aria-label="검증 설정">
+    <fieldset>
+      <legend>검증 방식</legend>
+      <div class="choices">
+        <label><input type="radio" name="split" value="mixed" checked><span>역을 섞은 5겹</span></label>
+        <label><input type="radio" name="split" value="held"><span>한 역씩 제외</span></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>입력 변수</legend>
+      <div class="choices">
+        <label><input type="radio" name="model" value="A"><span>A 정격출력</span></label>
+        <label><input type="radio" name="model" value="B" checked><span>B 정격출력 + 역</span></label>
+      </div>
+    </fieldset>
+    <div>
+      <div class="slider-label"><label class="field-title" for="threshold">판정 임계값</label><output id="threshold-value" for="threshold">0.50</output></div>
+      <div class="slider-row"><input type="range" id="threshold" min="0" max="100" value="50" step="1"><button type="button" class="reset" id="reset">0.50로</button></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="results">
+    <div class="results-heading"><h2 id="results">검증 결과</h2><p id="selection" aria-live="polite"></p></div>
+    <div class="metrics">
+      <div class="metric panel"><h3>균형정확도</h3><strong id="balanced"></strong><p>양성·음성 재현율의 평균</p></div>
+      <div class="metric panel"><h3>양성 재현율</h3><strong id="recall"></strong><p id="recall-count"></p></div>
+      <div class="metric panel"><h3>Brier 점수</h3><strong id="brier"></strong><p>예측 확률의 평균 제곱 오차</p></div>
+    </div>
+    <div class="grid">
+      <section class="chart panel" aria-labelledby="comparison">
+        <h3 class="section-title" id="comparison">검증 방식별 균형정확도</h3>
+        <p class="subtitle">같은 임계값에서 모델 A와 B를 비교합니다.</p>
+        <div id="bars"></div>
+        <div class="scale" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
+        <p class="reference">항상 0으로 분류하는 기준의 균형정확도는 50.0%입니다.</p>
+      </section>
+      <section class="matrix panel" aria-labelledby="matrix-title">
+        <h3 class="section-title" id="matrix-title">혼동행렬</h3>
+        <p class="subtitle" id="accuracy"></p>
+        <table class="confusion">
+          <thead><tr><th scope="col">실제 / 예측</th><th scope="col">라벨 없음</th><th scope="col">라벨 있음</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">라벨 없음</th><td><strong id="tn"></strong><small>TN · 맞힘</small></td><td class="error"><strong id="fp"></strong><small>FP · 오탐</small></td></tr>
+            <tr><th scope="row">라벨 있음</th><td class="error"><strong id="fn"></strong><small>FN · 놓침</small></td><td><strong id="tp"></strong><small>TP · 맞힘</small></td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+    <section class="groups panel" aria-labelledby="station-title">
+      <h3 class="section-title" id="station-title">역별 결과</h3>
+      <p class="subtitle">실제 라벨 비율, 평균 예측 확률, 찾아낸 양성 설비 수를 비교합니다.</p>
+      <div class="scroll"><table>
+        <thead><tr><th scope="col">역</th><th scope="col">평가 설비</th><th scope="col">실제 양성 비율</th><th scope="col">평균 양성 확률</th><th scope="col">찾아낸 양성</th></tr></thead>
+        <tbody id="stations"></tbody>
+      </table></div>
+    </section>
+  </section>
+
+  <section class="method panel" aria-labelledby="method-title">
+    <h2 class="section-title" id="method-title">실험 방법</h2>
+    <div><h3>데이터와 정답</h3>
+      <p>AI허브 238의 진동 폴더 공개표를 보고서 부록 순서대로 옮겼습니다. 축정렬 불량 코드 03이 있는 행을 양성(1)으로 두었습니다. 모델의 예측 대상은 공개표의 라벨 포함 여부입니다.</p>
+      <h3>분할과 평가</h3><p>층화 5겹은 보고서의 시드 17 분할, 역 제외는 Gapcheon·DJ·CITY를 각각 한 번씩 통째로 평가에 남깁니다. 두 방식 모두 학습에 포함되지 않은 설비의 예측 41개를 합산합니다.</p>
+    </div>
+    <div><h3>로지스틱 분류</h3><p>정격출력을 로그 변환하고 각 분할의 학습 자료로만 표준화합니다. B에는 역 지시변수도 넣습니다. 이진 교차 엔트로피에 L2 벌점 0.025를 더하고, 학습률 0.12로 600회 갱신합니다.</p>
+      <div class="formula">p = 1 / (1 + exp(−z)) · p가 임계값 이상이면 라벨 있음</div>
+    </div>
+  </section>
+
+  <details class="panel" id="data">
+    <summary>설비별 데이터와 예측 보기 · 41행</summary>
+    <div class="scroll" tabindex="0"><table>
+      <thead><tr><th scope="col">행</th><th scope="col">역</th><th scope="col">출력 (kW)</th><th scope="col">라벨 코드</th><th scope="col">실제</th><th scope="col">예측 확률</th><th scope="col">판정</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </details>
+  <noscript><p>검증 설정을 바꾸려면 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
+</main>
+<footer class="shell foot">
+  <p>데이터 출처 · AI허브 「기계시설물 고장 예지 센서」의 진동 데이터 폴더 구조. <a href="https://aihub.or.kr/aihubdata/data/view.do?dataSetSn=238">데이터셋 238</a></p>
+  <p><a href="./" download="Daejeon_Motor_Validation.html" id="download">오프라인 HTML 내려받기</a></p>
+</footer>
+<script id="study-data" type="application/json">{"rows":[[1,"Gapcheon",2.2,["00"],0],[2,"Gapcheon",2.2,["00","01"],0],[3,"Gapcheon",2.2,["00"],0],[4,"Gapcheon",2.2,["00"],0],[5,"Gapcheon",2.2,["00","04"],0],[6,"DJ",2.2,["00","02"],0],[7,"DJ",2.2,["00","04"],0],[8,"CITY",2.2,["00"],0],[9,"CITY",2.2,["00","03"],1],[10,"Gapcheon",3.7,["00","01"],0],[11,"Gapcheon",3.7,["03"],1],[12,"Gapcheon",3.7,["00"],0],[13,"DJ",3.7,["00","02"],0],[14,"CITY",3.7,["00"],0],[15,"CITY",3.75,["00","03"],1],[16,"Gapcheon",5.5,["00","02"],0],[17,"Gapcheon",5.5,["00","03"],1],[18,"Gapcheon",5.5,["00","04"],0],[19,"Gapcheon",5.5,["00","01"],0],[20,"DJ",7.5,["00","01"],0],[21,"DJ",7.5,["00","04"],0],[22,"CITY",7.5,["00"],0],[23,"CITY",7.5,["00"],0],[24,"Gapcheon",11,["00","01"],0],[25,"DJ",11,["00"],0],[26,"DJ",11,["00"],0],[27,"DJ",11,["00","04"],0],[28,"DJ",11,["00"],0],[29,"CITY",11,["00","03"],1],[30,"Gapcheon",15,["00","01"],0],[31,"DJ",15,["00","03"],1],[32,"DJ",15,["00","03"],1],[33,"Gapcheon",18.5,["00","01"],0],[34,"DJ",18.5,["00","03"],1],[35,"DJ",22,["00","02"],0],[36,"DJ",22,["00","04"],0],[37,"CITY",22,["00","03"],1],[38,"CITY",30,["00","03"],1],[39,"CITY",37,["00","03"],1],[40,"DJ",55,["00","02"],0],[41,"DJ",55,["00","04"],0]],"mixedFolds":[[40,29,12,39,9,13,33,36,38],[25,1,27,15,21,11,30,8],[23,22,24,7,26,32,14,31],[18,2,19,0,5,17,37,28],[35,6,4,3,34,20,16,10]]}</script>
+<script>
+"use strict";
+const {rows, mixedFolds} = JSON.parse(document.getElementById("study-data").textContent);
+const stations = ["Gapcheon", "DJ", "CITY"];
+const stationFolds = stations.map(name => rows.flatMap((row, index) => row[1] === name ? [index] : []));
+const ratedLog = rows.map(row => Math.log2(row[2]));
+const mean = values => values.reduce((total, value) => total + value, 0) / values.length;
+const sigmoid = value => 1 / (1 + Math.exp(-value));
+const dot = (left, right) => left.reduce((total, value, index) => total + value * right[index], 0);
+
+function predict(folds, model) {
+  const probabilities = Array(rows.length);
+  for (const fold of folds) {
+    const held = new Set(fold);
+    const training = rows.map((_, index) => index).filter(index => !held.has(index));
+    const trainingLogs = training.map(index => ratedLog[index]);
+    const center = mean(trainingLogs);
+    const scale = Math.sqrt(mean(trainingLogs.map(value => (value - center) ** 2))) || 1;
+    const features = rows.map((row, index) => {
+      const power = (ratedLog[index] - center) / scale;
+      return model === "B" ? [power, ...stations.map(station => Number(row[1] === station))] : [power];
+    });
+    let weights = features[0].map(() => 0);
+    let bias = 0;
+
+    for (let iteration = 0; iteration < 600; iteration++) {
+      const errors = training.map(index => sigmoid(dot(features[index], weights) + bias) - rows[index][4]);
+      weights = weights.map((weight, column) => {
+        const gradient = mean(training.map((index, i) => errors[i] * features[index][column]));
+        return weight - 0.12 * (gradient + 0.025 * weight);
+      });
+      bias -= 0.12 * mean(errors);
+    }
+    for (const index of fold) {
+      probabilities[index] = sigmoid(dot(features[index], weights) + bias);
+    }
+  }
+  return probabilities;
+}
+
+function evaluate(probabilities, threshold) {
+  const counts = {tn:0, fp:0, fn:0, tp:0};
+  probabilities.forEach((probability, index) => {
+    const actual = rows[index][4];
+    const positive = probability >= threshold;
+    const key = actual ? (positive ? "tp" : "fn") : (positive ? "fp" : "tn");
+    counts[key]++;
+  });
+  const {tn, fp, fn, tp} = counts;
+  const recall = tp / (tp + fn);
+  return {
+    ...counts, recall,
+    balanced: (recall + tn / (tn + fp)) / 2,
+    accuracy: (tp + tn) / rows.length,
+    brier: mean(probabilities.map((p, index) => (p - rows[index][4]) ** 2))
+  };
+}
+
+const predictions = {
+  mixed: {A:predict(mixedFolds, "A"), B:predict(mixedFolds, "B")},
+  held: {A:predict(stationFolds, "A"), B:predict(stationFolds, "B")}
+};
+const splitNames = {mixed:"역을 섞은 5겹", held:"한 역씩 제외"};
+const pct = value => (100 * value).toFixed(1) + "%";
+
+// Interface
+const byId = id => document.getElementById(id);
+const slider = byId("threshold");
+const offlineHTML = "<!doctype html>\n" + document.documentElement.outerHTML;
+
+function update() {
+  const split = document.querySelector('input[name="split"]:checked').value;
+  const model = document.querySelector('input[name="model"]:checked').value;
+  const threshold = Number(slider.value) / 100;
+  const probabilities = predictions[split][model];
+  const score = evaluate(probabilities, threshold);
+  byId("threshold-value").value = threshold.toFixed(2);
+  slider.setAttribute("aria-valuetext", threshold.toFixed(2));
+  byId("selection").textContent = splitNames[split] + " · 모델 " + model + " · 평가 설비 41대";
+  byId("balanced").textContent = pct(score.balanced);
+  byId("recall").textContent = pct(score.recall);
+  byId("recall-count").textContent = "실제 양성 11대 중 " + score.tp + "대 탐지";
+  byId("brier").textContent = score.brier.toFixed(3);
+  byId("accuracy").textContent = "전체 정확도 " + pct(score.accuracy) + " · 총 41대";
+  for (const key of ["tn","fp","fn","tp"]) byId(key).textContent = score[key];
+
+  byId("bars").innerHTML = ["mixed", "held"].flatMap(method => ["A","B"].map(name => {
+    const item = evaluate(predictions[method][name], threshold);
+    const active = method === split && model === name;
+    return '<div class="compare-row' + (active ? ' active' : '') + '">' +
+      '<span class="title">' + splitNames[method] + ' · ' + name + '</span>' +
+      '<div class="track" aria-hidden="true"><div class="fill" style="--value:' + pct(item.balanced) + '"></div></div>' +
+      '<span class="amount">' + pct(item.balanced) + '</span></div>';
+  })).join("");
+
+  byId("stations").innerHTML = stations.map(station => {
+    const indexes = rows.flatMap((row, index) => row[1] === station ? [index] : []);
+    const positive = indexes.filter(index => rows[index][4] === 1);
+    const truePos = positive.filter(index => probabilities[index] >= threshold).length;
+    return "<tr><th scope='row'>" + station + "</th><td>" + indexes.length + "대</td><td>" +
+      pct(positive.length / indexes.length) + " (" + positive.length + "대)</td><td>" +
+      pct(mean(indexes.map(index => probabilities[index]))) + "</td><td>" + truePos + " / " + positive.length + "대</td></tr>";
+  }).join("");
+
+  byId("rows").innerHTML = rows.map((row, index) =>
+    "<tr><th scope='row'>" + row[0] + "</th><td>" + row[1] + "</td><td>" + row[2] +
+    "</td><td>" + row[3].join(", ") + "</td><td>" + row[4] + "</td><td>" + pct(probabilities[index]) +
+    "</td><td>" + Number(probabilities[index] >= threshold) + "</td></tr>"
+  ).join("");
+}
+
+byId("hero-mixed").textContent = pct(evaluate(predictions.mixed.B, 0.5).balanced);
+byId("hero-held").textContent = pct(evaluate(predictions.held.B, 0.5).balanced);
+document.querySelectorAll(".config input[type=radio]").forEach(input => input.addEventListener("change", update));
+slider.addEventListener("input", update);
+byId("reset").addEventListener("click", () => {
+  slider.value = "50";
+  update();
+});
+document.querySelector(".topline a").addEventListener("click", () => { byId("data").open = true; });
+byId("download").addEventListener("click", event => {
+  event.preventDefault();
+  const url = URL.createObjectURL(new Blob([offlineHTML], {type:"text/html;charset=utf-8"}));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "Daejeon_Motor_Validation.html";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+update();
+</script>
+</body>
+</html>
+

@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>궁동네거리 AI 신호 실험실</title>
+<meta name="claude:search" content="대전 스마트교차로 교통량 예측과 신호주기 최적화 탐구를 스크롤로 따라가는 이야기형 페이지. 탐구 과정을 그래프와 애니메이션으로 읽은 뒤, 위에서 내려다본 네거리 시뮬레이터에서 시각과 신호 정책을 바꿔 대기 시간을 비교하고, AI 신호와 대결하는 게임과 순위표를 즐긴다. 스크롤리텔링, 교통 시뮬레이션, 신호주기 학습 도구.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e141c);--ink:light-dark(#141a22,#e9eef5);--mute:light-dark(#5b6573,#9aa6b5);
+--line:light-dark(#dfe4ea,#273140);--card:light-dark(#f3f6fa,#16202c);
+--blue:#1f4fa0;--deep:#0f2c5e;--blue2:light-dark(#1f4fa0,#5b8fe8);--yel:#ffc400;--red:#e5484d;
+--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:60px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Gothic A1",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.12;margin:0}
+h1{font-size:clamp(32px,5.4vw,56px);font-weight:800}
+h2{font-size:clamp(26px,3.6vw,40px);font-weight:800;margin-bottom:12px}
+h3{font-size:18px;font-weight:800;margin-bottom:6px}
+p{margin:0 0 12px;max-width:62ch}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.small{font-size:13px;color:var(--mute)}
+.lead{font-size:17px;color:var(--mute)}
+.kicker{font-weight:800;color:var(--blue2);font-size:15px;margin-bottom:8px;display:block}
+#prog{position:fixed;top:0;left:0;height:4px;background:var(--yel);width:0;z-index:20}
+nav{position:sticky;top:0;z-index:15;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:2px;overflow-x:auto}
+nav a{flex:none;padding:13px 12px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;border-bottom:3px solid transparent}
+nav a.cur,nav a:hover{border-color:var(--yel)}
+#hero{background:var(--deep);color:#fff;min-height:calc(100vh - 48px);display:flex;align-items:center;padding:40px 0;position:relative;overflow:hidden}
+#hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:30px;align-items:center;width:100%}
+@media(max-width:860px){#hero .wrap{grid-template-columns:minmax(0,1fr)}}
+#hero p{color:#c9d7ef}
+.who{display:inline-block;background:var(--yel);color:#141a22;font-weight:800;border-radius:99px;padding:5px 14px;margin-bottom:18px;font-size:15px}
+.hnum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:26px 0}
+.hnum b{display:block;font-size:clamp(26px,3.4vw,38px);font-weight:800;color:var(--yel);line-height:1.05}
+.hnum span{font-size:13px;color:#c9d7ef}
+.down{display:inline-flex;align-items:center;gap:8px;color:#fff;font-weight:700;text-decoration:none;border:1px solid rgba(255,255,255,.4);border-radius:99px;padding:10px 18px}
+.down i{display:inline-block;animation:bob 1.6s infinite}
+@keyframes bob{50%{transform:translateY(5px)}}
+#heroSvg{width:100%;max-width:480px;justify-self:center;aspect-ratio:1}
+.hc{animation:hcar 8s linear infinite}.vc{animation:vcar 8s linear infinite}
+@keyframes hcar{0%{transform:translateX(-80px)}45%{transform:translateX(500px)}100%{transform:translateX(500px)}}
+@keyframes vcar{0%,50%{transform:translateY(-80px)}95%,100%{transform:translateY(500px)}}
+.lh{animation:lh 8s steps(1) infinite}.lv{animation:lv 8s steps(1) infinite}
+@keyframes lh{0%{fill:#22c55e}42%{fill:#facc15}48%{fill:#ef4444}}
+@keyframes lv{0%{fill:#ef4444}50%{fill:#22c55e}92%{fill:#facc15}98%{fill:#ef4444}}
+.ch{padding:90px 0;border-bottom:1px solid var(--line)}
+.ch .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:40px;align-items:center}
+.ch.flip .wrap>:first-child{order:2}
+@media(max-width:860px){.ch .wrap{grid-template-columns:minmax(0,1fr)}.ch.flip .wrap>:first-child{order:0}.ch{padding:60px 0}}
+.rv{opacity:0;transform:translateY(40px);transition:opacity .8s ease,transform .8s ease}
+.rv.in{opacity:1;transform:none}
+.rv.d1{transition-delay:.15s}
+.fact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.fact div{background:var(--card);border-radius:12px;padding:16px}
+.fact b{display:block;font-size:clamp(26px,3.2vw,36px);font-weight:800;line-height:1.1;color:var(--blue2)}
+.fact span{font-size:14px;color:var(--mute)}
+.formula{font-size:17px;background:var(--card);border-radius:10px;padding:12px 16px;margin:10px 0;font-weight:600;overflow-x:auto}
+.chart{width:100%;height:300px;display:block}
+.draw path.ln{stroke-dashoffset:1;transition:stroke-dashoffset 1.8s ease}
+.draw path.ln[stroke-dasharray="1"]{stroke-dasharray:1}
+.in .draw path.ln{stroke-dashoffset:0}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(14px,1fr));gap:4px}
+.units i{aspect-ratio:1;border-radius:3px;transform:scale(0);transition:transform .4s ease}
+.in .units i{transform:scale(1)}
+.ulg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin-top:14px;font-size:14px}
+.ulg div{display:flex;gap:8px;align-items:flex-start}
+.ulg i{flex:none;width:14px;height:14px;border-radius:3px;margin-top:4px}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4.6em;gap:8px;align-items:center;font-size:14px}
+.bar i{display:block;height:20px;border-radius:0 4px 4px 0;background:var(--mute);opacity:.5;transition:width 1.2s ease}
+.bar i.hi{background:var(--blue2);opacity:1}
+.bar i.neg{background:var(--red);opacity:.75}
+.bar em{font-style:normal;font-weight:700;text-align:right}
+.rv:not(.in) .bar i{width:0!important}
+.cm{display:grid;grid-template-columns:4.5em repeat(3,minmax(0,1fr));gap:4px;font-size:14px;text-align:center}
+.cm div{padding:12px 4px;border-radius:6px}
+#zoom{height:230vh;position:relative;background:var(--deep)}
+.zs{position:sticky;top:0;height:100vh;display:grid;place-items:center;overflow:hidden}
+.zbox{width:min(92vw,820px);aspect-ratio:1;max-height:92vh;transform:scale(calc(.28 + .72*var(--p,0)));border-radius:calc(60px*(1 - var(--p,0)));overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.zbox svg{width:100%;height:100%;display:block}
+.ztxt{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#fff;padding:20px;pointer-events:none}
+.ztxt div{opacity:calc(1 - var(--p,0)*2.2);transform:translateY(calc(var(--p,0)*-80px))}
+.ztxt p{margin-inline:auto}
+.ztxt b{display:block;font-size:clamp(44px,9vw,100px);color:var(--yel);line-height:1}
+.ztxt2{position:absolute;bottom:8vh;left:0;right:0;text-align:center;color:#fff;font-weight:800;font-size:clamp(20px,3vw,30px);opacity:calc((var(--p,0) - .7)*3.3);text-shadow:0 2px 10px rgba(0,0,0,.6)}
+#sim{padding:50px 0 40px}
+.grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+#simBox{position:relative;background:#3d4a3a;border-radius:12px;overflow:hidden;aspect-ratio:1/1;max-height:78vh;width:100%}
+#cv{width:100%;height:100%;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.ctrl{display:grid;gap:14px}
+.field label{font-weight:700;font-size:15px;display:block}
+.hint{font-size:13px;color:var(--mute);margin:1px 0 5px}
+select,input[type=text],textarea{font:inherit;font-size:16px;width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=range]{width:100%;height:30px;accent-color:var(--blue2)}
+button{font:inherit;font-weight:700;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
+button.on{background:var(--yel);color:#141a22;border-color:var(--yel)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.guide{background:var(--card);border-radius:12px;padding:16px 18px;margin-bottom:18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:760px){.guide{grid-template-columns:minmax(0,1fr)}}
+.guide div{font-size:14px}
+.guide b{display:block;font-size:15px}
+.guide em{font-style:normal;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;margin-right:6px;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.stats div{background:var(--bg);padding:10px 12px}
+.stats b{display:block;font-size:22px;font-weight:800;line-height:1.15}
+.stats span{font-size:13px;color:var(--mute);display:block;line-height:1.35}
+.meter{height:8px;background:var(--card);border-radius:99px;margin-top:6px;position:relative;overflow:hidden;padding:0!important}
+.meter i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--s3);transition:width .4s}
+.meter i.hot{background:var(--red)}
+.meter::after{content:"";position:absolute;left:83.3%;top:0;bottom:0;width:2px;background:var(--ink);opacity:.5}
+.warn{background:light-dark(#fff3cc,#3a3010);border-left:4px solid var(--yel);padding:8px 12px;border-radius:6px;font-size:14px}
+.mis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+@media(max-width:760px){.mis{grid-template-columns:minmax(0,1fr)}}
+.mis button{text-align:left;font-weight:400;padding:12px 14px;line-height:1.45;background:var(--bg)}
+.mis button b{display:block;font-size:15px}
+.mis button.done{border-color:var(--s3);box-shadow:inset 0 0 0 1px var(--s3)}
+#quick{margin-top:22px;background:var(--card);border-radius:12px;padding:18px}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:6px;z-index:30;display:none;max-width:240px}
+.coach-on{position:relative;z-index:41;outline:4px solid var(--yel);outline-offset:4px;border-radius:8px;background:var(--bg)}
+#coachDim{position:fixed;inset:0;background:rgba(5,12,24,.55);z-index:40;display:none}
+#coach{position:absolute;z-index:42;background:var(--bg);color:var(--ink);border-radius:12px;padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.35);width:min(340px,calc(100vw - 24px));display:none}
+#coach b{display:block;font-size:16px;margin-bottom:4px}
+#game,#day,#log{padding:60px 0;border-top:1px solid var(--line)}
+#game{background:light-dark(#eef3fb,#111b29)}
+.gbox{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:20px}
+.choices{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:12px 0}
+@media(max-width:600px){.choices{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.vs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.vs div{background:var(--card);border-radius:10px;padding:10px}
+.vs b{font-size:22px;display:block}
+.badge{display:inline-block;background:var(--yel);color:#141a22;font-weight:800;font-size:13px;border-radius:99px;padding:4px 10px;margin:3px 4px 0 0}
+.hist{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+.hist span{font-size:12px;padding:3px 7px;border-radius:5px;background:var(--card)}
+.strip{display:grid;grid-template-columns:8.5em repeat(24,minmax(0,1fr));gap:2px;font-size:11px;align-items:center}
+.strip div{height:24px;display:flex;align-items:center;justify-content:center;border-radius:3px}
+.strip .nm{justify-content:flex-start;font-size:12px;font-weight:600;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:13px;color:var(--mute)}
+.scroll{overflow-x:auto}
+footer{padding:30px 0 50px;font-size:13px;color:var(--mute);background:var(--card)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}.bar{grid-template-columns:7.5em minmax(0,1fr) 4.2em}.hnum{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rv{opacity:1;transform:none;transition:none}.hc,.vc,.lh,.lv,.down i{animation:none}.draw path.ln{stroke-dashoffset:0;transition:none}.units i{transform:scale(1);transition:none}.bar i{transition:none}#zoom{height:auto}.zs{position:relative;height:80vh}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="prog"></div>
+<nav><div class="wrap">
+<a href="#hero">처음</a><a href="#story">탐구 이야기</a><a href="#sim">시뮬레이션</a><a href="#game">AI 신호를 이겨라</a><a href="#day">하루 비교</a><a href="#log">실험 기록</a>
+</div></nav>
+
+<section id="hero"><div class="wrap">
+<div>
+<span class="who">학생 · 인공지능 수학 탐구</span>
+<h1>한 시간 뒤 교통량을 미리 알면, 신호를 바꿔 기다리는 시간을 얼마나 줄일 수 있을까?</h1>
+<div class="hnum">
+<div><b data-count="153936">0</b><span>대전 스마트교차로 시간대별 통행량 (행)</span></div>
+<div><b data-count="195.6" data-dec="1">0</b><span>예측 오차 RMSE (대/시)</span></div>
+<div><b data-count="30.5" data-dec="1" data-suf="%">0</b><span>고정 신호보다 줄어든 총 지체</span></div>
+</div>
+<p>대전 교차로 207곳의 한 달 교통량으로 다음 1시간을 예측하는 모델을 만들고, 그 예측으로 신호주기를 고르는 방법을 탐구했어요. 아래로 내리면서 탐구를 따라가다 보면 마지막에 실제 교차로에서 직접 신호를 돌려 볼 수 있어요.</p>
+<a class="down" href="#story">스크롤해서 탐구 따라가기 <i>↓</i></a>
+</div>
+<svg id="heroSvg" viewBox="0 0 420 420" aria-hidden="true">
+<rect width="420" height="420" rx="28" fill="#2e3b2c"/>
+<rect x="0" y="170" width="420" height="80" fill="#2b2f33"/><rect x="170" y="0" width="80" height="420" fill="#2b2f33"/>
+<path d="M0 210H160M260 210H420M210 0V160M210 260V420" stroke="#ffc400" stroke-width="2"/>
+<path d="M0 190H160M260 190H420M0 230H160M260 230H420M190 0V160M190 260V420M230 0V160M230 260V420" stroke="#fff" stroke-opacity=".5" stroke-dasharray="10 10"/>
+<g class="hc"><rect x="0" y="216" width="26" height="12" rx="3" fill="#3b82f6"/><rect x="-60" y="236" width="40" height="12" rx="3" fill="#f97316"/><rect x="-120" y="216" width="26" height="12" rx="3" fill="#93c5fd"/></g>
+<g class="vc"><rect x="214" y="0" width="12" height="26" rx="3" fill="#facc15"/><rect x="234" y="-60" width="12" height="26" rx="3" fill="#3b82f6"/></g>
+<circle cx="268" cy="160" r="9" fill="#111"/><circle class="lh" cx="268" cy="160" r="6" fill="#22c55e"/>
+<circle cx="152" cy="268" r="9" fill="#111"/><circle class="lv" cx="152" cy="268" r="6" fill="#ef4444"/>
+</svg>
+</div></section>
+
+<div id="story">
+<section class="ch"><div class="wrap">
+<div class="rv"><span class="kicker">1. 문제를 찾다</span><h2>평일엔 봉우리가 두 번, 주말엔 한 번</h2>
+<p>대전 교차로 한 곳에 평일 08시에는 평균 약 3,290대/시가 지나가고 17시에 한 번 더 몰려요. 주말은 오후 4시 무렵 한 번만 올라가요. 그런데 대부분의 신호는 시간대별로 정해 둔 주기대로만 돌아가서 날마다 달라지는 교통량을 따라가지 못해요.</p>
+<p class="small">교차로당 시간대별 평균 통행량, 2026-10-28~11-27</p></div>
+<div class="rv d1"><svg id="patChart" class="chart draw" role="img" aria-label="평일과 주말 시간대별 평균 통행량"></svg></div>
+</div></section>
+
+<section class="ch flip"><div class="wrap">
+<div class="rv"><span class="kicker">2. 데이터를 모으고 다듬다</span><h2>744번 조회해서 153,936줄을 모았어요</h2>
+<p>대전교통 빅데이터 플랫폼은 날짜와 시각을 하나씩 골라 [조회]를 눌러야 207곳 값이 나와요. 개발자도구로 조회 버튼이 부르는 API를 찾아서 31일 × 24시간 = 744번을 자동으로 불렀어요.</p>
+<p>센서가 고장 나 0으로 찍히거나 튀는 값은 같은 교차로·시각·요일유형의 중앙값과 비교해서 골라냈어요. 평균 대신 중앙값을 쓰면 이상치에 덜 흔들려요.</p>
+<div class="formula">Z = 0.6745 (x − 중앙값) / MAD,&nbsp; |Z| &gt; 6 이면 이상치</div></div>
+<div class="rv d1"><div class="fact">
+<div><b data-count="207">0</b><span>스마트교차로</span></div>
+<div><b data-count="744">0</b><span>API 조회 횟수 (31일 × 24시간)</span></div>
+<div><b data-count="153936">0</b><span>모은 행 수 (207 × 744)</span></div>
+<div><b data-count="2503">0</b><span>중앙값으로 바꾼 결측·이상치 (약 1.63%)</span></div>
+</div></div>
+</div></section>
+
+<section class="ch"><div class="wrap">
+<div class="rv"><span class="kicker">3. 교차로를 나누다</span><h2>207곳은 네 가지 모양으로 움직여요</h2>
+<p>교차로 하나의 평일 24시간 평균을 24차원 벡터로 보고, 자기 최댓값으로 나눠 모양만 남긴 다음 K-means로 묶었어요. 실루엣 점수가 k = 5에서 크게 떨어져서 그 직전인 k = 4를 골랐어요.</p>
+<div class="formula">J = Σ Σ ‖x − μₖ‖² 를 가장 작게 하는 중심 μₖ 찾기</div>
+<p>유형마다 하루 모양이 이만큼 달라서 모든 교차로에 같은 신호를 쓰면 안 된다고 판단했어요.</p></div>
+<div class="rv d1"><div class="units" id="units" role="img" aria-label="207개 교차로를 유형별로 칠한 사각형"></div><div class="ulg" id="ulg"></div><p class="small" style="margin-top:8px">사각형 하나가 교차로 한 곳이에요.</p></div>
+</div></section>
+
+<section class="ch flip"><div class="wrap">
+<div class="rv"><span class="kicker">4. 다음 1시간을 예측하다</span><h2>그래디언트부스팅이 가장 정확했어요</h2>
+<p>시각(sin·cos), 요일, 1·2·24시간 전 교통량 등 12개 입력으로 회귀 모델 10종을 비교했어요. 미래 값이 섞이지 않게 앞 24일로 학습하고 마지막 7일로 시험했어요.</p>
+<p>그래디언트부스팅은 RMSE 195.6대/시, R² 0.982로 "어제 같은 시간 그대로" 규칙보다 오차가 55.4% 작았어요. 선형 모델은 "8시에 급증" 같은 꺾임을 못 잡아서 327로 컸어요.</p>
+<div class="formula">RMSE = √( (1/n) Σ (yᵢ − ŷᵢ)² )</div></div>
+<div class="rv d1"><h3>모델별 시험 RMSE (대/시, 짧을수록 정확)</h3><div class="bars" id="rmseBars"></div></div>
+</div></section>
+
+<section class="ch"><div class="wrap">
+<div class="rv"><span class="kicker">5. 혼잡한지 미리 알리다</span><h2>원활·보통·혼잡을 92.5% 맞혔어요</h2>
+<p>교통량을 그 교차로 평소 95% 분위수로 나눈 부하율 ρ로 등급을 정하고 분류 모델 5종을 비교했어요. 랜덤포레스트가 정확도 92.5%, macro-F1 0.913이었어요.</p>
+<p>원활을 혼잡으로, 혼잡을 원활로 건너뛴 오답은 0이었고 틀린 건 모두 바로 옆 등급과 헷갈린 경우였어요.</p></div>
+<div class="rv d1"><h3>혼동행렬 (랜덤포레스트, 행 기준 비율)</h3><div class="cm" id="cm"></div><p class="small" style="margin-top:8px">행이 실제, 열이 예측이에요. 대각선이 맞힌 비율(재현율)이에요.</p></div>
+</div></section>
+
+<section class="ch flip"><div class="wrap">
+<div class="rv"><span class="kicker">6. 신호주기를 정하다</span><h2>주기가 너무 짧아도, 너무 길어도 손해예요</h2>
+<p>Webster 지체식의 첫째 항은 빨간불을 기다리는 시간이라 주기가 길수록 커지고, 둘째 항은 처리 못 한 차가 쌓이는 시간이라 주기가 짧을수록 커져요. 둘을 더하면 그 사이에 가장 덜 기다리는 주기가 생겨요.</p>
+<div class="formula">d = c(1 − g/c)² / 2(1 − y) + x² / 2q(1 − x)</div>
+<p>여기에 주기를 갑자기 바꾸는 벌점과 꽉 막히는 벌점을 더한 보상 R이 가장 큰 주기를 후보 7개(40~180초) 중에서 골랐어요.</p>
+<div class="formula">R = −총 지체 − 0.5 × |주기 변화|/30 − 20 × [포화도 ≥ 0.95]</div></div>
+<div class="rv d1"><div class="field"><label for="cV">교통량을 바꿔 보세요: <span id="cVv"></span>대/시</label><p class="hint">보고서 가정대로 2차로, 주도로 60%·부도로 40%예요.</p><input type="range" id="cV" min="500" max="5500" step="100" value="3300"></div>
+<svg id="dChart" class="chart draw" role="img" aria-label="신호주기에 따른 총 지체 그래프"></svg>
+<p class="small" id="dNote"></p></div>
+</div></section>
+
+<section class="ch"><div class="wrap">
+<div class="rv"><span class="kicker">7. 결과</span><h2>예측으로 신호를 고르면 지체가 30.5% 줄었어요</h2>
+<p>시험 주간(7일) 동안 207곳 전체의 총 지체를 고정 120초 신호와 비교했어요. 같은 Webster 공식이라도 1시간 전 값 대신 ML 예측값을 넣으면 21.4%에서 29.2%로 좋아졌어요. 예측이 정확할수록 신호도 잘 맞춰진다는 뜻이에요.</p>
+<p>보상최대화는 실제 값을 미리 안다고 가정한 상한(33.0%)의 약 92%까지 따라갔어요. Q-러닝은 공식 없이 시행착오만으로 21.7%를 줄였어요.</p></div>
+<div class="rv d1"><h3>고정 120초 대비 총 지체 감소율</h3><div class="bars" id="polBars"></div></div>
+</div></section>
+</div>
+
+<section id="zoom" aria-label="궁동네거리로 들어가기"><div class="zs">
+<div class="zbox"><svg viewBox="0 0 420 420" aria-hidden="true"><rect width="420" height="420" fill="#3d4a3a"/><rect x="0" y="150" width="420" height="120" fill="#2b2f33"/><rect x="150" y="0" width="120" height="420" fill="#2b2f33"/><path d="M0 210H140M280 210H420M210 0V140M210 280V420" stroke="#ffc400" stroke-width="2"/><path d="M0 180H140M280 180H420M0 240H140M280 240H420M180 0V140M180 280V420M240 0V140M240 280V420" stroke="#fff" stroke-opacity=".5" stroke-dasharray="8 8"/><g fill="#fff" fill-opacity=".75"><rect x="142" y="152" width="6" height="116"/><rect x="272" y="152" width="6" height="116"/><rect x="152" y="142" width="116" height="6"/><rect x="152" y="272" width="116" height="6"/></g></svg></div>
+<div class="ztxt"><div><p style="margin-bottom:6px;font-weight:700">이제 탐구를 실제 교차로 하나에 옮겨 볼게요</p><b>궁동네거리</b><p style="margin-top:10px">한 달 평균 약 4,910대/시, 207곳 중 통행량 1위</p></div></div>
+<div class="ztxt2">아래로 내려서 직접 신호를 돌려 보세요</div>
+</div></section>
+
+<section id="sim"><div class="wrap">
+<span class="kicker">8. 직접 해 보기</span>
+<h2>궁동네거리 신호 시뮬레이션</h2>
+<p class="lead">위에서 정리한 탐구(예측 + Webster 지체식 + 보상함수)가 그대로 들어 있어요. 시각과 신호 정책을 바꾸면 차가 그 신호대로 움직이고, 차 한 대가 평균 몇 초 기다렸는지 바로 보여 줘요.</p>
+<div class="guide">
+<div><em>1</em><b>시각을 고른다</b>시각마다 들어오는 차의 양이 달라요. 8시는 출근길이라 가장 많아요.</div>
+<div><em>2</em><b>신호 정책을 고른다</b>신호 한 바퀴 시간(주기)을 누가 정할지예요. 고정 120초와 AI(보상최대화)를 바꿔 보세요.</div>
+<div><em>3</em><b>결과를 본다</b>"차 한 대 평균 대기"가 작을수록 좋아요. 아래 "1시간 빠르게 비교"를 누르면 정책끼리 한 번에 비교돼요.</div>
+</div>
+<div class="row" style="margin-bottom:14px"><button class="pri" id="coachBtn">처음이라면: 사용법 따라 하기</button><span class="small">화면의 각 부분을 하나씩 짚어 줘요.</span></div>
+<div class="grid">
+<div>
+<div id="simBox"><canvas id="cv" aria-label="위에서 내려다본 궁동네거리에서 차량이 신호에 따라 움직이는 애니메이션"></canvas></div>
+<div class="legend">
+<span><i style="background:#22c55e"></i>녹색 신호</span><span><i style="background:#ef4444"></i>빨간 신호</span><span><i style="background:#3b82f6"></i>승용</span><span><i style="background:#93c5fd"></i>SUV</span><span><i style="background:#cbd5e1"></i>밴</span><span><i style="background:#f97316"></i>트럭</span><span><i style="background:#facc15"></i>버스</span><span><b style="color:var(--ink)">+N대</b> 화면 밖에서 줄 선 차</span>
+</div>
+<p class="small" style="margin-top:6px">동서(가로)가 주도로로 차의 60%, 남북(세로)이 부도로로 40%가 지나가요. 차종 비율은 대성삼거리 실측값이에요.</p>
+</div>
+<div class="ctrl">
+<div class="two">
+<div class="field"><label for="site">교차로</label><select id="site"></select></div>
+<div class="field"><label for="dayType">요일</label><select id="dayType"><option value="wd">평일</option><option value="we">주말</option></select></div>
+</div>
+<div class="field" id="fHour"><label for="hour">시각: <span id="hourV"></span></label><p class="hint" id="hourHint"></p><input type="range" id="hour" min="0" max="23" value="8"></div>
+<div class="field" id="fPol"><label for="policy">신호 정책</label><p class="hint" id="polHint"></p><select id="policy"></select></div>
+<div class="field" id="manualWrap" hidden><label for="manualC">내가 정한 주기: <span id="manualV"></span>초</label><input type="range" id="manualC" min="40" max="180" step="10" value="100"></div>
+<details class="field"><summary style="font-weight:700;cursor:pointer;min-height:32px">더 실험해 보기: 차로 수, 교통량</summary>
+<div class="two" style="margin-top:8px">
+<div><label for="lanes">방향별 차로 수: <span id="lanesV"></span></label><input type="range" id="lanes" min="1" max="4" value="4"></div>
+<div><label for="mult">교통량 배율: <span id="multV"></span></label><input type="range" id="mult" min="50" max="150" step="10" value="100"></div>
+</div><p class="hint">차로가 적거나 차가 많으면 도로가 꽉 차요. 비 오는 날이나 행사 날을 떠올리며 배율을 올려 보세요.</p></details>
+<div class="row" role="group" aria-label="재생 속도" id="fSpeed"><span class="small">빠르기</span><button data-sp="1">1배</button><button data-sp="5" class="on">5배</button><button data-sp="20">20배</button><button data-sp="60">60배</button><button id="pause">멈춤</button><button id="reset">처음부터</button></div>
+<div class="stats" id="fStats">
+<div><b id="stD">-</b><span>차 한 대 평균 대기 (시뮬레이션)</span></div>
+<div><b id="stW">-</b><span>차 한 대 평균 대기 (Webster 공식)</span></div>
+<div><b id="stC">-</b><span>신호 한 바퀴 = 주기 (가로 녹색 / 세로 녹색)</span></div>
+<div><b id="stV">-</b><span>이 시각 교통량 대/시 (실제 / AI 예측)</span></div>
+<div><b id="stQ">-</b><span>지금 줄 서 있는 차</span></div>
+<div><b id="stX">-</b><span>꽉 찬 정도 = 포화도 (선이 1, 넘으면 줄이 계속 늘어요)</span><div class="meter"><i id="mX"></i></div></div>
+</div>
+<div id="simWarn" class="warn" hidden></div>
+<div class="row"><button id="saveRun">이 실험 기록 저장</button><span id="saveMsg" class="small"></span><span class="small" style="margin-left:auto">흐른 시간 <span id="clock">0:00</span></span></div>
+</div>
+</div>
+
+<div id="quick">
+<div class="row" style="justify-content:space-between"><div><h3>1시간 빠르게 비교</h3><p class="small" style="margin:0">지금 고른 교차로·시각에서 같은 차량 흐름을 정책마다 1시간씩 돌려 차 한 대 평균 대기를 비교해요.</p></div><button class="pri" id="qBtn">비교하기</button></div>
+<div id="qOut" style="margin-top:12px"></div>
+</div>
+
+<h3 style="margin-top:28px">실험 미션</h3>
+<p class="small">누르면 설정이 바뀌어요. 결과를 보고 왜 그런지 생각해 보세요.</p>
+<div class="mis" id="mis"></div>
+</div></section>
+
+<section id="game"><div class="wrap">
+<span class="kicker">9. 게임</span>
+<h2>AI 신호를 이겨라</h2>
+<p class="lead">평일 아침 6시부터 11시까지 내가 신호 운영자예요. 매 시간 AI가 예측한 교통량만 보고 주기를 고르면, 같은 차량 흐름에서 고정 120초 신호와 내 탐구의 AI(예측 + 보상최대화)도 같이 돌아가요. 잘못 고르면 못 빠져나간 차가 다음 시간으로 넘어가요.</p>
+<div class="gbox" id="gbox"></div>
+<h3 style="margin-top:24px">순위표</h3>
+<p class="small" id="lbNote"></p>
+<div class="scroll"><table class="stack"><thead><tr><th>순위</th><th>이름</th><th>교차로</th><th>고정 120초 대비</th><th>AI와 차이</th><th>날짜</th></tr></thead><tbody id="lb"></tbody></table></div>
+</div></section>
+
+<section id="day"><div class="wrap">
+<span class="kicker">10. 하루 전체로 보면</span>
+<h2 id="dayTitle">하루 동안 정책별로 비교하기</h2>
+<p class="lead">24시간 동안 정책마다 고른 주기와 총 지체를 비교해요. 탐구에서 쓴 Webster 식 계산과, 못 빠져나간 차가 다음 시간으로 넘어가는 대기열 시뮬레이션을 같이 보여 줘요. 대기열 시뮬레이션은 보고서 한계에 적은 "포화도 1 이상" 문제를 보완하려고 새로 넣었어요.</p>
+<h3>시간대별 교통량</h3>
+<svg id="vChart" class="chart" style="height:240px" role="img" aria-label="시간대별 실제 교통량과 예측 교통량"></svg>
+<h3 style="margin-top:16px">정책별로 고른 신호주기(초)</h3>
+<div class="scroll"><div class="strip" id="strip" style="min-width:640px"></div></div>
+<div class="grid" style="margin-top:18px">
+<div><h3>고정 120초 대비 감소율 · Webster 식</h3><div class="bars" id="dayBarsW"></div></div>
+<div><h3>고정 120초 대비 감소율 · 대기열 시뮬레이션</h3><div class="bars" id="dayBarsQ"></div></div>
+</div>
+<p class="small" style="margin-top:10px">AI 예측값은 그래디언트부스팅 시험 오차 수준(sMAPE 약 10%)의 무작위 오차를 실제값에 더해 만들었어요. <button id="reroll">예측 오차 다시 뽑기</button></p>
+</div></section>
+
+<section id="log"><div class="wrap">
+<h2>실험 기록</h2>
+<p class="lead" id="logNote"></p>
+<div class="scroll"><table class="stack"><thead><tr><th>저장 시각</th><th>교차로</th><th>요일·시각</th><th>정책</th><th>주기</th><th>차로·배율</th><th>평균 대기</th></tr></thead><tbody id="logT"></tbody></table></div>
+<details style="margin-top:18px"><summary><b>내 교차로 24시간 값 넣기</b></summary>
+<p class="small" style="margin-top:8px">코랩 결과(web_data.csv)에서 교차로 하나의 0시~23시 교통량을 쉼표로 붙여 넣으면 그 교차로로 시뮬레이션해요. 평일·주말 모두 같은 값을 써요.</p>
+<div class="two"><div><label for="cName">교차로 이름</label><input type="text" id="cName" placeholder="예: 대성삼거리"></div><div><label for="cLanes">차로 수</label><select id="cLanes"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div></div>
+<label for="cVals" style="margin-top:8px;display:block;font-weight:700">24개 값</label><textarea id="cVals" rows="3" placeholder="320, 220, 165, ..."></textarea>
+<div class="row" style="margin-top:8px"><button class="pri" id="cAdd">교차로 추가</button><span id="cMsg" class="small"></span></div>
+</details>
+</div></section>
+
+<footer><div class="wrap">
+<p><b>학생</b> · 인공지능 수학 탐구 「여러 머신러닝 모델을 활용한 대전 스마트교차로 교통량 예측과 신호주기 최적화 연구」</p>
+<p>자료: 대전교통 빅데이터 플랫폼 스마트교차로 개체별 통행량(2026-10-28~11-27). 지체식: Webster(1958). 궁동네거리·죽동네거리는 한 달 평균 통행량(약 4,910, 4,280대/시)에 207곳 평균의 평일·주말 시간대 모양을 곱해 만든 값이에요. 방향별 비율 60:40, 포화교통류 1,800대/시/차로, 손실시간 10초는 보고서와 같은 가정이에요. 실제 차로 수는 확인하지 못했어요. 궁동·죽동은 교통량이 커서 보고서처럼 2차로로 두면 낮 내내 포화도가 1을 넘기 때문에 기본값을 4차로로 두었어요. 포화도 0.95 이상에서는 Webster 둘째 항 대신 1시간 동안 대기열이 쌓이는 보정식(HCM 방식)을 썼어요.</p>
+</div></footer>
+<div class="tip" id="tip"></div>
+<div id="coachDim"></div><div id="coach" role="dialog" aria-live="polite"><b id="coachT"></b><p id="coachP" style="font-size:14px"></p><div class="row"><span class="small" id="coachN"></span><button id="coachSkip" style="margin-left:auto">그만 보기</button><button class="pri" id="coachNext">다음</button></div></div>
+
+<script>
+{
+/* ---------- 데이터 ---------- */
+const WD=[320,220,165,155,230,530,1150,2740,3290,2720,2360,2350,2290,2410,2390,2550,2980,3040,2600,1800,1380,1170,850,520];
+const WE=[410,290,220,170,180,330,620,1110,1680,2150,2440,2420,2520,2670,2690,2660,2700,2350,1780,1450,1250,960,690,470];
+const MEAN=(WD.reduce((a,b)=>a+b)*23+WE.reduce((a,b)=>a+b)*8)/(31*24);
+const SITES=[
+ {id:'gung',name:'궁동네거리',mean:4910,lanes:4},
+ {id:'juk',name:'죽동네거리',mean:4280,lanes:4},
+ {id:'avg',name:'207곳 평균 교차로',mean:MEAN,lanes:2}];
+const CANDS=[40,60,80,100,120,150,180];
+const L=10,S=1800,MAIN=0.6;
+const POL=[
+ {id:'fixed',name:'고정 120초',sh:'고정 120초',hint:'지금 대부분의 신호처럼 언제나 120초로 돌아요. 비교의 기준이에요.'},
+ {id:'webLag',name:'Webster(1시간 전)',sh:'Webster·1시간 전',hint:'1시간 전 교통량을 Webster 최적주기 공식에 넣어서 정해요. 예측 없이 지난 값만 써요.'},
+ {id:'webML',name:'Webster(AI 예측)',sh:'Webster·AI 예측',hint:'AI가 예측한 다음 1시간 교통량을 Webster 공식에 넣어서 정해요.'},
+ {id:'reward',name:'보상최대화(AI 예측) ★',sh:'보상최대화',hint:'내 탐구의 최종 방법이에요. AI 예측 교통량으로 후보 7개의 보상 R을 계산해서 가장 큰 주기를 골라요.'},
+ {id:'oracle',name:'오라클(실제값, 상한)',sh:'오라클',hint:'실제 교통량을 미리 안다고 가정한 경우예요. 현실에선 불가능한, 가장 잘할 수 있는 한계예요.'},
+ {id:'manual',name:'내가 직접 정하기',sh:'내가 정한 값',hint:'슬라이더로 주기를 직접 골라 보세요.'}];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,d=0)=>Number(n).toLocaleString('ko-KR',{maximumFractionDigits:d,minimumFractionDigits:d});
+const GAS=(typeof google!=='undefined'&&google.script&&google.script.run)?google.script.run:null;
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){let u=0,v=0;while(!u)u=r();v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function poisson(r,lam){const Lm=Math.exp(-lam);let k=0,p=1;do{k++;p*=r()}while(p>Lm);return k-1}
+
+/* ---------- 상태 ---------- */
+const st={site:'gung',day:'wd',hour:8,policy:'reward',manual:100,lanes:4,mult:1,speed:5,paused:false,seed:7};
+let custom=store.get('ai_sig_custom',[]);custom.forEach(c=>SITES.push(c));
+function siteObj(){return SITES.find(s=>s.id===st.site)||SITES[0]}
+function actual(day=st.day){const s=siteObj();if(s.vals)return s.vals.map(v=>v*st.mult);const b=day==='wd'?WD:WE;return b.map(v=>v*s.mean/MEAN*st.mult)}
+function predicted(day=st.day){const s=siteObj();const a=actual(day);if(s.pred)return s.pred.map(v=>v*st.mult);const r=rng(st.seed*31+(day==='wd'?1:2));return a.map(v=>Math.max(0,v*(1+0.123*gauss(r))))}
+
+/* ---------- 수학: Webster 지체와 보상함수 ---------- */
+function split(c){const ge=c-L;return[ge*MAIN,ge*(1-MAIN)]}
+function plan(V,c,lanes=st.lanes){
+ const [g1,g2]=split(c);const qs=[V*MAIN/2/lanes,V*(1-MAIN)/2/lanes];
+ const out={c,g1,g2,x:[],d:[],u:[],r:[],over:false};
+ [g1,g2].forEach((g,i)=>{const q=qs[i],lam=g/c,x=q/(lam*S);out.x[i]=x;if(x>=1)out.over=true;
+  const xc=Math.min(x,1),u=c*(1-lam)**2/(2*(1-lam*xc));
+  let rr=0;if(q>0){if(x<0.95)rr=x*x/(2*(q/3600)*(1-x));else{const cap=S*lam;rr=900*((x-1)+Math.sqrt((x-1)**2+4*x/cap));out.hcm=true}}
+  out.u[i]=u;out.r[i]=rr;out.d[i]=u+rr});
+ out.total=(V*MAIN*out.d[0]+V*(1-MAIN)*out.d[1])/3600;
+ out.avg=out.total*3600/Math.max(V,1);
+ out.uT=(V*MAIN*out.u[0]+V*(1-MAIN)*out.u[1])/3600;out.rT=out.total-out.uT;
+ return out}
+function Yof(V,lanes=st.lanes){return(V*MAIN/2/lanes+V*(1-MAIN)/2/lanes)/S}
+function webC(V,lanes=st.lanes){const Y=Yof(V,lanes);const c0=Y>=0.97?Infinity:(1.5*L+5)/(1-Y);const cl=Math.min(180,Math.max(40,c0));return{c0,Y,c:CANDS.reduce((b,c)=>Math.abs(c-cl)<Math.abs(b-cl)?c:b)}}
+function reward(V,c,prev,lanes=st.lanes){const p=plan(V,c,lanes);return -p.total-0.5*Math.abs(c-prev)/30-20*(Math.max(...p.x)>=0.95?1:0)}
+function bestR(V,prev,lanes=st.lanes){let b=CANDS[0],bv=-Infinity;for(const c of CANDS){const r=reward(V,c,prev,lanes);if(r>bv){bv=r;b=c}}return b}
+function dayCycles(pid,day=st.day){
+ const a=actual(day),p=predicted(day),out=[];let prev=120;
+ for(let h=0;h<24;h++){let c;
+  if(pid==='fixed')c=120;else if(pid==='manual')c=st.manual;
+  else if(pid==='webLag')c=webC(a[(h+23)%24]).c;else if(pid==='webML')c=webC(p[h]).c;
+  else if(pid==='reward')c=bestR(p[h],prev);else c=bestR(a[h],prev);
+  out.push(c);prev=c}
+ return out}
+
+/* ---------- 대기열 시뮬레이션 (1초 단위, 못 빠진 차는 다음 시간으로) ---------- */
+function newQ(){return{q:[0,0,0,0],acc:[0,0,0,0]}}
+function simHour(state,V,c,lanes,r){
+ const [g1,g2]=split(c);let delay=0,arr=0;const lam=[V*MAIN/2/3600,V*MAIN/2/3600,V*(1-MAIN)/2/3600,V*(1-MAIN)/2/3600];
+ for(let t=0;t<3600;t++){const ph=t%c;const gm=ph<g1,gn=ph>=g1+5&&ph<g1+5+g2;
+  for(let i=0;i<4;i++){const n=poisson(r,lam[i]);arr+=n;state.q[i]+=n;
+   if(i<2?gm:gn){state.acc[i]+=lanes*S/3600;const k=Math.min(state.q[i],Math.floor(state.acc[i]));state.q[i]-=k;state.acc[i]-=k;if(!state.q[i])state.acc[i]=Math.min(state.acc[i],1)}else state.acc[i]=0;
+   delay+=state.q[i]}}
+ return{delay:delay/3600,arr,left:state.q.reduce((a,b)=>a+b)}}
+function simDay(cycles,day=st.day){const a=actual(day),s=newQ(),r=rng(st.seed*977+(day==='wd'?3:4));let tot=0;
+ for(let h=0;h<24;h++)tot+=simHour(s,a[h],cycles[h],st.lanes,r).delay;return{tot}}
+
+/* ---------- 차트 공통 ---------- */
+const tip=$('tip');
+function showTip(e,html){tip.innerHTML=html;tip.style.display='block';tip.style.left=Math.min(e.clientX+14,innerWidth-250)+'px';tip.style.top=(e.clientY+14)+'px'}
+function hideTip(){tip.style.display='none'}
+function lineChart(svg,opt){
+ const W=svg.clientWidth||600,Hh=svg.clientHeight||300,m={l:52,r:16,t:16,b:34};const iw=W-m.l-m.r,ih=Hh-m.t-m.b;
+ const xs=v=>m.l+(v-opt.x0)/(opt.x1-opt.x0)*iw,ys=v=>m.t+ih-(v/opt.ymax)*ih;
+ let g='';for(let i=0;i<=5;i++){const v=opt.ymax*i/5;g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${ys(v)}" y2="${ys(v)}" stroke="var(--line)"/><text x="${m.l-6}" y="${ys(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${fmt(v)}</text>`}
+ opt.xt.forEach(v=>g+=`<text x="${xs(v)}" y="${Hh-12}" text-anchor="middle" font-size="12" fill="var(--mute)">${v}${opt.xu||''}</text>`);
+ g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${m.t+ih}" y2="${m.t+ih}" stroke="var(--mute)"/>`;
+ (opt.marks||[]).forEach(mk=>g+=`<line x1="${xs(mk.x)}" x2="${xs(mk.x)}" y1="${m.t}" y2="${m.t+ih}" stroke="${mk.c}" stroke-width="${mk.w||1}"/>${mk.label?`<text x="${xs(mk.x)+5}" y="${m.t+12}" font-size="12" font-weight="700" fill="var(--ink)">${mk.label}</text>`:''}`);
+ opt.series.forEach(s=>{const d=s.pts.map((p,i)=>(i?'L':'M')+xs(p[0]).toFixed(1)+','+ys(Math.min(p[1],opt.ymax)).toFixed(1)).join('');
+  g+=s.dash?`<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2.5" stroke-dasharray="${s.dash}"/>`:`<path class="ln" pathLength="1" stroke-dasharray="1" d="${d}" fill="none" stroke="${s.c}" stroke-width="2.5"/>`;
+  if(s.label){const lp=s.pts[s.lab??s.pts.length-1];g+=`<text x="${xs(lp[0])+(s.anchor==='start'?6:-6)}" y="${ys(Math.min(lp[1],opt.ymax))-8}" font-size="13" font-weight="700" fill="var(--ink)" text-anchor="${s.anchor||'end'}">${s.label}</text>`}});
+ (opt.dots||[]).forEach(dt=>g+=`<circle cx="${xs(dt[0])}" cy="${ys(Math.min(dt[1],opt.ymax))}" r="6" fill="${dt[2]}" stroke="var(--bg)" stroke-width="2"/>`);
+ g+=`<line class="xh" y1="${m.t}" y2="${m.t+ih}" stroke="var(--mute)" visibility="hidden"/><rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent"/>`;
+ svg.innerHTML=g;
+ const hit=svg.lastElementChild,cross=svg.querySelector('.xh');
+ hit.onpointermove=e=>{const b=svg.getBoundingClientRect();const xv=opt.x0+(e.clientX-b.left-m.l)/iw*(opt.x1-opt.x0);const xr=opt.snap(xv);cross.setAttribute('x1',xs(xr));cross.setAttribute('x2',xs(xr));cross.setAttribute('visibility','visible');showTip(e,opt.tip(xr))};
+ hit.onpointerleave=()=>{cross.setAttribute('visibility','hidden');hideTip()}}
+function bars(el,rows,unit='%',d=1){const mx=Math.max(...rows.map(r=>Math.abs(r.v)),1e-9);
+ el.innerHTML=rows.map(r=>`<div class="bar"><span>${esc(r.n)}</span><span><i class="${r.hi?'hi':r.v<0?'neg':''}" style="width:${Math.abs(r.v)/mx*100}%"></i></span><em>${fmt(r.v,d)}${unit}</em></div>`).join('')}
+
+/* ---------- 탐구 이야기 ---------- */
+function drawPat(){lineChart($('patChart'),{x0:0,x1:23,ymax:3600,xt:[0,3,6,9,12,15,18,21],xu:'시',
+ series:[{pts:WD.map((v,h)=>[h,v]),c:'var(--s1)',label:'평일',lab:8,anchor:'start'},{pts:WE.map((v,h)=>[h,v]),c:'var(--s2)',label:'주말',lab:14,anchor:'start'}],
+ snap:x=>Math.round(Math.min(23,Math.max(0,x))),tip:h=>`<b>${h}시</b><br>평일 ${fmt(WD[h])}대/시<br>주말 ${fmt(WE[h])}대/시`})}
+const CL=[{n:'출퇴근 쌍봉형',k:71,c:'var(--s1)',d:'아침 정점 뒤 낮에 내려갔다 저녁에 다시 올라가요'},{n:'심야·물류형',k:83,c:'var(--s2)',d:'심야와 새벽 비율이 가장 높아요'},{n:'주간 평탄형',k:36,c:'var(--s3)',d:'낮에도 높게 유지돼요'},{n:'출근 집중형',k:17,c:'var(--s4)',d:'아침 정점이 가장 뾰족해요'}];
+{let u='',i=0;CL.forEach(c=>{for(let j=0;j<c.k;j++,i++)u+=`<i style="background:${c.c};transition-delay:${i*6}ms"></i>`});$('units').innerHTML=u;
+ $('ulg').innerHTML=CL.map(c=>`<div><i style="background:${c.c}"></i><span><b>${c.n} ${c.k}곳</b><br><span class="small">${c.d}</span></span></div>`).join('')}
+bars($('rmseBars'),[['그래디언트부스팅',195.6],['랜덤포레스트',210.2],['신경망 MLP',216.0],['KNN(k=15)',222.6],['결정트리',247.6],['Ridge',327.1],['선형회귀',327.1],['Lasso',327.2],['어제 같은 시간',438.6],['1시간 전 그대로',556.8]].map((r,i)=>({n:r[0],v:r[1],hi:i===0})),'',1);
+bars($('polBars'),[['Webster(1시간 전)',21.4],['Q-러닝',21.7],['Webster(ML 예측)',29.2],['보상최대화(ML 예측)',30.5],['오라클(상한)',33.0]].map(r=>({n:r[0],v:r[1],hi:r[0].startsWith('보상')})));
+{const M=[[0.96,0.03,0.00],[0.03,0.87,0.10],[0.00,0.09,0.91]],N=['원활','보통','혼잡'];let h='<div></div>'+N.map(n=>`<div class="small">예측 ${n}</div>`).join('');
+ M.forEach((r,i)=>{h+=`<div class="small" style="text-align:left;align-self:center">실제 ${N[i]}</div>`+r.map(v=>`<div style="background:color-mix(in srgb, var(--blue2) ${Math.round(v*100)}%, var(--card));color:${v>0.5?'#fff':'var(--ink)'};font-weight:700">${v.toFixed(2)}</div>`).join('')});$('cm').innerHTML=h}
+function drawCalc(){
+ const V=+$('cV').value,ln=2;$('cVv').textContent=fmt(V);const pts=[],u=[],r=[];let best=null;
+ for(let c=30;c<=200;c+=2){const p=plan(V,c,ln);pts.push([c,p.total]);u.push([c,p.uT]);r.push([c,p.rT])}
+ CANDS.forEach(c=>{const p=plan(V,c,ln);if(!best||p.total<best.t)best={c,t:p.total}});
+ const vis=pts.filter(p=>p[0]>=40).map(p=>p[1]);const ymax=Math.max(5,Math.min(Math.max(...vis),Math.min(...vis)*4))*1.1;
+ lineChart($('dChart'),{x0:30,x1:200,ymax,xt:[40,60,80,100,120,150,180],xu:'초',
+  series:[{pts,c:'var(--s1)',label:'총 지체',lab:50},{pts:u,c:'var(--s2)',dash:'5 4',label:'빨간불 대기(첫째 항)',lab:pts.length-1},{pts:r,c:'var(--s3)',dash:'2 4',label:'쌓이는 대기(둘째 항)',lab:8,anchor:'start'}],
+  marks:[{x:best.c,c:'var(--yel)',w:3,label:'가장 덜 기다리는 후보 '+best.c+'초'}],dots:[[best.c,best.t,'var(--s1)']],
+  snap:x=>Math.round(Math.min(200,Math.max(30,x))/2)*2,
+  tip:c=>{const p=plan(V,c,ln);return`<b>주기 ${c}초</b><br>총 지체 ${fmt(p.total,1)}대·시<br>첫째 항 ${fmt(p.uT,1)} · 둘째 항 ${fmt(p.rT,1)}<br>포화도 ${fmt(Math.max(...p.x),2)}`}});
+ const w=webC(V,ln);
+ $('dNote').textContent=`교통량 ${fmt(V)}대/시일 때 Webster 공식 c₀ = (1.5L+5)/(1−Y) = ${isFinite(w.c0)?fmt(w.c0,1)+'초':'무한대'} (Y = ${fmt(w.Y,2)}). 세로축은 그 한 시간 동안 모든 차가 기다린 시간의 합(대·시)이에요. 교통량을 올리면 최솟값이 오른쪽(긴 주기)으로 옮겨 가요.`}
+$('cV').oninput=drawCalc;
+
+/* ---------- 컨트롤 ---------- */
+function fillSites(){$('site').innerHTML=SITES.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');$('site').value=st.site}
+fillSites();
+$('policy').innerHTML=POL.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');$('policy').value=st.policy;
+function hourText(h){const a=actual(),r=a[h]/Math.max(...a);return r>0.85?'가장 붐비는 시간대예요.':r>0.6?'꽤 붐비는 시간대예요.':r>0.3?'보통 시간대예요.':'차가 적은 시간대예요.'}
+function syncLabels(){$('hourV').textContent=st.hour+'시';$('hourHint').textContent=`${fmt(actual()[st.hour])}대/시, ${hourText(st.hour)}`;$('lanesV').textContent=st.lanes+'차로';$('multV').textContent=Math.round(st.mult*100)+'%';$('manualV').textContent=st.manual;$('manualWrap').hidden=st.policy!=='manual';$('polHint').textContent=POL.find(p=>p.id===st.policy).hint}
+function onChange(full){syncLabels();resetSim();$('qOut').innerHTML='';if(full)drawDay()}
+$('site').onchange=e=>{st.site=e.target.value;st.lanes=siteObj().lanes||2;$('lanes').value=st.lanes;onChange(true);newGame()};
+$('dayType').onchange=e=>{st.day=e.target.value;onChange(true)};
+$('hour').oninput=e=>{st.hour=+e.target.value;onChange(false)};
+$('policy').onchange=e=>{st.policy=e.target.value;onChange(false)};
+$('manualC').oninput=e=>{st.manual=+e.target.value;onChange(st.policy==='manual')};
+$('lanes').oninput=e=>{st.lanes=+e.target.value;onChange(true)};
+$('mult').oninput=e=>{st.mult=e.target.value/100;onChange(true)};
+function setSpeed(v){st.speed=v;document.querySelectorAll('[data-sp]').forEach(x=>x.classList.toggle('on',+x.dataset.sp===v))}
+document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>setSpeed(+b.dataset.sp));
+$('pause').onclick=()=>{st.paused=!st.paused;$('pause').textContent=st.paused?'계속':'멈춤';$('pause').classList.toggle('on',st.paused)};
+$('reset').onclick=()=>resetSim();
+$('reroll').onclick=()=>{st.seed=Math.floor(Math.random()*1e6);onChange(true)};
+function setAll(o){Object.assign(st,o);$('site').value=st.site;$('dayType').value=st.day;$('hour').value=st.hour;$('policy').value=st.policy;$('lanes').value=st.lanes;$('mult').value=Math.round(st.mult*100);$('manualC').value=st.manual;onChange(true)}
+
+/* ---------- 애니메이션 시뮬레이션 ---------- */
+const cv=$('cv'),ctx=cv.getContext('2d');
+const TYPES=[{w:663,c:'#3b82f6',l:4.5},{w:470,c:'#93c5fd',l:4.8},{w:95,c:'#cbd5e1',l:5.2},{w:277,c:'#f97316',l:8},{w:34,c:'#facc15',l:11},{w:7,c:'#e11d48',l:2.2}];
+const TW=TYPES.reduce((a,t)=>a+t.w,0);
+const LV=60,VF=13.9,LW=3.5;
+let sim,simVisible=true;
+function resetSim(){
+ const c=dayCycles(st.policy)[st.hour];const V=actual()[st.hour];
+ sim={t:0,c,V,r:rng(st.seed+st.hour*13),ap:[0,1,2,3].map(()=>({lanes:Array.from({length:st.lanes},()=>({v:[],last:-9})),back:[]})),done:0,dsum:0};
+ updateStats(true)}
+function pickType(r){let x=r()*TW;for(const t of TYPES){x-=t.w;if(x<=0)return t}return TYPES[0]}
+function lightOf(i,t){const [g1,g2]=split(sim.c);const ph=t%sim.c;
+ if(i<2){if(ph<g1)return'G';if(ph<g1+3)return'Y';return'R'}
+ const s=g1+5;if(ph>=s&&ph<s+g2)return'G';if(ph>=s+g2&&ph<s+g2+3)return'Y';return'R'}
+function step(dt){
+ const s=sim;s.t+=dt;
+ for(let i=0;i<4;i++){const A=s.ap[i];const lam=s.V*(i<2?MAIN:1-MAIN)/2/3600*dt;
+  const n=poisson(s.r,lam);for(let k=0;k<n;k++)A.back.push({t0:s.t,type:pickType(s.r)});
+  while(A.back.length){let best=null;for(const ln of A.lanes){const tail=ln.v[ln.v.length-1];const room=!tail||tail.x<LV-tail.type.l-2.5;if(room&&(!best||ln.v.length<best.v.length))best=ln}
+   if(!best)break;const b=A.back.shift();best.v.push({x:LV,t0:b.t0,type:b.type,crossed:false})}
+  const green=lightOf(i,s.t)==='G';
+  for(const ln of A.lanes){let prev=null;
+   for(const v of ln.v){let lim=prev?prev.x+prev.type.l+2.5:-1e9;
+    if(!v.crossed){const can=green&&s.t-ln.last>=3600/S&&(!prev||prev.crossed);if(!can)lim=Math.max(lim,0.01)}
+    v.x=Math.max(v.x-VF*dt,lim);
+    if(!v.crossed&&v.x<=0){v.crossed=true;ln.last=s.t;s.dsum+=Math.max(0,s.t-(v.t0+LV/VF));s.done++}
+    prev=v}
+   ln.v=ln.v.filter(v=>v.x>-(LV+2*LW*st.lanes+10))}}}
+function queued(){let n=0;for(const A of sim.ap){n+=A.back.length;for(const ln of A.lanes)for(const v of ln.v)if(!v.crossed)n++}return n}
+function draw(){
+ const w=cv.clientWidth,h=cv.clientHeight,dpr=window.devicePixelRatio||1;
+ if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ const n=st.lanes,B=n*LW,k=Math.min(w,h)/(2*(LV+B+2)),cx=w/2,cy=h/2,R=B*k;
+ ctx.fillStyle='#3d4a3a';ctx.fillRect(0,0,w,h);
+ const m=R+10;ctx.fillStyle='#55634f';[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sy])=>ctx.fillRect(sx<0?0:cx+m,sy<0?0:cy+m,cx-m,cy-m));
+ ctx.fillStyle='#2b2f33';ctx.fillRect(0,cy-R,w,2*R);ctx.fillRect(cx-R,0,2*R,h);
+ ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1;ctx.setLineDash([8,10]);
+ for(let j=1;j<n;j++){const o=j*LW*k;[[0,cy-o,cx-R,cy-o],[cx+R,cy-o,w,cy-o],[0,cy+o,cx-R,cy+o],[cx+R,cy+o,w,cy+o],[cx-o,0,cx-o,cy-R],[cx-o,cy+R,cx-o,h],[cx+o,0,cx+o,cy-R],[cx+o,cy+R,cx+o,h]].forEach(a=>{ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(a[2],a[3]);ctx.stroke()})}
+ ctx.setLineDash([]);ctx.strokeStyle='#ffc400';ctx.lineWidth=2;
+ [[0,cy,cx-R-3*k,cy],[cx+R+3*k,cy,w,cy],[cx,0,cx,cy-R-3*k],[cx,cy+R+3*k,cx,h]].forEach(a=>{ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(a[2],a[3]);ctx.stroke()});
+ ctx.fillStyle='rgba(255,255,255,.75)';const cw=3*k,st0=R+0.5*k;
+ for(let p=-R;p<R;p+=1.2*k){ctx.fillRect(cx+st0,cy+p,cw,0.6*k);ctx.fillRect(cx-st0-cw,cy+p,cw,0.6*k);ctx.fillRect(cx+p,cy-st0-cw,0.6*k,cw);ctx.fillRect(cx+p,cy+st0,0.6*k,cw)}
+ ctx.fillStyle='#fff';const sl=(B+4)*k;ctx.fillRect(cx+sl-1,cy-R,2,R);ctx.fillRect(cx-sl-1,cy,2,R);ctx.fillRect(cx-R,cy-sl-1,R,2);ctx.fillRect(cx,cy+sl-1,R,2);
+ const pos=(i,lane,x)=>{const d=(B+4+x)*k,o=(lane+.5)*LW*k;return i===0?[cx+d,cy-o,-1,0]:i===1?[cx-d,cy+o,1,0]:i===2?[cx-o,cy-d,0,1]:[cx+o,cy+d,0,-1]};
+ sim.ap.forEach((A,i)=>{A.lanes.forEach((ln,li)=>ln.v.forEach(v=>{const [x,y,dx,dy]=pos(i,li,v.x);const l=v.type.l*k,wd=Math.max(2,1.9*k);
+  ctx.fillStyle=v.type.c;ctx.save();ctx.translate(x,y);if(dy)ctx.rotate(Math.PI/2);ctx.beginPath();
+  const lx=dx>0||dy>0?-l:0;ctx.roundRect?ctx.roundRect(lx,-wd/2,l,wd,2):ctx.rect(lx,-wd/2,l,wd);ctx.fill();ctx.restore()}));
+  if(A.back.length){const [x,y]=pos(i,(n-1)/2,LV-6);ctx.font='700 13px "Gothic A1",sans-serif';const tx='+'+A.back.length+'대';const tw=ctx.measureText(tx).width+10;
+   const bx=Math.min(Math.max(x-tw/2,4),w-tw-4),by=Math.min(Math.max(y-11,4),h-26);ctx.fillStyle='rgba(0,0,0,.75)';ctx.fillRect(bx,by,tw,22);ctx.fillStyle='#ffc400';ctx.fillText(tx,bx+5,by+16)}});
+ const col={G:'#22c55e',Y:'#facc15',R:'#ef4444'};
+ [[cx+R+6*k,cy-R-6],[cx-R-6*k,cy+R+6],[cx-R-6,cy-R-6*k],[cx+R+6,cy+R+6*k]].forEach(([x,y],i)=>{ctx.fillStyle='#111';ctx.beginPath();ctx.arc(x,y,9,0,7);ctx.fill();ctx.fillStyle=col[lightOf(i,sim.t)];ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fill()});
+ const [g1,g2]=split(sim.c),ph=sim.t%sim.c;const isM=ph<g1+5;const rem=isM?(ph<g1?g1-ph:0):(ph<g1+5+g2?g1+5+g2-ph:0);
+ ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(8,8,206,46);ctx.fillStyle='#fff';ctx.font='700 14px "Gothic A1",sans-serif';
+ ctx.fillText(rem>0?(isM?'가로(주도로) 녹색':'세로(부도로) 녹색'):'신호 바뀌는 중',16,27);ctx.font='13px "Gothic A1",sans-serif';ctx.fillText(rem>0?'녹색 '+Math.ceil(rem)+'초 남음 · 주기 '+sim.c+'초':'황색·전적색 (손실시간)',16,45)}
+let lastSt=0;
+function updateStats(force){
+ const now=performance.now();if(!force&&now-lastSt<300)return;lastSt=now;
+ const p=plan(sim.V,sim.c),pr=predicted()[st.hour];
+ $('stC').textContent=`${sim.c}초 (${Math.round(p.g1)} / ${Math.round(p.g2)})`;
+ $('stV').textContent=`${fmt(sim.V)} / ${fmt(pr)}`;
+ $('stD').textContent=sim.done?fmt(sim.dsum/sim.done,1)+'초':'측정 중';
+ $('stW').textContent=fmt(p.avg,1)+'초'+(p.hcm?'*':'');
+ $('stQ').textContent=fmt(queued())+'대';
+ const xm=Math.max(...p.x);$('stX').textContent=`${fmt(p.x[0],2)} / ${fmt(p.x[1],2)}`;const mx=$('mX');mx.style.width=Math.min(100,xm/1.2*100)+'%';mx.classList.toggle('hot',xm>=0.95);
+ const ww=$('simWarn');if(p.over||p.hcm){ww.hidden=false;ww.textContent=(p.over?'포화도가 1을 넘었어요. 한 주기 동안 들어오는 차가 녹색 시간에 빠져나갈 수 있는 차보다 많아서 줄이 계속 길어져요. ':'포화도가 0.95를 넘어 거의 꽉 찼어요. ')+'원래 Webster 식은 여기서 값이 무한대로 가서 둘째 항을 1시간 동안 줄이 쌓이는 보정식(HCM 방식)으로 바꿔 계산했어요(*표시).'}else ww.hidden=true;
+ const t=Math.floor(sim.t);$('clock').textContent=`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`}
+let lastF=performance.now();
+function loop(now){const real=Math.min(0.1,(now-lastF)/1000);lastF=now;
+ if(simVisible&&!st.paused&&sim){let sec=real*st.speed;while(sec>0){const d=Math.min(0.1,sec);step(d);sec-=d}}
+ if(sim&&simVisible){draw();updateStats(false)}requestAnimationFrame(loop)}
+new IntersectionObserver(es=>es.forEach(e=>simVisible=e.isIntersecting)).observe($('simBox'));
+
+/* ---------- 1시간 빠르게 비교 ---------- */
+$('qBtn').onclick=()=>{
+ const h=st.hour,a=actual()[h];const ids=POL.filter(p=>p.id!=='manual'||st.policy==='manual');const seed=st.seed*7+h;
+ const res=ids.map(p=>{const c=dayCycles(p.id)[h];const o=simHour(newQ(),a,c,st.lanes,rng(seed));return{p,c,avg:o.delay*3600/Math.max(o.arr,1)}});
+ const fx=res.find(r=>r.p.id==='fixed'),rw=res.find(r=>r.p.id==='reward');
+ bars($('qOut'),res.map(r=>({n:`${r.p.sh} (${r.c}초)`,v:r.avg,hi:r.p.id===st.policy})),'초',1);
+ const diff=fx.avg-rw.avg;
+ $('qOut').insertAdjacentHTML('beforeend',`<p style="margin-top:12px"><b>${diff>=0?`AI(보상최대화)가 고정 120초보다 차 한 대당 ${fmt(diff,1)}초 덜 기다리게 했어요 (${fmt(diff/fx.avg*100,0)}% 감소).`:`이 시각에는 고정 120초가 AI보다 ${fmt(-diff,1)}초 나았어요. 예측 오차나 포화 때문일 수 있어요.`}</b> 막대가 짧을수록 좋아요. 지금 고른 정책은 진한 색이에요.</p>`)};
+
+/* ---------- 실험 미션 ---------- */
+const MIS=[
+ {id:'m1',t:'출근길 8시, AI vs 고정 신호',d:'8시에 두 정책을 비교해 보세요. 어느 쪽이 덜 기다릴까요?',set:{hour:8,policy:'reward',day:'wd',mult:1},q:true},
+ {id:'m2',t:'새벽 3시엔 짧은 주기',d:'차가 적은 새벽엔 AI가 왜 40초를 고를까요? 빨간불 대기를 생각해 보세요.',set:{hour:3,policy:'reward',day:'wd',mult:1},q:true},
+ {id:'m3',t:'비 오는 출근길 (교통량 140%)',d:'차가 많아지면 포화도와 줄이 어떻게 변하는지 보세요.',set:{hour:8,policy:'fixed',day:'wd',mult:1.4}},
+ {id:'m4',t:'차로를 3개로 줄이면?',d:'포화도가 1 근처면 예측이 조금만 틀려도 결과가 크게 흔들려요.',set:{hour:8,policy:'reward',lanes:3,mult:1},q:true},
+ {id:'m5',t:'내가 직접 주기 정하기',d:'슬라이더로 주기를 바꾸며 지체가 가장 작은 값을 찾아보세요.',set:{hour:17,policy:'manual',manual:60,mult:1}},
+ {id:'m6',t:'주말 오후 4시',d:'주말은 오후에 봉우리가 하나예요. 평일 17시와 비교해 보세요.',set:{hour:16,policy:'reward',day:'we',mult:1},q:true}];
+let doneM=store.get('ai_sig_mis',[]);
+function renderMis(){$('mis').innerHTML=MIS.map(m=>`<button data-m="${m.id}" class="${doneM.includes(m.id)?'done':''}"><b>${doneM.includes(m.id)?'✓ ':''}${m.t}</b><span class="small">${m.d}</span></button>`).join('');
+ document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=MIS.find(x=>x.id===b.dataset.m);setAll(Object.assign({lanes:siteObj().lanes||2},m.set));if(!doneM.includes(m.id)){doneM.push(m.id);store.set('ai_sig_mis',doneM)}renderMis();$('simBox').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});if(m.q)$('qBtn').click()})}
+renderMis();
+
+/* ---------- 사용법 따라 하기 ---------- */
+const COACH=[
+ ['simBox','교차로 화면','위에서 내려다본 궁동네거리예요. 가로가 주도로, 세로가 부도로예요. 모서리의 동그라미가 신호등이고, 왼쪽 위에 지금 어느 방향이 녹색인지와 남은 시간이 나와요.'],
+ ['fHour','시각 고르기','시각마다 들어오는 차의 양이 탐구 데이터대로 바뀌어요. 8시가 가장 붐벼요.'],
+ ['fPol','신호 정책 고르기','신호 한 바퀴(주기)를 정하는 방법이에요. ★ 보상최대화가 내 탐구의 최종 방법이고, 고정 120초가 비교 기준이에요.'],
+ ['fSpeed','빠르기','1배는 실제 시간이에요. 20배, 60배로 올리면 몇 분 만에 결과가 쌓여요.'],
+ ['fStats','결과 읽기','맨 위 "차 한 대 평균 대기"가 핵심이에요. 시뮬레이션으로 잰 값과 Webster 공식으로 계산한 값을 나란히 보여 줘요. 포화도 막대가 선(1)을 넘으면 줄이 끝없이 늘어나요.'],
+ ['quick','한 번에 비교하기','기다리기 귀찮으면 여기를 눌러요. 같은 차량 흐름을 정책마다 1시간씩 돌려서 바로 막대로 비교해 줘요.'],
+ ['mis','실험 미션','어떤 걸 해 볼지 모르겠으면 미션을 눌러 보세요. 설정이 자동으로 바뀌어요.']];
+let ci=-1;
+function coachShow(){document.querySelectorAll('.coach-on').forEach(e=>e.classList.remove('coach-on'));
+ const box=$('coach');
+ if(ci<0||ci>=COACH.length){box.style.display='none';$('coachDim').style.display='none';ci=-1;return}
+ const [id,t,p]=COACH[ci],el=$(id);el.classList.add('coach-on');$('coachDim').style.display='block';
+ el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});
+ $('coachT').textContent=t;$('coachP').textContent=p;$('coachN').textContent=`${ci+1} / ${COACH.length}`;$('coachNext').textContent=ci===COACH.length-1?'끝':'다음';
+ box.style.display='block';
+ setTimeout(()=>{const r=el.getBoundingClientRect();const bw=box.offsetWidth,bh=box.offsetHeight;let top=r.bottom+14;if(top+bh>innerHeight-8)top=r.top-bh-14;if(top<8)top=Math.min(innerHeight-bh-12,Math.max(r.top+12,12));
+  box.style.left=(scrollX+Math.min(Math.max(8,r.left),innerWidth-bw-8))+'px';box.style.top=(scrollY+top)+'px';$('coachNext').focus({preventScroll:true})},reduce?0:500)}
+$('coachBtn').onclick=()=>{ci=0;coachShow()};$('coachNext').onclick=()=>{ci++;coachShow()};$('coachSkip').onclick=()=>{ci=-1;coachShow()};$('coachDim').onclick=()=>{ci=-1;coachShow()};
+document.addEventListener('keydown',e=>{if(ci>=0&&e.key==='Escape'){ci=-1;coachShow()}});
+
+/* ---------- 하루 비교 ---------- */
+function drawDay(){
+ const a=actual(),p=predicted();const ymax=Math.max(...a,...p)*1.1;
+ lineChart($('vChart'),{x0:0,x1:23,ymax,xt:[0,3,6,9,12,15,18,21],xu:'시',
+  series:[{pts:a.map((v,h)=>[h,v]),c:'var(--s1)',label:'실제',lab:8,anchor:'start'},{pts:p.map((v,h)=>[h,v]),c:'var(--s2)',dash:'5 4',label:'AI 예측',lab:18,anchor:'start'}],
+  marks:[{x:st.hour,c:'var(--yel)',w:2}],snap:x=>Math.round(Math.min(23,Math.max(0,x))),
+  tip:h=>`<b>${h}시</b><br>실제 ${fmt(a[h])}대/시<br>예측 ${fmt(p[h])}대/시`});
+ $('dayTitle').textContent=`${siteObj().name} ${st.day==='wd'?'평일':'주말'} 하루, 정책별로 비교하기`;
+ const pols=POL.filter(x=>x.id!=='manual');if(st.policy==='manual')pols.push(POL[5]);
+ const cyc={};pols.forEach(x=>cyc[x.id]=dayCycles(x.id));
+ const shade=c=>`color-mix(in srgb, var(--blue2) ${Math.round(12+(c-40)/140*88)}%, var(--bg))`;
+ let s='<div></div>'+Array.from({length:24},(_,h)=>`<div class="small">${h}</div>`).join('');
+ pols.forEach(x=>{s+=`<div class="nm">${x.sh}</div>`+cyc[x.id].map((c,h)=>`<div style="background:${shade(c)};color:${c>110?'#fff':'var(--ink)'}" title="${h}시 ${c}초">${c}</div>`).join('')});
+ $('strip').innerHTML=s;
+ const wT={},qT={};pols.forEach(x=>{wT[x.id]=cyc[x.id].reduce((acc,c,h)=>acc+plan(a[h],c).total,0);qT[x.id]=simDay(cyc[x.id]).tot});
+ const rows=T=>pols.filter(x=>x.id!=='fixed').map(x=>({n:x.sh,v:(1-T[x.id]/T.fixed)*100,hi:x.id==='reward'}));
+ bars($('dayBarsW'),rows(wT));bars($('dayBarsQ'),rows(qT))}
+
+/* ---------- 게임 ---------- */
+const G_H=[6,7,8,9,10,11];let game;
+function newGame(){const sd=Math.floor(Math.random()*1e6);
+ game={round:0,me:newQ(),ai:newQ(),fx:newQ(),rm:rng(sd),ra:rng(sd),rf:rng(sd),log:[],tot:{me:0,ai:0,fx:0},prevMe:120,prevAi:120,over:0,jumps:0,done:false};
+ const r=rng(sd+5);const base=siteObj();
+ const a=base.vals?base.vals.map(v=>v*st.mult):WD.map(v=>v*base.mean/MEAN*st.mult);
+ game.a=a.map(v=>v*(1+0.06*gauss(r)));game.p=game.a.map(v=>Math.max(0,v*(1+0.123*gauss(r))));game.lanes=st.lanes;game.site=base.name;renderGame()}
+function renderGame(){
+ const g=game,el=$('gbox');
+ if(g.done){const red=(1-g.tot.me/g.tot.fx)*100,ai=(1-g.tot.ai/g.tot.fx)*100;const badges=[];
+  if(g.tot.me<g.tot.ai)badges.push('AI 추월');if(red>0)badges.push('고정 신호보다 나음');if(!g.over)badges.push('과포화 0번');if(!g.jumps)badges.push('부드러운 신호');if(red>=ai-1&&red<ai)badges.push('AI와 박빙');
+  const msg=g.tot.me<g.tot.ai?'AI보다 차를 덜 기다리게 했어요! 예측 오차를 잘 읽었네요.':red>0?'고정 신호는 이겼지만 AI한테는 졌어요. 붐비는 시간의 주기를 다시 생각해 보세요.':'고정 120초보다도 많이 기다렸어요. 포화도가 높은 시간에는 주기를 길게 잡아야 해요.';
+  el.innerHTML=`<h3>결과: 고정 120초보다 ${fmt(Math.abs(red),1)}% ${red>=0?'덜':'더'} 기다렸어요</h3><p>${msg}</p>
+  <div class="vs"><div><span class="small">나</span><b>${fmt(g.tot.me)}대·시</b></div><div><span class="small">AI(보상최대화)</span><b>${fmt(g.tot.ai)}대·시</b><span class="small">${fmt(ai,1)}% 감소</span></div><div><span class="small">고정 120초</span><b>${fmt(g.tot.fx)}대·시</b></div></div>
+  <div style="margin-top:10px">${badges.map(b=>`<span class="badge">${b}</span>`).join('')}</div>
+  <div class="hist">${g.log.map(l=>`<span>${l.h}시: 나 ${l.me}초 · AI ${l.ai}초</span>`).join('')}</div>
+  <div class="two" style="margin-top:14px"><div><label for="gName" style="font-weight:700">순위표에 올릴 이름</label><input type="text" id="gName" maxlength="12" placeholder="예: 3모둠"></div><div style="display:flex;align-items:flex-end;gap:8px"><button class="pri" id="gSave">순위표에 올리기</button><button id="gAgain">다시 하기</button></div></div><p class="small" id="gMsg"></p>`;
+  $('gAgain').onclick=newGame;$('gSave').onclick=()=>{const nm=$('gName').value.trim()||'익명';$('gSave').disabled=true;
+   saveScore({name:nm.slice(0,12),site:g.site,red:+red.toFixed(1),vsAi:+(red-ai).toFixed(1)},()=>{$('gMsg').textContent='올렸어요!';loadLb()})};return}
+ const h=G_H[g.round],pr=g.p[h],last=g.a[h-1];const left=g.me.q.reduce((a,b)=>a+b,0);const Y=Yof(pr,g.lanes);
+ el.innerHTML=`<div class="row" style="justify-content:space-between"><h3>${h}시 신호를 정해 주세요 (${g.round+1}/${G_H.length})</h3><span class="small">${esc(g.site)} · 평일 · ${g.lanes}차로</span></div>
+ <div class="vs"><div><span class="small">AI 예측 교통량</span><b>${fmt(pr)}대/시</b></div><div><span class="small">1시간 전 실제</span><b>${fmt(last)}대/시</b></div><div><span class="small">못 빠져나간 내 차</span><b>${fmt(left)}대</b></div></div>
+ <p class="small" style="margin-top:8px">힌트: 예측값으로 계산한 교통량비 Y = ${fmt(Y,2)}. Y가 클수록 긴 주기가 필요하지만 너무 길면 빨간불 대기가 늘어요. 직전 주기는 ${g.prevMe}초예요.</p>
+ <div class="choices">${CANDS.map(c=>`<button data-c="${c}">${c}초</button>`).join('')}</div>
+ ${g.log.length?`<div class="hist">${g.log.map(l=>`<span>${l.h}시: 나 ${l.me}초 ${fmt(l.dMe)} · AI ${l.ai}초 ${fmt(l.dAi)}</span>`).join('')}</div>`:''}
+ <p class="small" style="margin-top:8px">누적 지체(대·시, 작을수록 좋음): 나 <b>${fmt(g.tot.me)}</b> · AI <b>${fmt(g.tot.ai)}</b> · 고정 120초 <b>${fmt(g.tot.fx)}</b></p>`;
+ el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>playRound(+b.dataset.c))}
+function playRound(c){const g=game,h=G_H[g.round],V=g.a[h];
+ const aiC=bestR(g.p[h],g.prevAi,g.lanes);
+ const me=simHour(g.me,V,c,g.lanes,g.rm),ai=simHour(g.ai,V,aiC,g.lanes,g.ra),fx=simHour(g.fx,V,120,g.lanes,g.rf);
+ g.tot.me+=me.delay;g.tot.ai+=ai.delay;g.tot.fx+=fx.delay;
+ if(plan(V,c,g.lanes).over)g.over++;if(Math.abs(c-g.prevMe)>=60)g.jumps++;
+ g.log.push({h,me:c,ai:aiC,dMe:me.delay,dAi:ai.delay});g.prevMe=c;g.prevAi=aiC;g.round++;if(g.round>=G_H.length)g.done=true;renderGame()}
+
+/* ---------- 저장: 구글 시트 또는 이 브라우저 ---------- */
+function saveScore(o,cb){o.date=new Date().toLocaleDateString('ko-KR');
+ if(GAS)GAS.withSuccessHandler(cb).withFailureHandler(e=>{$('gMsg').textContent='저장 실패: '+e.message}).saveScore(o);
+ else{const a=store.get('ai_sig_lb',[]);a.push(o);store.set('ai_sig_lb',a);cb()}}
+function renderLb(a){a=(a||[]).slice().sort((x,y)=>y.red-x.red).slice(0,10);
+ $('lb').innerHTML=a.length?a.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.name)}</td><td>${esc(r.site)}</td><td>${fmt(r.red,1)}%</td><td>${r.vsAi>=0?'+':''}${fmt(r.vsAi,1)}%p</td><td>${esc(r.date)}</td></tr>`).join(''):'<tr><td colspan="6" class="small">아직 기록이 없어요. 첫 번째로 올려 보세요!</td></tr>'}
+function loadLb(){if(GAS)GAS.withSuccessHandler(renderLb).getScores();else renderLb(store.get('ai_sig_lb',[]))}
+$('lbNote').textContent=GAS?'구글 시트 "순위표" 탭에 저장돼서 링크를 받은 친구들 기록이 다 같이 보여요.':'HTML 파일로 열면 이 브라우저에만 저장돼요. Apps Script로 배포하면 구글 시트에 모여서 친구들 기록이 같이 보여요.';
+$('logNote').textContent=GAS?'"이 실험 기록 저장"을 누르면 구글 시트 "실험기록" 탭에 한 줄씩 쌓여요.':'HTML 파일로 열면 이 브라우저에만 저장돼요. Apps Script로 배포하면 구글 시트 "실험기록" 탭에 쌓여요.';
+function renderLog(a){a=(a||[]).slice(-15).reverse();$('logT').innerHTML=a.length?a.map(r=>`<tr><td>${esc(r.time)}</td><td>${esc(r.site)}</td><td>${esc(r.day)} ${esc(r.hour)}시</td><td>${esc(r.policy)}</td><td>${esc(r.cycle)}초</td><td>${esc(r.lanes)}차로 · ${esc(r.mult)}%</td><td>${esc(r.delay)}초</td></tr>`).join(''):'<tr><td colspan="7" class="small">저장한 실험이 없어요.</td></tr>'}
+function loadLog(){if(GAS)GAS.withSuccessHandler(renderLog).getRuns();else renderLog(store.get('ai_sig_log',[]))}
+$('saveRun').onclick=()=>{if(!sim.done){$('saveMsg').textContent='차가 몇 대 지나간 뒤에 저장해 주세요.';return}
+ const o={time:new Date().toLocaleString('ko-KR'),site:siteObj().name,day:st.day==='wd'?'평일':'주말',hour:st.hour,policy:POL.find(p=>p.id===st.policy).name.replace(' ★',''),cycle:sim.c,lanes:st.lanes,mult:Math.round(st.mult*100),delay:+(sim.dsum/sim.done).toFixed(1),webster:+plan(sim.V,sim.c).avg.toFixed(1),volume:Math.round(sim.V),simMin:+(sim.t/60).toFixed(1)};
+ const ok=()=>{$('saveMsg').textContent='저장했어요.';loadLog()};
+ if(GAS)GAS.withSuccessHandler(ok).withFailureHandler(e=>$('saveMsg').textContent='저장 실패: '+e.message).saveRun(o);
+ else{const a=store.get('ai_sig_log',[]);a.push(o);store.set('ai_sig_log',a);ok()}};
+
+/* ---------- 내 교차로 추가 ---------- */
+function addSite(name,vals,lanes,pred,save){const id='c_'+name.replace(/\s/g,'');const old=SITES.findIndex(s=>s.id===id);const o={id,name,vals,lanes,pred,mean:vals.reduce((a,b)=>a+b)/24};
+ if(old>=0)SITES[old]=o;else SITES.push(o);if(save){custom=custom.filter(c=>c.id!==id);custom.push(o);store.set('ai_sig_custom',custom)}return o}
+$('cAdd').onclick=()=>{const nm=$('cName').value.trim(),v=$('cVals').value.split(/[\s,]+/).filter(Boolean).map(Number);
+ if(!nm||v.length!==24||v.some(x=>!isFinite(x)||x<0)){$('cMsg').textContent='이름과 0 이상인 숫자 24개를 넣어 주세요. (지금 '+v.length+'개)';return}
+ const o=addSite(nm,v,+$('cLanes').value,null,true);fillSites();setAll({site:o.id,lanes:o.lanes});newGame();$('cMsg').textContent=nm+' 추가했어요. 위 시뮬레이션에서 확인해 보세요.'};
+
+/* ---------- 스크롤 애니메이션 ---------- */
+function countUp(el){const to=+el.dataset.count,d=+(el.dataset.dec||0),suf=el.dataset.suf||'';if(reduce){el.textContent=fmt(to,d)+suf;return}
+ const t0=performance.now(),dur=1400;const f=now=>{const p=Math.min(1,(now-t0)/dur),e=1-(1-p)**3;el.textContent=fmt(to*e,d)+suf;if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');e.target.querySelectorAll('[data-count]').forEach(countUp);io.unobserve(e.target)}}),{threshold:0.2});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+document.querySelectorAll('#hero [data-count]').forEach(countUp);
+const zoom=$('zoom'),prog=$('prog'),navA=[...document.querySelectorAll('nav a')];
+function onScroll(){const y=scrollY,H=document.documentElement.scrollHeight-innerHeight;prog.style.width=(H>0?y/H*100:0)+'%';
+ const r=zoom.getBoundingClientRect();const p=reduce?1:Math.min(1,Math.max(0,-r.top/Math.max(1,r.height-innerHeight)));zoom.style.setProperty('--p',p.toFixed(3));
+ let cur=navA[0];for(const a of navA){const s=document.querySelector(a.getAttribute('href'));if(s&&s.getBoundingClientRect().top<120)cur=a}navA.forEach(a=>a.classList.toggle('cur',a===cur))}
+addEventListener('scroll',onScroll,{passive:true});
+
+/* ---------- 시작 ---------- */
+syncLabels();resetSim();drawPat();drawCalc();drawDay();newGame();loadLb();loadLog();onScroll();requestAnimationFrame(loop);
+const ro=new ResizeObserver(()=>{drawPat();drawCalc();drawDay()});ro.observe($('dChart'));
+if(GAS){GAS.withSuccessHandler(list=>{(list||[]).forEach(s=>addSite(s.name,s.actual,2,s.pred,false));fillSites()}).withFailureHandler(()=>{}).getSheetSites()}
+}
+</script>
+</body>
+</html>

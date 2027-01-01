@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>해파리 출현 예측</title>
+<style>
+/* VOICE: 해양 관측 게시판처럼 차분하고 정확하게
+   IDEA: 해수욕장 입구의 해파리 경보 안내판
+   PICTURE: 수온-출현확률 곡선 위에 지금 위치가 움직이는 점
+   COLOUR and TYPE: 깊은 바다 남색, 청록 보조, 경보 주황 / Noto Sans KR
+   LAYOUT: 위 입력, 아래 결과판과 곡선 */
+:root{color-scheme:light dark;--bg:light-dark(#f4f8fb,#07131f);--card:light-dark(#fff,#0e2032);--ink:light-dark(#0b2540,#e6f1fa);--sub:light-dark(#4a6378,#9db4c8);--line:light-dark(#d5e2ec,#21384d);--sea:#0f6e8c;--warn:#e8762c;--ok:#1f9d6b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans KR',system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:28px max(4vw,16px) 48px}
+h1{font-size:32px;line-height:1.1;margin:0 0 6px}.lead{color:var(--sub);margin:0 0 22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+label{display:block;font-size:14px;color:var(--sub);margin-bottom:6px}
+select,input[type=range]{width:100%}select{font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.val{font-size:22px;font-weight:700}
+.res{margin-top:18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:14px}
+@media(max-width:640px){.res{grid-template-columns:1fr}}
+.big{font-size:clamp(44px,9vw,64px);font-weight:800;line-height:1}
+.badge{display:inline-block;margin-top:10px;padding:6px 12px;border-radius:999px;font-weight:700;color:#fff}
+.fig{position:relative;min-height:260px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.note{font-size:13px;color:var(--sub);margin-top:18px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:10px}td{border-top:1px solid var(--line);padding:6px 4px}td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+</style></head><body><div class="wrap">
+<h1>해파리 출현 예측</h1><p class="lead">수온·위치·날짜를 넣으면 로지스틱 회귀 모델이 해파리 출현 확률을 계산함</p>
+<div class="grid">
+<div class="box"><label for="place">바다 위치</label><select id="place"></select></div>
+<div class="box"><label for="month">시기</label><select id="month"></select></div>
+<div class="box"><label for="sst">표층 수온 <span class="val" id="sstv"></span></label><input id="sst" type="range" min="10" max="31" step="0.5" value="22"></div>
+</div>
+<div class="res">
+<div class="box"><div style="color:var(--sub);font-size:14px">해파리 출현 확률</div><div class="big" id="p"></div><span class="badge" id="lv"></span><p id="act" style="margin:12px 0 0"></p>
+<table id="tb"></table></div>
+<div class="box"><div style="color:var(--sub);font-size:14px">같은 위치·시기에서 수온별 출현 확률</div><div class="fig"><svg id="c"></svg></div></div>
+</div>
+<p class="note">데이터: 해양수산부 공동활용체계 해파리 목시조사 결과(국립수산과학원, 2005~2019년 수온 기록이 있는 1,182개 정점). 판정 기준 25%(재현율 우선). 연도는 데이터 마지막 해(2019) 기준으로 계산함.</p>
+</div>
+<script>
+{
+const M={"w": [0.12, -6.954, 1.831, -0.101, -1.566, -1.687, -2.193, -0.061, -0.656], "b": 0.312, "mn": [9.0, 0.0, 30.533333333333335, 123.96666666666667, 121, 0, 0, 0, 2005], "mx": [31.0, 169.0, 37.28333333333333, 129.65, 349, 1, 1, 1, 2019]};
+const PLACES=[['보령 대천 앞바다 (서해)',36.3,126.45,'서해'],['태안 만리포 앞바다 (서해)',36.78,126.1,'서해'],['군산 고군산군도 (서해)',35.8,126.4,'서해'],['여수 앞바다 (남해)',34.65,127.75,'남해'],['통영 앞바다 (남해)',34.8,128.4,'남해'],['제주 남쪽 (동중국해)',32.9,126.5,'동중국해']];
+const MONTHS=[['5월 중순',135],['6월 중순',166],['7월 중순',196],['8월 중순',227],['9월 중순',258],['10월 중순',288],['11월 중순',319]];
+const F=['표층수온','(수온−22)²','위도','경도','연중일수','서해','남해','동중국해','연도'];
+const $=id=>document.getElementById(id);
+$('place').innerHTML=PLACES.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join('');
+$('month').innerHTML=MONTHS.map((m,i)=>`<option value="${i}" ${i==3?'selected':''}>${m[0]}</option>`).join('');
+const norm=f=>f.map((v,j)=>(v-M.mn[j])/(M.mx[j]-M.mn[j]));
+const feat=(t,p,d)=>[t,(t-22)**2,p[1],p[2],d,p[3]=='서해'?1:0,p[3]=='남해'?1:0,p[3]=='동중국해'?1:0,2019];
+const prob=x=>{const z=x.reduce((s,v,j)=>s+M.w[j]*v,M.b);return [1/(1+Math.exp(-z)),z]};
+function draw(t,p,d){const s=$('c'),W=s.clientWidth,H=s.clientHeight,L=40,R=12,T=12,B=30;
+ const X=v=>L+(v-10)/21*(W-L-R),Y=v=>H-B-v/0.4*(H-T-B);let pts=[];for(let v=10;v<=31;v+=0.5)pts.push(X(v)+','+Y(Math.min(0.4,prob(norm(feat(v,p,d)))[0])));
+ const cur=prob(norm(feat(t,p,d)))[0];let g='';[0,0.1,0.2,0.3,0.4].forEach(v=>{g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".12"/><text x="${L-6}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="currentColor" opacity=".6">${v*100}%</text>`});
+ [10,15,20,25,30].forEach(v=>{g+=`<text x="${X(v)}" y="${H-10}" font-size="11" text-anchor="middle" fill="currentColor" opacity=".6">${v}℃</text>`});
+ s.innerHTML=g+`<line x1="${L}" x2="${W-R}" y1="${Y(0.25)}" y2="${Y(0.25)}" stroke="#e8762c" stroke-dasharray="5 4"/><text x="${W-R}" y="${Y(0.25)-6}" font-size="11" text-anchor="end" fill="#e8762c">주의 기준 25%</text><polyline points="${pts.join(' ')}" fill="none" stroke="#0f6e8c" stroke-width="3"/><circle cx="${X(t)}" cy="${Y(Math.min(0.4,cur))}" r="7" fill="${cur>=0.25?'#e8762c':'#1f9d6b'}" stroke="#fff" stroke-width="2"/>`;}
+function run(){const t=+$('sst').value,p=PLACES[+$('place').value],d=MONTHS[+$('month').value][1];$('sstv').textContent=t+'℃';
+ const x=norm(feat(t,p,d)),[pr,z]=prob(x);$('p').textContent=(pr*100).toFixed(1)+'%';
+ const hi=pr>=0.25;$('lv').textContent=hi?'주의':'관심';$('lv').style.background=hi?'#e8762c':'#1f9d6b';
+ $('act').textContent=hi?'해수욕장 입수 전 해파리 확인, 방지망 점검, 어장 그물 관리 강화가 필요함':'평소처럼 모니터링을 유지하면 됨';
+ $('tb').innerHTML=`<tr><td>z = Σwx + b</td><td>${z.toFixed(3)}</td></tr><tr><td>p = 1 ÷ (1 + e<sup>−z</sup>)</td><td>${pr.toFixed(3)}</td></tr>`;draw(t,p,d);}
+['place','month','sst'].forEach(id=>$(id).addEventListener('input',run));const ro=new ResizeObserver(run);ro.observe($('c'));run();
+}
+</script></body></html>

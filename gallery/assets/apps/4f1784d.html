@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제설제 다이어트 AI · 오늘 밤 대전 결빙 지도</title>
+<meta name="description" content="대전시 결빙 관리 지점 82곳의 오늘 밤 결빙 확률과 권장 제설제 살포량을 AI로 계산해 지도로 보여 줍니다. 출근길 결빙 안내와 하부 세차 추천도 함께.">
+<meta name="theme-color" content="#0f1a36">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2040%2040'%3E%3Crect%20x='1'%20y='1'%20width='38'%20height='38'%20rx='10'%20fill='%23162449'/%3E%3Cg%20stroke='%23eaf2ff'%20stroke-width='2.6'%20stroke-linecap='round'%3E%3Cpath%20d='M20%209v22M10.5%2014.5l19%2011M10.5%2025.5l19-11'/%3E%3C/g%3E%3Ccircle%20cx='31'%20cy='31'%20r='4.5'%20fill='%23f26a21'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="제설제 다이어트 AI">
+<meta property="og:title" content="제설제 다이어트 AI · 오늘 밤 대전 결빙 지도">
+<meta property="og:description" content="대전시 결빙 관리 지점 82곳의 오늘 밤 결빙 확률과 권장 제설제 살포량을 AI로 계산해 지도로 보여 줍니다. 출근길 결빙 안내와 하부 세차 추천도 함께.">
+
+
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="밤 도로 위 전광판에 '같은 위험, 제설제 −29.4%'가 표시된 제설제 다이어트 AI 소개 그림">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+/* VOICE: 도로관리 상황실의 야간 결정 화면 — 차분하고 정확하게
+   IDEA: 겨울밤 제설 작업 지시서. 오늘 밤 조건을 넣으면 '얼마나 뿌릴지'가 찍혀 나온다
+   PICTURE: 확률→살포량 곡선 위에서 오늘 밤 점이 움직이는 계산기
+   COLOUR and TYPE: 밤도로 남색 바탕, 얼음 흰색, 제설제 주황 한 가지 강조 / Noto Sans KR
+   LAYOUT: 첫 화면 = 입력(왼쪽)·결과와 곡선(오른쪽), 아래 2025년 12월 재현과 검증 표 */
+:root{color-scheme:light dark;
+  --bg:light-dark(#eef2f8,#0a1224);--panel:light-dark(#ffffff,#131d35);--ink:light-dark(#121a2b,#eef2fb);--sub:light-dark(#455069,#b4c0da);
+  --line:light-dark(#d5dce8,#2a3756);--night:#0f1a36;--ice:#eaf2ff;--salt:#f26a21;--led:#ffb21e;--blue:#2a78d6;--grey:light-dark(#9aa3b6,#66728f);
+  --hi:light-dark(#a33c0d,#ff9a5c);--mid:light-dark(#c4501a,#ffb27f);--ok:light-dark(#2a78d6,#8cc2ff);--calm:light-dark(#455069,#b4c0da);
+  --r-lg:18px;--r-md:12px;--shadow:0 1px 2px rgba(15,26,54,.06),0 8px 24px -12px rgba(15,26,54,.18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);word-break:keep-all;overflow-wrap:anywhere;font:16px/1.65 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.hero{background:var(--night);color:var(--ice)}
+.hero h1{font-size:clamp(30px,4.4vw,46px);line-height:1.08;margin:0 0 10px;text-wrap:balance}
+.hero p.lead{margin:0 0 26px;color:#b9c6e4;max-width:62ch}
+.tool{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px}
+@media(max-width:860px){.tool{grid-template-columns:minmax(0,1fr)}}
+.card{background:#14234a;border:1px solid #24376a;border-radius:14px;padding:18px}
+.live{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid #24376a}
+#liveBtn{background:var(--salt);border-color:var(--salt);color:#fff;font-weight:700}
+#liveMsg{font-size:13px;color:#9fb0d6}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+button{font:inherit;font-size:14px;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid #3b5291;background:transparent;color:var(--ice);cursor:pointer}
+button[aria-pressed=true]{background:var(--ice);color:var(--night);border-color:var(--ice)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--salt);outline-offset:2px}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4.2em;align-items:center;gap:10px;margin:6px 0}
+.row label{font-size:14px;color:#c9d4ee}
+.row output{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--salt);height:28px}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.res div{background:#0f1c3f;border-radius:12px;padding:12px}
+.res b{display:block;font-size:clamp(26px,3.4vw,38px);line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.res span{font-size:13px;color:#9fb0d6}
+.res .q b{color:var(--salt)}
+.fig{position:relative;min-height:260px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.note{font-size:13px;color:#9fb0d6;margin:8px 0 0}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.15;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--sub);margin:0 0 18px;max-width:70ch}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);padding:clamp(16px,2.2vw,24px);box-shadow:var(--shadow)}
+h3{font-size:19px;line-height:1.3}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--sub);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:500;color:var(--sub)}
+.hl{color:var(--salt);font-weight:700}
+.bars .b{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.bars .t{height:18px;border-radius:0 4px 4px 0;background:var(--blue)}
+.bars .t.g{background:var(--grey)}
+.bars .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+footer{color:var(--sub);font-size:14px;line-height:1.7}
+.foot{padding-top:28px;border-top:1px solid var(--line);margin-top:8px}
+.fgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px)}
+@media(max-width:760px){.fgrid{grid-template-columns:minmax(0,1fr)}}
+.foot h2{font-size:15px;line-height:1.4;color:var(--ink);margin:0 0 6px}
+.foot ul{margin:0;padding-left:1.1em}.foot li{margin:4px 0}
+.fbot{margin:20px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+.fbot a{color:var(--ink);display:inline-block;padding:8px 0;text-underline-offset:3px}
+@media(max-width:600px){.row{grid-template-columns:7.5em minmax(0,1fr) 3.8em}.res b{font-size:24px}}
+@media(prefers-reduced-motion:no-preference){#dot{transition:cx .25s,cy .25s}}
+
+.top{background:var(--night);color:var(--ice);padding:18px max(5vw,16px) 14px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand svg{flex:none}
+.top h1{font-size:clamp(20px,2.6vw,26px);line-height:1.2;margin:0;font-weight:700;letter-spacing:-.01em}
+.top p{margin:4px 0 0;color:#c3cfea;font-size:15px;max-width:60ch}
+.tabbar{position:sticky;top:0;z-index:1100;background:color-mix(in srgb,var(--night) 92%,transparent);backdrop-filter:blur(8px);padding:8px max(5vw,16px);border-bottom:1px solid #22325c}
+.tabs{display:flex;gap:6px;max-width:1180px;margin:0 auto;background:#162449;border-radius:14px;padding:4px;width:fit-content}
+.tabs button{border:0;border-radius:10px;background:transparent;color:#c3cfea;min-height:44px;padding:6px 16px;font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px}
+.tabs button svg{opacity:.8}
+.tabs button[aria-selected=true]{background:var(--ice);color:var(--night)}
+.tabs button[aria-selected=true] svg{opacity:1}
+@media(max-width:520px){.tabs{width:100%}.tabs button{flex:1;justify-content:center;padding:6px 8px}.tabs .lg{display:none}}
+[role=tabpanel][hidden]{display:none}
+@media(prefers-reduced-motion:no-preference){[role=tabpanel]{animation:tabin .24s ease-out}
+  @keyframes tabin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .nl button,.filt button,table.rank tbody tr{transition:background-color .15s,border-color .15s,transform .15s}.nl button:active{transform:scale(.985)}}
+/* 도로 전광판 */
+.vms{background:#0b1428;border:1px solid #24365f;border-radius:var(--r-lg);padding:14px;box-shadow:0 18px 40px -24px rgba(5,10,25,.8);color:var(--led);margin-bottom:22px}
+.vms .face{position:relative;border-radius:10px;padding:clamp(14px,2.4vw,22px) clamp(14px,2.4vw,24px);min-height:clamp(104px,14vw,132px);display:flex;flex-direction:column;justify-content:center;
+  background:#060c1a radial-gradient(circle,rgba(255,178,30,.10) 0 1px,transparent 1.5px) 0 0/6px 6px;box-shadow:inset 0 0 0 1px #1a2847,inset 0 0 30px rgba(0,0,0,.6)}
+.vms .l1,.vms .l2{font-weight:700;letter-spacing:.02em;line-height:1.25;text-shadow:0 0 6px rgba(255,178,30,.55),0 0 18px rgba(255,140,0,.25);
+  -webkit-mask-image:radial-gradient(circle,#000 62%,transparent 70%);-webkit-mask-size:3px 3px;mask-image:radial-gradient(circle,#000 62%,transparent 70%);mask-size:3px 3px}
+.vms .l1{font-size:clamp(26px,5.2vw,44px)}
+.vms .l2{font-size:clamp(17px,2.8vw,24px);color:#ffd27a;margin-top:4px;min-height:1.25em}
+.vms.blink .l1{animation:ledblink 1.1s steps(2,jump-none) infinite}
+@keyframes ledblink{50%{opacity:.35}}
+.vms .face.flip{animation:ledflip .35s steps(3,end)}
+@keyframes ledflip{0%{opacity:0}40%{opacity:0}100%{opacity:1}}
+.vms .bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;color:#c3cfea;font-size:14px}
+.vms .steps{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0;padding:0;list-style:none;counter-reset:st}
+.vms .steps li{display:flex;align-items:center;gap:6px;color:#7f8db0;counter-increment:st}
+.vms .steps li::before{content:counter(st);display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid currentColor;font-size:12px;font-weight:700}
+.vms .steps li.on{color:var(--led)}.vms .steps li.ok{color:#9fd3a8}.vms .steps li.ok::before{content:"✓";background:#9fd3a8;color:#0b1428;border-color:#9fd3a8}
+.vms.done .steps{display:none}.vms .stamp{display:none}.vms.done .stamp{display:block}
+.vms .pages{display:flex;gap:0}.vms .pages button{width:32px;min-height:32px;padding:0;border:0;border-radius:6px;background:transparent;position:relative}
+.vms .pages button::after{content:"";position:absolute;left:8px;right:8px;top:14px;height:4px;border-radius:2px;background:#33446e}
+.vms .pages button[aria-pressed=true]::after{background:var(--led)}
+.vms .retry{display:none;color:var(--night);background:var(--led);border-color:var(--led);font-weight:700}.vms.fail .retry{display:inline-flex}
+.vms.fail .l1,.vms.fail .l2{color:#ff8a6b}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* 불러오는 동안 자리 표시 */
+.skel{border-radius:var(--r-md);background:linear-gradient(90deg,var(--line) 0%,color-mix(in srgb,var(--line) 40%,transparent) 50%,var(--line) 100%) 0 0/200% 100%;animation:shimmer 1.4s linear infinite;min-height:74px}
+@keyframes shimmer{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.skel{animation:none}}
+
+.mapgrid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px;align-items:start}
+@media(max-width:900px){.mapgrid{grid-template-columns:minmax(0,1fr)}}
+#icemap{height:min(68vh,620px);min-height:380px;border-radius:var(--r-lg);border:1px solid var(--line);z-index:0}
+/* 휴대폰·태블릿: 지도를 손가락으로 쓸면 페이지 대신 지도가 움직이므로, 지도 높이를 줄여 위아래로 스크롤할 자리를 남김 */
+@media(max-width:900px){#icemap{height:min(54vh,460px);min-height:300px}}
+/* 손가락으로 누르는 기기: 지도 확대·축소 버튼을 40px로 */
+@media(pointer:coarse){#icemap.leaflet-touch .leaflet-bar a{width:40px;height:40px;line-height:40px;font-size:22px}}
+.leaflet-popup-content{font:15px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);margin:14px 16px}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--panel);color:var(--ink);box-shadow:var(--shadow)}
+.leaflet-container a.leaflet-popup-close-button{color:var(--sub)}
+@media(prefers-color-scheme:dark){.leaflet-tile-pane{filter:brightness(.72) contrast(1.08) saturate(.55)}}
+.kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.kpi div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kpi b{display:block;font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums}.kpi b small{font-size:14px;font-weight:500;color:var(--sub);margin-left:2px}
+.kpi span{font-size:14px;line-height:1.4;color:var(--sub);display:block}.kpi b em{font-style:normal}
+.note2{font-size:15px;color:var(--sub);margin:10px 0 0}.note2 b{color:var(--ink)}
+.filt{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.filt button{color:var(--ink);border-color:var(--line)}.filt button[aria-pressed=true]{background:var(--night);color:var(--ice);border-color:var(--night)}
+.tscroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.rank{font-size:14px;min-width:760px}table.rank td,table.rank th{padding:8px 10px;vertical-align:top}
+table.rank td:nth-child(2),table.rank th:nth-child(2),table.rank td:nth-child(3),table.rank th:nth-child(3),table.rank td.memo,table.rank th:last-child{text-align:left}
+table.rank small{color:var(--sub)}table.rank td.memo{font-size:14px;color:var(--sub);max-width:22em}
+table.rank tbody tr{cursor:pointer}table.rank tbody tr:hover,table.rank tbody tr:focus-visible{background:color-mix(in srgb,var(--salt) 10%,transparent);outline:none}
+.rk{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--panel);overflow:hidden;box-shadow:var(--shadow)}
+.rk li+li{border-top:1px solid var(--line)}
+.rk-head,.rk button{display:grid;grid-template-columns:3em minmax(10em,2fr) 7.5em 10em 6.5em 4.5em minmax(12em,2.6fr);gap:12px;align-items:center}
+.rk-head{padding:0 16px 8px;font-size:14px;color:var(--sub)}
+.rk button{width:100%;text-align:left;border:0;border-radius:0;background:transparent;color:var(--ink);padding:12px 16px;min-height:60px;font-size:15px}
+.rk button:hover,.rk button:focus-visible{background:color-mix(in srgb,var(--salt) 8%,transparent)}
+.rk .rn{font-weight:700;color:var(--sub);font-variant-numeric:tabular-nums}
+.rk .nm b{display:block;font-weight:600}.rk small{color:var(--sub);font-size:14px}
+.rk .ty{color:var(--sub);font-size:14px}
+.rk .pb em{font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}
+.rk .pb>i{display:block;height:6px;border-radius:3px;background:var(--line);margin-top:4px;overflow:hidden}.rk .pb>i>i{display:block;height:100%;border-radius:3px}
+.rk .qq b{color:var(--mid);font-size:18px;font-variant-numeric:tabular-nums}.rk .qq small{margin-left:2px}
+.rk .ru{font-variant-numeric:tabular-nums}.rk .ru .m{display:none}
+.rk .mm{display:flex;flex-wrap:wrap;gap:6px}.tg{font-size:13.5px;line-height:1.3;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--sub);white-space:nowrap}
+.tg.tg-w{border-color:var(--hi);color:var(--hi);font-weight:600}.tg.tg-on{background:var(--ink);border-color:var(--ink);color:var(--panel);font-weight:600}
+.more{margin-top:12px;color:var(--ink);border-color:var(--line);background:var(--panel)}
+@media(max-width:860px){.rk-head{display:none}
+  .rk button{grid-template-columns:2.2em minmax(0,1fr) auto;grid-template-areas:"rn nm qq" "rn pb ru" "rn mm mm";gap:4px 12px;padding:14px}
+  .rk .rn{grid-area:rn;align-self:start;padding-top:2px}.rk .nm{grid-area:nm}.rk .ty{display:none}.rk .pb{grid-area:pb}.rk .qq{grid-area:qq;text-align:right}
+  .rk .ru{grid-area:ru;text-align:right;font-size:14px;color:var(--sub)}.rk .ru .m{display:inline}.rk .mm{grid-area:mm}.rk .mm:empty{display:none}}
+/* 빈 상태·오류 상태 */
+.state{padding:14px 16px;border:1px dashed var(--line);border-radius:var(--r-md);background:var(--bg)}
+.state b{display:block;font-size:17px;line-height:1.4;margin-bottom:4px}
+.state p{margin:0;color:var(--sub);font-size:15px}
+.state button{margin-top:12px;color:var(--ink);border-color:var(--line);background:var(--panel);font-weight:600}
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+.warn{margin-top:12px;padding:12px 14px;border-radius:var(--r-md);background:color-mix(in srgb,var(--salt) 13%,transparent);border-left:4px solid var(--hi);font-size:15px;line-height:1.6}
+.cgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){.cgrid{grid-template-columns:minmax(0,1fr)}}
+.big{border-left:6px solid;padding:6px 0 6px 14px;margin-bottom:12px}.big span{display:block;font-size:14px;color:var(--sub)}
+.big b{display:block;font-size:clamp(36px,6vw,52px);line-height:1.15}.big small{color:var(--sub);font-size:15px;display:block;margin-top:2px}
+.tips{margin:0;padding-left:1.2em}.tips li{margin:6px 0;font-size:15px}
+.nl{list-style:none;margin:8px 0 0;padding:0}.nl li{margin:0 0 6px}
+.nl button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 12px;min-height:52px}
+.nl b{display:block;font-weight:600}.nl small{color:var(--sub);font-size:14px}
+.nl em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums;padding:2px 10px;border-radius:999px;color:#0e1526;white-space:nowrap}
+#share{background:var(--salt);color:#fff;border-color:var(--salt);font-weight:600}
+.days{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.days span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;color:var(--sub);min-width:40px}
+.days i{width:16px;height:16px;border-radius:50%;background:var(--line)}.days .on i{background:var(--salt)}
+.mlegend{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:13px;color:var(--sub);margin-top:10px}
+.mlegend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:2px solid #fff;box-shadow:0 0 0 1px #8792a8}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap brand">
+  <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="10" fill="#162449" stroke="#2c3f74"/><g stroke="#eaf2ff" stroke-width="2.2" stroke-linecap="round"><path d="M20 9v22M10.5 14.5l19 11M10.5 25.5l19-11"/><path d="M17 11.5l3 2.5 3-2.5M17 28.5l3-2.5 3 2.5"/></g><circle cx="31" cy="31" r="4" fill="#f26a21"/></svg>
+  <div><h1>제설제 다이어트 AI</h1><p>대전 결빙 관리 지점 82곳, 오늘 밤 어디에 얼마나 뿌릴지 계산해요</p></div>
+</div></header>
+<div class="tabbar"><nav class="tabs" role="tablist" aria-label="화면 선택">
+  <button role="tab" id="t-map" aria-controls="p-map" aria-selected="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg><span>지도<span class="lg">·관리자</span></span></button>
+  <button role="tab" id="t-citizen" aria-controls="p-citizen" aria-selected="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 17h14l-1.5-6.5A2 2 0 0 0 15.6 9H8.4a2 2 0 0 0-1.9 1.5z"/><circle cx="8" cy="17.5" r="1.8"/><circle cx="16" cy="17.5" r="1.8"/></svg>시민</button>
+  <button role="tab" id="t-principle" aria-controls="p-principle" aria-selected="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20c4-1 6-6 8-10s4-6 8-6"/><path d="M4 4v16h16"/></svg>원리</button>
+</nav></div>
+<main>
+<div role="tabpanel" id="p-map" aria-labelledby="t-map"><section class="band"><div class="wrap">
+  <div class="vms" data-vms="map"><div class="face" aria-hidden="true"><div class="l1">예보 받는 중</div><div class="l2">잠시만 기다려 주세요</div></div>
+    <div class="bar"><ol class="steps"><li>예보 받기</li><li>82곳 결빙 확률 계산</li><li>살포량 결정</li></ol><span class="stamp"></span><div class="pages"></div><button type="button" class="retry">다시 불러오기</button></div>
+    <p class="sr sr-only" role="status"></p></div>
+  <h2>오늘 밤 지점별 결빙 위험과 권장 살포량</h2>
+  <p class="sub" id="mapMsg">대전시 결빙취약구간 30곳 · 자동염수분사장치 51곳 · 기타 1곳</p>
+  <div class="mapgrid">
+    <div><div id="icemap" role="region" aria-label="대전 결빙 위험 지도"></div>
+      <div class="mlegend" id="mlegend"><span><i style="background:#8792a8"></i>지점</span><span><i style="background:#8792a8;box-shadow:0 0 0 1px #8792a8;border-style:dashed"></i>점선 테두리 = 동 중심 근사 위치</span></div></div>
+    <div class="panel" id="side"><div class="kpi"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div><div class="skel" style="min-height:48px"></div></div>
+  </div>
+  <h2 style="margin-top:28px">오늘 밤 살포 우선순위</h2>
+  <p class="sub">결빙 확률이 높은 곳부터 보여 줍니다. 누르면 지도에서 위치를 찾아갑니다. 자동염수분사장치는 확률 30% 이상이면 가동을 권장해요(지난 세 겨울 평가에서 총비용이 가장 낮았던 기준).</p>
+  <div id="rank"></div>
+</div></section></div>
+<div role="tabpanel" id="p-citizen" aria-labelledby="t-citizen" hidden><section class="band"><div class="wrap">
+  <div class="vms" data-vms="citizen"><div class="face" aria-hidden="true"><div class="l1">예보 받는 중</div><div class="l2">잠시만 기다려 주세요</div></div>
+    <div class="bar"><ol class="steps"><li>예보 받기</li><li>82곳 결빙 확률 계산</li><li>살포량 결정</li></ol><span class="stamp"></span><div class="pages"></div><button type="button" class="retry">다시 불러오기</button></div>
+    <p class="sr sr-only" role="status"></p></div>
+  <h2>내일 아침 길과 내 차 지키기</h2>
+  <p class="sub">관리자 화면과 같은 예보·AI 계산으로 출근길 결빙, 내 주변 위험 지점, 제설제 부식을 줄이는 세차 시기를 알려 드려요.</p>
+  <div class="cgrid">
+    <div class="panel"><h3 style="margin:0 0 12px">출근길 결빙 안내</h3><div id="commute"><div class="skel" style="min-height:120px"></div><div class="skel" style="min-height:90px;margin-top:12px"></div></div>
+      <p style="margin:14px 0 0"><button type="button" id="share">가족·친구에게 공유</button></p></div>
+    <div class="panel"><h3 style="margin:0 0 10px">내 주변 결빙 관리 지점</h3><div id="near"></div></div>
+  </div>
+  <div class="panel" style="margin-top:20px"><h3 style="margin:0 0 10px">제설제 부식 대비: 하부 세차 추천</h3><div id="wash"></div></div>
+</div></section></div>
+<div role="tabpanel" id="p-principle" aria-labelledby="t-principle" hidden>
+
+<section class="band hero"><div class="wrap">
+  <h2 style="color:var(--ice)">원리: 결빙 확률 → 최적 살포량 계산기</h2>
+  <p class="lead">대전 10겨울(2016~2026) 기상자료로 학습한 로지스틱 회귀가 21시 날씨로 결빙 확률을 내고, 기대손실을 미분해 얻은 공식이 최적 살포량을 계산합니다. 페이지를 열면 오늘 밤 대전 예보를 자동으로 불러오고, 슬라이더로 조건을 바꿔 볼 수도 있습니다.</p>
+  <div class="tool">
+    <div class="card">
+      <div class="live"><button type="button" id="liveBtn">오늘 밤 대전 예보로 계산</button><span id="liveMsg">예보를 불러오는 중…</span></div>
+      <div class="presets" id="presets"></div>
+      <div id="inputs"></div>
+      <p class="note">복사냉각 지수 = max(0, 3 − 기온) × (1 − 운량) 는 자동 계산: <span id="cool"></span></p>
+    </div>
+    <div class="card">
+      <div class="res">
+        <div><span>결빙 확률 p</span><b id="pOut">–</b></div>
+        <div class="q"><span>AI 권장 살포량</span><b id="qOut">–</b></div>
+        <div><span>관행 규칙</span><b id="rOut">–</b></div>
+      </div>
+      <div class="fig"><svg id="curve" role="img" aria-label="결빙 확률에 따른 최적 살포량 곡선"></svg></div>
+      <p class="note" id="explain"></p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>2025년 12월 재현: 관행은 '뿌리거나 말거나', AI는 '얼마나'</h2>
+  <p class="sub">평가 기간(학습에 쓰지 않은 겨울) 중 한 달. 주황 삼각형은 노면 추정식으로 판정한 실제 결빙 위험 밤입니다. 막대에 마우스를 올리면 그날 값이 보입니다.</p>
+  <div class="panel"><div class="fig"><svg id="month" role="img" aria-label="2025년 12월 일별 살포량 비교"></svg></div>
+    <div class="legend"><span><i style="background:var(--grey)"></i>관행 규칙 살포량</span><span><i style="background:var(--blue)"></i>AI 최적 살포량</span><span><i style="background:var(--salt)"></i>실제 결빙 위험 밤</span><span id="tip"></span></div></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap two">
+  <div class="panel">
+    <h2>같은 위험이면 제설제 29% 절약</h2>
+    <p class="sub">2023~2026 세 겨울 364밤, 도로 1m² 기준 제설제 사용량(kg)</p>
+    <div class="bars" id="salt"></div>
+    <p class="note" style="color:var(--sub)">'AI 위험 동일'은 관행 규칙과 같은 수준의 남은 결빙 위험(41.6밤)을 유지하면서 사용량을 최소화한 경우입니다.</p>
+  </div>
+  <div class="panel">
+    <h2>검증 지표 (평가 데이터 364밤)</h2>
+    <table class="stack"><thead><tr><th>지표</th><th>AI</th><th>관행 규칙</th></tr></thead><tbody id="met"></tbody></table>
+    <p class="note" style="color:var(--sub)">"결빙/아님" 판정만 보면 AI와 기온 규칙이 거의 같습니다. AI의 장점은 확률(AUC 0.774)로 살포량을 조절할 수 있다는 점입니다.</p>
+  </div>
+</div></section>
+
+</div>
+</main>
+<footer class="band foot"><div class="wrap">
+  <div class="fgrid">
+    <section><h2>데이터와 출처</h2><ul>
+      <li>학습: Open-Meteo Historical Weather API(ERA5 재분석), 대전 격자(36.38°N, 127.31°E), 2016-11-01~2026-03-31 시간자료(1,212밤)</li>
+      <li>오늘 밤 계산: Open-Meteo Forecast API(지점별 좌표)</li>
+      <li>지점 목록: 대전광역시 정보공개청구 결정통지 — 결빙취약구간 30곳, 자동염수분사장치 51곳, 기타 1곳</li>
+      <li>지도: © OpenStreetMap 기여자, 좌표 검색은 Nominatim</li></ul></section>
+    <section><h2>알아 둘 한계</h2><ul>
+      <li>82곳 중 34곳은 이름으로 위치를 찾지 못해 동 중심 근사 위치(점선 테두리)입니다.</li>
+      <li>모델은 대전 한 격자의 자료로 학습했고 지점별 예보에 같은 식을 적용했습니다. 교량·지하차도 같은 구조 차이는 계산에 넣지 않고 안내 문구로만 표시합니다.</li>
+      <li>노면온도는 '기온 − 2.0×(1−운량)' 추정식, 제설제 효과(표준량 20 g/m²에서 위험 95% 제거)와 비용 비율은 가정값입니다.</li>
+      <li>염분 노출·세차 추천은 참고용 추정입니다.</li></ul></section>
+  </div>
+  <p class="fbot">대전대신고등학교 2학년 인공지능 수학 영역 1 탐구</p>
+</div></footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+/* js/sites.js */
+/* 대전시 정보공개청구 결정통지로 받은 지점 목록
+ * A: 결빙취약구간 30곳, B: 자동염수분사장치 51곳, C: 기타 1곳
+ * 좌표: 오픈스트리트맵 Nominatim 검색. precise=0 은 이름 검색 실패로 동 중심 근사 위치 */
+window.SS=window.SS||{};
+SS.TYPE_KO={"underpass": "지하차도", "tunnel": "터널", "bridge": "교량·고가", "hill": "고개·내리막", "ramp": "램프", "junction": "교차로·기타"};
+SS.GROUP_KO={A:"결빙취약구간",B:"자동염수분사장치",C:"기타"};
+SS.SITES=[["A01", "엉고개", "유성구 방동 106-13", "hill", 36.2761, 127.293499, 1],
+["A02", "방동네거리", "유성구 방동 251-3", "junction", 36.27909, 127.29323, 0],
+["A03", "관저지하차도", "서구 관저동 산7-2", "underpass", 36.301575, 127.334861, 1],
+["A04", "월드컵지하차도", "유성구 노은동 50-6", "underpass", 36.369181, 127.318878, 0],
+["A05", "상대지하차도", "유성구 상대동 498", "underpass", 36.340703, 127.329469, 0],
+["A06", "진터지하차도", "유성구 봉명동 1062", "underpass", 36.348594, 127.340342, 1],
+["A07", "도안지하차도", "유성구 용계동 681", "underpass", 36.326192, 127.328075, 0],
+["A08", "유성지하차도", "유성구 궁동 44-4", "underpass", 36.362024, 127.344706, 1],
+["A09", "옥녀봉지하차도", "서구 도안동 1485", "underpass", 36.332249, 127.348099, 1],
+["A10", "가수원교", "서구 정림동 367", "bridge", 36.306558, 127.358947, 1],
+["A11", "계룡지하차도", "서구 월평동 163-30", "underpass", 36.350828, 127.353889, 1],
+["A12", "갑천지하차도", "서구 월평동 1517", "underpass", 36.359058, 127.360524, 1],
+["A13", "도솔터널", "서구 월평동 산36-29", "tunnel", 36.333667, 127.362114, 1],
+["A14", "불티고개", "서구 정림동 229-46", "hill", 36.304155, 127.367714, 0],
+["A15", "갈마지하차도", "서구 갈마동 1459", "underpass", 36.348819, 127.376571, 1],
+["A16", "화암네거리", "유성구 방현동 2-1", "junction", 36.407086, 127.37356, 1],
+["A17", "문예지하차도", "서구 만년동 403", "underpass", 36.371047, 127.379072, 1],
+["A18", "탄방지하차도", "서구 탄방동 544", "underpass", 36.342741, 127.384711, 1],
+["A19", "둔산지하차도", "서구 둔산동 1515-2", "underpass", 36.357682, 127.379349, 1],
+["A20", "문평대교", "유성구 봉산동 407", "bridge", 36.443439, 127.38867, 1],
+["A21", "한밭지하차도", "서구 만년동 399-1", "underpass", 36.36478, 127.379475, 1],
+["A22", "산성지하차도", "중구 산성동 767", "underpass", 36.260801, 127.409694, 0],
+["A23", "문화육교", "중구 문화동 284-54", "bridge", 36.311412, 127.409375, 0],
+["A24", "문화육교2", "중구 문화동 284-54", "bridge", 36.311412, 127.406015, 0],
+["A25", "서대전육교(용두동)", "중구 오류동 195", "bridge", 36.325338, 127.406713, 0],
+["A26", "태평지하차도(태평동)", "중구 태평동 531", "underpass", 36.327468, 127.401272, 1],
+["A27", "오룡역네거리", "중구 오류동 195", "junction", 36.326507, 127.404193, 0],
+["A28", "계룡육교", "중구 태평동 272-3", "bridge", 36.325743, 127.394653, 0],
+["A29", "중촌고가교", "중구 중촌동 220-3", "bridge", 36.340566, 127.411254, 0],
+["A30", "테미고개", "중구 대사동 100-8", "hill", 36.317703, 127.423573, 1],
+["B01", "방동고개(논산방향)", "유성구 방동 산19-2", "hill", 36.280259, 127.29071, 0],
+["B02", "두마IC 램프(대전, 논산방향)", "유성구 방동 산95-5", "ramp", 36.277921, 127.29071, 0],
+["B03", "엉고개(엑스포기념동산 주유소 전)", "유성구 방동 산59-2", "hill", 36.2761, 127.293499, 1],
+["B04", "계룡1터널", "유성구 세동 626", "tunnel", 36.331944, 127.265102, 1],
+["B05", "노은터널", "유성구 구암동 514", "tunnel", 36.359483, 127.30906, 1],
+["B06", "날망고개", "유성구 송강동 101-7", "hill", 36.430861, 127.380762, 0],
+["B07", "화암고개", "유성구 화암동 산39-19", "hill", 36.404468, 127.381219, 0],
+["B08", "대화대교", "대덕구 대화동 402-4", "bridge", 36.372622, 127.398144, 1],
+["B09", "계룡육교", "중구 오류동 191-1", "bridge", 36.324169, 127.404193, 0],
+["B10", "갈마고개", "서구 갈마동 408-12", "hill", 36.348283, 127.371854, 0],
+["B11", "천변고속도로(문예지하차도)", "서구 만년동 401", "underpass", 36.368227, 127.382995, 0],
+["B12", "도솔터널(내동방향)", "서구 변동 산10-65", "tunnel", 36.333667, 127.362114, 1],
+["B13", "도솔터널(도안동방향)", "서구 월평동 산36-29", "tunnel", 36.333667, 127.362114, 1],
+["B14", "계룡대교(지하차도 포함)", "서구 월평동 163-30", "underpass", 36.350828, 127.353889, 1],
+["B15", "둔곡터널(세종방면)", "유성구 둔곡동 산12-1", "tunnel", 36.462378, 127.370487, 1],
+["B16", "오봉터널(세종방면)", "유성구 둔곡동 산43", "tunnel", 36.445812, 127.373742, 1],
+["B17", "오봉터널(대전방면)", "유성구 봉산동 산31-2", "tunnel", 36.445812, 127.373742, 1],
+["B18", "구즉 램프(봉산교 램프)", "유성구 봉산동 754-1", "bridge", 36.444402, 127.383126, 0],
+["B19", "정림고개", "서구 정림동 8-34", "hill", 36.304155, 127.364354, 0],
+["B20", "정림대교 램프", "서구 가수원동 산19-38", "bridge", 36.290024, 127.352073, 0],
+["B21", "상보안교", "서구 괴곡동 889", "bridge", 36.275566, 127.367642, 0],
+["B22", "신우명교", "서구 우명동 5-5", "bridge", 36.233256, 127.29693, 0],
+["B23", "대동천교", "동구 성남동 478-1", "bridge", 36.3383, 127.436465, 1],
+["B24", "삽재고개", "유성구 갑동 산49-4", "hill", 36.366159, 127.290636, 0],
+["B25", "화암육교", "유성구 화암동 299-36", "bridge", 36.404468, 127.377859, 0],
+["B26", "중세동 램프", "유성구 세동 299", "ramp", 36.292896, 127.274275, 1],
+["B27", "사태고개", "유성구 봉산동 산11-22", "hill", 36.452602, 127.385187, 1],
+["B28", "신상교", "동구 신상동 353-1", "bridge", 36.351053, 127.489875, 1],
+["B29", "낭월다리", "동구 낭월동 912", "bridge", 36.274593, 127.465741, 1],
+["B30", "회덕과선교", "대덕구 와동 303-5", "bridge", 36.404005, 127.42436, 1],
+["B31", "불티구름다리", "서구 정림동 산30-9", "bridge", 36.308918, 127.369111, 1],
+["B32", "문평대교", "대덕구 문평동 59-1", "bridge", 36.443439, 127.38867, 1],
+["B33", "신탄진과선교", "대덕구 평촌동 200-1", "bridge", 36.442648, 127.429483, 1],
+["B34", "BRT차고지", "유성구 금고동 481-3", "junction", 36.463235, 127.388995, 0],
+["B35", "신성고가교", "유성구 신성동 367-10", "bridge", 36.403784, 127.354009, 0],
+["B36", "삼괴3교", "동구 삼괴동 295-1", "bridge", 36.247444, 127.476559, 1],
+["B37", "화암네거리 내리막", "유성구 화암동 57-3", "hill", 36.407086, 127.37356, 1],
+["B38", "덕명네거리 내리막", "유성구 구암동 514", "hill", 36.359483, 127.30906, 1],
+["B39", "안영고가교(대전방면)", "중구 안영동 213-1", "bridge", 36.279239, 127.376541, 1],
+["B40", "식장산삼거리 부근", "동구 삼정동 389", "junction", 36.322074, 127.475227, 0],
+["B41", "옥천시계 부근", "동구 신상동 212-8", "junction", 36.350682, 127.503896, 0],
+["B42", "홍도지하차도(삼성동 방향)", "동구 삼성동 458", "underpass", 36.345955, 127.430461, 1],
+["B43", "홍도지하차도(홍도동 방향)", "동구 삼성동 458", "underpass", 36.345955, 127.430461, 1],
+["B44", "와동육교", "대덕구 와동 215-10", "bridge", 36.406321, 127.427324, 0],
+["B45", "한샘대교", "대덕구 대화동 513-3", "bridge", 36.365822, 127.396427, 1],
+["B46", "신일고가교", "대덕구 신일동 1697", "bridge", 36.437577, 127.405615, 0],
+["B47", "도안지하차도", "유성구 원신흥동 609", "underpass", 36.342599, 127.346297, 0],
+["B48", "둔곡교차로", "유성구 둔곡동 산7-6", "junction", 36.467993, 127.362766, 1],
+["B49", "대덕터널(도룡동 방향)", "유성구 도룡동 401", "tunnel", 36.388798, 127.384614, 1],
+["B50", "대덕터널(문지동 방향)", "유성구 문지동 103-15", "tunnel", 36.388798, 127.384614, 1],
+["B51", "길치근린공원삼거리", "대덕구 비래동 산35-16", "junction", 36.36142, 127.454442, 0],
+["C01", "홍도지하차도 램프", "동구 삼성동 303-12", "underpass", 36.345955, 127.430461, 1]].map(r=>({id:r[0],name:r[1],addr:r[2],type:r[3],lat:r[4],lon:r[5],precise:!!r[6],group:r[0][0]}));
+
+</script>
+<script>
+/* js/motion.js */
+/* 움직임: ① 결과가 오면 대전시청에서 바깥쪽으로 지점이 차례로 켜짐(제설차가 퍼져 나가듯) ② 요약 숫자 카운트업
+ * '움직임 줄이기' 설정이면 모두 즉시 표시 */
+(function(S){
+  const RM=matchMedia('(prefers-reduced-motion: reduce)').matches; S.RM=RM;
+  const ease=t=>1+2.2*Math.pow(t-1,3)+1.2*Math.pow(t-1,2); // 살짝 튀어나오는 easeOutBack
+  S.reveal=(m,style,radius,delay)=>{
+    if(RM){m.setStyle(style);m.setRadius(radius);return;}
+    m.setStyle({fillOpacity:0,opacity:0}); m.setRadius(2);
+    setTimeout(()=>{m.setStyle(Object.assign({},style,{opacity:1,fillOpacity:.95}));const t0=performance.now();
+      (function f(now){const t=Math.min(1,(now-t0)/420);m.setRadius(Math.max(1,radius*ease(t)));if(t<1)requestAnimationFrame(f);})(t0);},delay);
+  };
+  S.countUp=root=>{
+    root.querySelectorAll('[data-count]').forEach(el=>{const to=+el.dataset.count,suffix=el.dataset.suffix||'';
+      if(RM||!isFinite(to)){el.textContent=Math.round(to).toLocaleString()+suffix;return;}
+      const t0=performance.now(),d=700;(function f(now){const t=Math.min(1,(now-t0)/d),v=to*(1-Math.pow(1-t,3));
+        el.textContent=Math.round(v).toLocaleString()+suffix; if(t<1) requestAnimationFrame(f);})(t0);});
+  };
+  S.goTo=(lat,lon)=>{RM?S.map.setView([lat,lon],14):S.map.flyTo([lat,lon],14,{duration:.9});};
+})(window.SS);
+
+</script>
+<script>
+/* js/model.js */
+/* 결빙 예측 모델과 최적 살포량 공식 (core.js와 같은 값)
+ * p = σ(w·z + b),  z = (x − 평균)/표준편차   — 학습: 2016~2022 겨울 848밤
+ * q*(p) = 20 + ln(p)/k,  k = 0.1498 (표준량 20 g/m²에서 결빙 위험 95% 제거 가정), p<0.05면 0 */
+window.SS=window.SS||{};
+(function(S){
+  const M={mu:[0.1379,5.0853,70.0106,50.0413,8.8302,-1.9564,6.5021,0.9404,0.0802,2.1626],
+           sd:[4.8796,2.9508,14.7892,43.1006,3.7896,1.7691,5.4301,4.0496,0.436,3.0176],
+           w:[-1.0407,-0.7716,-0.0373,-0.5636,-0.1262,-0.0876,0.1872,-0.0175,0.1108,-0.5049],
+           b:0.3596,k:0.1498,q0:20,ruleT:3,roadOffset:2.0};
+  S.M=M;
+  S.HOURLY='temperature_2m,dew_point_2m,relative_humidity_2m,precipitation,snowfall,cloud_cover,wind_speed_10m';
+  S.sig=z=>1/(1+Math.exp(-z));
+  S.dose=p=>Math.max(0,M.q0+Math.log(Math.max(p,1e-9))/M.k);
+  S.prob=v=>{const cool=Math.max(0,3-v.t21)*(1-v.cloud21/100);
+    const x=[v.t21,v.gap21,v.rh21,v.cloud21,v.wind21,v.dT,v.tmax,v.rain24,v.snow24,cool];
+    let z=M.b; x.forEach((a,i)=>z+=M.w[i]*(a-M.mu[i])/M.sd[i]); return S.sig(z);};
+  S.roadT=(t,c)=>t-M.roadOffset*(1-c/100);
+  // 서울 시각 기준 날짜 문자열
+  const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'});
+  S.seoulNow=()=>{const s=fmt.format(new Date());return {date:s.slice(0,10),hour:+s.slice(11,13)};};
+  S.addDays=(d,n)=>{const t=new Date(Date.parse(d+'T12:00:00+09:00')+n*864e5);return fmt.format(t).slice(0,10);};
+  // 결정일: 09시 전이면 '지금 진행 중인 밤'(어제 21시 결정), 그 뒤엔 오늘 21시 결정
+  S.decisionDate=()=>{const n=S.seoulNow();return n.hour<9?S.addDays(n.date,-1):n.date;};
+  // h: Open-Meteo hourly, i0: 결정일 00시 인덱스 → 21시 특징 + 다음날 00~08시 예보 요약
+  S.features=(h,i0)=>{
+    if(i0<0||h.temperature_2m[i0+32]==null) return null;
+    const hD=i0+21,h18=i0+18; let tmax=-99,rain=0,snow=0;
+    for(let k=i0;k<=hD;k++){tmax=Math.max(tmax,h.temperature_2m[k]);rain+=h.precipitation[k]||0;snow+=h.snowfall[k]||0;}
+    const v={t21:h.temperature_2m[hD],gap21:h.temperature_2m[hD]-h.dew_point_2m[hD],rh21:h.relative_humidity_2m[hD],
+      cloud21:h.cloud_cover[hD],wind21:h.wind_speed_10m[hD],dT:h.temperature_2m[hD]-h.temperature_2m[h18],tmax,rain24:rain,snow24:snow};
+    const n0=i0+24; let cl=0,minT=99,minRoad=99,minAt=0;
+    for(let k=n0;k<=n0+8;k++){cl+=h.cloud_cover[k];minT=Math.min(minT,h.temperature_2m[k]);
+      const r=S.roadT(h.temperature_2m[k],h.cloud_cover[k]); if(r<minRoad){minRoad=r;minAt=k-n0;}}
+    v.nightCloud=cl/9; v.minT=minT; v.minRoad=minRoad; v.minAt=minAt; return v;};
+  S.idx=(h,date)=>h.time.indexOf(date+'T00:00');
+})(window.SS);
+
+</script>
+<script>
+/* js/tabs.js */
+/* 탭 전환 (주소 끝 #map / #citizen / #principle 로 바로 열기 지원)
+ * 키보드: 탭에 초점이 있을 때 ←/→ 로 옆 탭, Home/End 로 처음/끝 탭 (선택된 탭만 Tab 키로 들어감) */
+(function(){
+  const tabs=[...document.querySelectorAll('[role=tab]')];
+  function show(id,push){
+    tabs.forEach(t=>{const on=t.id===id;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden=!on;});
+    if(push) history.replaceState(null,'','#'+id.slice(2));
+    window.dispatchEvent(new CustomEvent('tabshown',{detail:id}));
+  }
+  tabs.forEach((t,i)=>{
+    t.addEventListener('click',()=>show(t.id,true));
+    t.addEventListener('keydown',e=>{
+      const k={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:tabs.length-1}[e.key]; if(k===undefined) return;
+      e.preventDefault(); const n=tabs[(k+tabs.length)%tabs.length]; show(n.id,true); n.focus();
+    });
+  });
+  const h=location.hash.slice(1);
+  show(h&&document.getElementById('t-'+h)?'t-'+h:tabs.find(t=>t.getAttribute('aria-selected')==='true').id,false);
+  // 주소창에서 #citizen 처럼 바꾸거나 공유 링크로 들어와도 해당 탭으로
+  window.addEventListener('hashchange',()=>{const x=location.hash.slice(1); if(document.getElementById('t-'+x)) show('t-'+x,false);});
+})();
+
+</script>
+<script>
+/* js/vms.js */
+/* 도로 전광판(VMS): 예보를 받는 동안엔 진행 단계를, 계산이 끝나면 오늘 밤 결론을 주황 LED 글씨로 보여 준다.
+ * 화면 읽기 프로그램에는 아래의 숨은 요약(role=status)만 한 번 읽히도록 함 */
+(function(S){
+  const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function VMS(el){
+    this.el=el; this.l1=el.querySelector('.l1'); this.l2=el.querySelector('.l2');
+    this.sr=el.querySelector('.sr'); this.steps=el.querySelectorAll('.steps li'); this.pages=[]; this.i=0; this.t=null;
+  }
+  VMS.prototype.set=function(a,b,blink){
+    this.el.classList.toggle('blink',!!blink&&!RM);
+    const f=this.el.querySelector('.face');
+    if(!RM){f.classList.remove('flip');void f.offsetWidth;f.classList.add('flip');}
+    this.l1.textContent=a; this.l2.textContent=b||'';
+  };
+  VMS.prototype.step=function(n,label){ // 1~3단계 진행 표시
+    clearInterval(this.t); this.el.classList.add('loading'); this.el.classList.remove('done','fail');
+    this.steps.forEach((li,i)=>{li.classList.toggle('on',i===n-1);li.classList.toggle('ok',i<n-1);});
+    this.set(label,'잠시만 기다려 주세요',true); this.sr.textContent=label;
+  };
+  VMS.prototype.show=function(pages,summary){
+    clearInterval(this.t); this.el.classList.remove('loading','fail'); this.el.classList.add('done');
+    this.steps.forEach(li=>{li.classList.remove('on');li.classList.add('ok');});
+    this.pages=pages; this.i=0; this.set(pages[0][0],pages[0][1]); this.sr.textContent=summary||pages.map(p=>p.join(' ')).join('. ');
+    const more=this.el.querySelector('.pages'); if(more) more.innerHTML=pages.length>1?pages.map((p,i)=>`<button type="button" data-i="${i}" aria-label="${i+1}번째 문구" aria-pressed="${i===0}"></button>`).join(''):'';
+    if(pages.length>1&&!RM) this.t=setInterval(()=>this.go((this.i+1)%this.pages.length),4200);
+  };
+  VMS.prototype.go=function(i){this.i=i;const p=this.pages[i];this.set(p[0],p[1]);
+    this.el.querySelectorAll('.pages button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));};
+  VMS.prototype.fail=function(msg){clearInterval(this.t);this.el.classList.remove('loading','done');this.el.classList.add('fail');
+    this.set('예보 수신 실패',msg||'잠시 뒤 다시 시도'); this.sr.textContent='예보를 받지 못했습니다. '+(msg||'');};
+  S.vms={};
+  document.querySelectorAll('.vms').forEach(el=>{const v=new VMS(el);S.vms[el.dataset.vms]=v;
+    el.addEventListener('click',e=>{const b=e.target.closest('.pages button'); if(b){clearInterval(v.t);v.go(+b.dataset.i);}
+      if(e.target.closest('.retry')&&S.reload) S.reload();});});
+})(window.SS);
+
+</script>
+<script>
+/* js/map.js */
+/* 지도: 오픈스트리트맵 + Leaflet. 지점 82곳 표시 */
+(function(S){
+  const el=document.getElementById('icemap'); if(!el||!window.L) return;
+  const map=L.map(el,{scrollWheelZoom:false}).setView([36.345,127.39],window.innerWidth<700?11:12);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자'}).addTo(map);
+  S.map=map; S.markers={};
+  S.SITES.forEach(s=>{
+    const m=L.circleMarker([s.lat,s.lon],{radius:7,color:'#ffffff',weight:2,fillColor:'#8792a8',fillOpacity:0.9,dashArray:s.precise?null:'3 3'}).addTo(map);
+    m.bindPopup(()=>S.popup?S.popup(s):`<b>${s.name}</b><br>${S.GROUP_KO[s.group]} · ${S.TYPE_KO[s.type]}<br>${s.addr}${s.precise?'':'<br><i>위치: 동 중심 근사</i>'}`);
+    S.markers[s.id]=m;
+  });
+  map.fitBounds(L.latLngBounds(S.SITES.map(s=>[s.lat,s.lon])),{padding:[18,18]});
+  // 탭이 다시 보일 때 지도 크기 다시 계산
+  window.addEventListener('tabshown',e=>{if(e.detail==='t-map') setTimeout(()=>map.invalidateSize(),50);});
+})(window.SS);
+
+</script>
+<script>
+/* js/cloud.js */
+/* 구름 갬 경고 (보고서 4막): 평가 데이터에서 AI가 놓친 결빙 32밤 중 13밤이
+ * '21시엔 흐렸다가(평균 운량 96%) 밤사이 구름이 걷힌(평균 40%) 밤'이었다.
+ * 21시 운량만 보는 모델의 약점이므로, 예보상 밤사이 운량이 30%p 이상 줄고 노면이 0℃ 이하로 내려가면 경고한다. */
+(function(S){
+  S.cloudWarn=v=>v.cloud21>=70&&(v.cloud21-v.nightCloud)>=30&&v.minRoad<=0;
+  S.cloudNote=r=>S.cloudWarn(r.v)?`<b style="color:var(--hi)">⚠ 구름 갬 경고</b>: 21시 운량 ${Math.round(r.v.cloud21)}% → 밤 평균 ${Math.round(r.v.nightCloud)}%. AI가 위험을 낮게 볼 수 있는 밤`:'';
+  window.addEventListener('forecast',()=>{
+    const R=S.results; let n=0;
+    S.SITES.forEach(s=>{const r=R[s.id],m=S.markers[s.id]; if(!r||!m) return;
+      if(S.cloudWarn(r.v)){n++; const c=getComputedStyle(document.body).color; setTimeout(()=>m.setStyle({color:c,weight:3.5}),S.RM?0:1700);}});
+    S.cloudCount=n;
+  });
+  window.addEventListener('adminrendered',()=>{
+    const box=document.getElementById('cloudBox'); if(!box) return;
+    const n=S.cloudCount||0;
+    box.innerHTML=n?`<div class="warn"><b>⚠ 구름 갬 경고 ${n}곳</b> (지도에서 굵은 테두리)<br>21시에는 흐리지만 밤사이 구름이 걷혀 노면이 빠르게 식는 예보입니다. 과거 평가에서 AI가 결빙을 놓친 밤의 41%가 이런 밤이었으므로, 확률이 낮게 나와도 순찰·표준량 살포를 검토하세요.</div>`
+      :`<p class="note2">구름 갬 경고 없음: 밤사이 구름이 크게 걷히는 지점이 없습니다.</p>`;
+  });
+})(window.SS);
+
+</script>
+<script>
+/* js/admin.js */
+/* 관리자 화면: 오늘 밤 요약 + 살포 우선순위 표
+ * 자동염수분사장치 가동 기준 p ≥ 0.3: 평가 데이터에서 '켜고 끄기' 총비용이 가장 낮았던 기준값(보고서 4막) */
+(function(S){
+  const ON=0.3; S.SPRAY_ON=ON;
+  S.notes=(s,r)=>{const t=[];
+    if(S.cloudNote) {const c=S.cloudNote(r); if(c) t.push(c);}
+    if(s.group==='B') t.push(r.p>=ON?'자동염수분사 <b>가동 권장</b>':'자동염수분사 대기');
+    if(s.type==='bridge') t.push('교량: 아래로도 열을 잃어 일반 도로보다 먼저 얼 수 있음');
+    return t.length?'<br>'+t.join('<br>'):'';};
+  // 목록에는 짧은 표시만, 자세한 설명은 지도 말풍선에
+  S.tags=(s,r)=>{const t=[];
+    if(S.cloudWarn&&S.cloudWarn(r.v)) t.push(['tg-w','구름 갬 경고']);
+    if(s.group==='B') t.push(r.p>=ON?['tg-on','자동분사 가동']:['','자동분사 대기']);
+    if(s.type==='bridge') t.push(['','교량: 먼저 얼 수 있음']);
+    return t;};
+  const side=document.getElementById('side'), wrap=document.getElementById('rank');
+  let filter='all', expanded=false;
+  function render(){
+    const R=S.results||{}; const list=S.SITES.filter(s=>R[s.id]);
+    const hi=list.filter(s=>R[s.id].p>=0.5).length, sprayOn=list.filter(s=>s.group==='B'&&R[s.id].p>=ON).length, B=list.filter(s=>s.group==='B').length;
+    const sq=list.reduce((a,s)=>a+R[s.id].q,0), sr=list.reduce((a,s)=>a+R[s.id].rule,0);
+    const diff=sr?((sq-sr)/sr*100):null;
+    const c=S.center;
+    side.innerHTML=`<h3 style="margin:0 0 10px;font-size:18px">오늘 밤 요약</h3>
+      <div class="kpi"><div><b><em data-count="${hi}">0</em><small>곳</small></b><span>결빙 확률 50% 이상</span></div>
+      <div><b><em data-count="${sprayOn}">0</em><small>/${B}</small></b><span>자동염수분사 가동 권장</span></div>
+      <div><b><em data-count="${sq.toFixed(0)}">0</em><small>g</small></b><span>AI 권장량 합계(지점별 1m²)</span></div>
+      <div><b><em data-count="${sr.toFixed(0)}">0</em><small>g</small></b><span>관행 규칙 합계(21시 ≤ 3℃면 20g)</span></div></div>
+      <p class="note2">${diff===null?'관행 규칙으로는 오늘 밤 살포하지 않는 조건입니다.':`관행 대비 AI 권장량 <b>${diff>0?'+':''}${diff.toFixed(0)}%</b>. 확률이 낮은 지점은 줄이고 높은 지점은 표준량에 가깝게 뿌립니다.`}</p>
+      ${c?`<p class="note2">대전시청 기준: 21시 ${c.v.t21.toFixed(1)}℃, 결빙 확률 ${S.pct(c.p)}, 노면 최저 ${c.v.minRoad.toFixed(1)}℃(다음날 ${String(c.v.minAt).padStart(2,'0')}시 무렵, 추정)</p>`:''}
+      <div id="cloudBox"></div>`;
+    const rows=list.filter(s=>filter==='all'||s.group===filter).sort((a,b)=>R[b.id].p-R[a.id].p);
+    const shown=expanded?rows:rows.slice(0,10);
+    wrap.innerHTML=`<div class="filt" role="group" aria-label="목록 거르기">${[['all','전체'],['A','결빙취약구간'],['B','자동염수분사장치']].map(f=>`<button type="button" data-f="${f[0]}" aria-pressed="${filter===f[0]}">${f[1]}</button>`).join('')}</div>
+      <div class="rk-head" aria-hidden="true"><span>순위</span><span>지점</span><span>유형</span><span>결빙 확률</span><span>권장</span><span>관행</span><span>표시</span></div>
+      <ol class="rk">`+shown.map((s,i)=>{const r=R[s.id],tags=S.tags(s,r);
+        return `<li><button type="button" data-id="${s.id}" aria-label="${i+1}위 ${s.name}, 결빙 확률 ${S.pct(r.p)}, 권장 ${r.q.toFixed(1)}그램, 지도에서 보기">
+          <span class="rn">${i+1}</span>
+          <span class="nm"><b>${s.name}</b><small>${S.GROUP_KO[s.group]}${s.precise?'':', 근사 위치'}</small></span>
+          <span class="ty">${S.TYPE_KO[s.type]}</span>
+          <span class="pb"><em>${S.pct(r.p)}</em><i><i style="width:${(r.p*100).toFixed(0)}%;background:${S.colorOf(r.p)}"></i></i></span>
+          <span class="qq"><b>${r.q.toFixed(1)}</b><small>g/m²</small></span>
+          <span class="ru"><small class="m">관행 </small>${r.rule}<small> g</small></span>
+          <span class="mm">${tags.map(t=>`<span class="tg ${t[0]}">${t[1]}</span>`).join('')}</span></button></li>`;}).join('')+`</ol>
+      ${rows.length>10?`<button type="button" class="more" aria-expanded="${expanded}">${expanded?'상위 10곳만 보기':`나머지 ${rows.length-10}곳 더 보기`}</button>`:''}`;
+    S.countUp&&S.countUp(side);
+    window.dispatchEvent(new CustomEvent('adminrendered'));
+  }
+  wrap&&wrap.addEventListener('click',e=>{
+    const f=e.target.closest('button[data-f]'); if(f){filter=f.dataset.f;expanded=false;render();return;}
+    if(e.target.closest('.more')){expanded=!expanded;render();return;}
+    const b=e.target.closest('button[data-id]'); if(b) focusSite(b.dataset.id);});
+  function focusSite(id){const s=S.SITES.find(x=>x.id===id),m=S.markers[id]; if(!s||!m) return;
+    document.getElementById('icemap').scrollIntoView({behavior:'smooth',block:'center'}); S.goTo(s.lat,s.lon); setTimeout(()=>m.openPopup(),S.RM?0:950);}
+  S.renderAdmin=render;
+  window.addEventListener('forecast',render);
+  // 예보 실패: 자리 표시(반짝이는 막대)를 멈추고 이유와 다시 불러오기를 보여 줌
+  const SKEL=side?side.innerHTML:'';
+  window.addEventListener('forecastfail',e=>{
+    side.innerHTML=`<h3 style="margin:0 0 10px;font-size:18px">오늘 밤 요약</h3>`+S.failBox(e.detail.limit,'지도에는 지점 위치만 표시돼요.');
+    wrap.innerHTML=`<p class="note2">예보를 받으면 결빙 확률이 높은 순서로 82곳을 보여 줘요.</p>`;});
+  window.addEventListener('forecastload',()=>{if(side.querySelector('.state')) side.innerHTML=SKEL;});
+})(window.SS);
+
+</script>
+<script>
+/* js/citizen.js */
+/* 시민 화면: 출근길 결빙 안내 · 내 주변 위험 지점 · 공유 */
+(function(S){
+  const box=document.getElementById('commute'), near=document.getElementById('near');
+  const GU=[['유성구',36.3622,127.3561],['서구',36.3554,127.3838],['중구',36.3256,127.4213],['동구',36.3120,127.4548],['대덕구',36.3466,127.4156]];
+  function level(p){return p>=0.7?['높음','var(--hi)']:p>=0.4?['주의','var(--mid)']:p>=0.05?['낮음','var(--calm)']:['매우 낮음','var(--calm)'];}
+  function commute(){
+    const c=S.center; if(!c||!box) return;
+    const R=S.results, list=S.SITES.filter(s=>R[s.id]);
+    const hi=list.filter(s=>R[s.id].p>=0.5).length, warn=list.filter(s=>S.cloudWarn&&S.cloudWarn(R[s.id].v)).length;
+    const [lv,col]=level(c.p);
+    const tips=[];
+    if(c.p>=0.4) tips.push('교량·고가·지하차도 출입구는 다른 길보다 먼저 얼어요. 속도를 줄이고 급제동을 피하세요.');
+    if(warn) tips.push(`밤사이 구름이 걷히는 곳이 ${warn}곳 있어요. 예보보다 더 미끄러울 수 있어요.`);
+    if(c.v.minRoad<=0) tips.push(`노면은 ${String(c.v.minAt).padStart(2,'0')}시 무렵 가장 차가울 것으로 보여요(추정 ${c.v.minRoad.toFixed(1)}℃).`);
+    tips.push('제설제가 뿌려진 길을 달린 뒤에는 차 하부에 염분이 남아요. 아래 \'하부 세차 추천\'을 확인하세요.');
+    box.innerHTML=`<div class="big" style="border-color:${col}"><span>내일 아침 대전 도로 결빙 확률</span><b style="color:${col}">${S.pct(c.p)}<small style="display:inline;margin-left:8px;font-size:20px;color:${col}">${lv}</small></b><small>대전시청 기준, 전날 21시 ${c.v.t21.toFixed(1)}℃</small><small>관리 지점 82곳 중 ${hi}곳이 50% 이상</small></div>
+      <ul class="tips">${tips.map(t=>`<li>${t}</li>`).join('')}</ul>`;
+  }
+  const km=(a,b,c,d)=>{const R=6371,t=x=>x*Math.PI/180,dl=t(c-a),dn=t(d-b);const h=Math.sin(dl/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h));};
+  function listNear(lat,lon,label){
+    const R=S.results||{};
+    const top=S.SITES.map(s=>({s,d:km(lat,lon,s.lat,s.lon)})).sort((a,b)=>a.d-b.d).slice(0,6);
+    near.querySelector('.res2').innerHTML=`<p class="note2">${label}에서 가까운 지점</p><ol class="nl">`+top.map(({s,d})=>{const r=R[s.id];
+      return `<li><button type="button" data-id="${s.id}"><span><b>${s.name}</b><small>${S.TYPE_KO[s.type]} · ${d<1?Math.round(d*1000)+'m':d.toFixed(1)+'km'}</small></span>${r?`<em style="background:${S.colorOf(r.p)}">${S.pct(r.p)}</em>`:''}</button></li>`;}).join('')+'</ol>';
+  }
+  if(near){
+    near.innerHTML=`<div class="filt"><button type="button" id="geo">내 위치로 찾기</button>${GU.map(g=>`<button type="button" data-gu="${g[0]}">${g[0]}</button>`).join('')}</div><div class="res2"><p class="note2">위치를 고르면 가까운 결빙 관리 지점 6곳의 오늘 밤 위험을 보여 줍니다. 내 위치는 이 화면 안에서만 쓰이고 어디에도 보내지 않아요.</p></div>`;
+    near.addEventListener('click',e=>{
+      const g=e.target.closest('[data-gu]'); if(g){const x=GU.find(v=>v[0]===g.dataset.gu); listNear(x[1],x[2],x[0]+' 중심'); return;}
+      if(e.target.closest('#geo')){ if(!navigator.geolocation){listNear(S.CENTER.lat,S.CENTER.lon,'대전시청');return;}
+        near.querySelector('.res2').innerHTML='<p class="note2">위치를 확인하는 중…</p>';
+        navigator.geolocation.getCurrentPosition(p=>listNear(p.coords.latitude,p.coords.longitude,'내 위치'),()=>listNear(S.CENTER.lat,S.CENTER.lon,'위치 권한이 없어 대전시청'),{timeout:8000});return;}
+      const b=e.target.closest('button[data-id]'); if(b){document.getElementById('t-map').click(); setTimeout(()=>{const s=S.SITES.find(x=>x.id===b.dataset.id);S.map.invalidateSize();document.getElementById('icemap').scrollIntoView({block:'start'});S.goTo(s.lat,s.lon);setTimeout(()=>S.markers[s.id].openPopup(),S.RM?0:950);},120);}
+    });
+  }
+  const sh=document.getElementById('share');
+  sh&&sh.addEventListener('click',async()=>{const c=S.center,t=c?`내일 아침 대전 도로 결빙 위험: ${level(c.p)[0]} (확률 ${S.pct(c.p)}) — 제설제 다이어트 AI`:'제설제 다이어트 AI';
+    const url=location.href.split('#')[0]+'#citizen';
+    try{ if(navigator.share) await navigator.share({title:'제설제 다이어트 AI',text:t,url}); else {await navigator.clipboard.writeText(t+' '+url); sh.textContent='링크를 복사했어요';} }catch(e){}});
+  window.addEventListener('forecast',commute);
+  const SKEL=box?box.innerHTML:'';
+  window.addEventListener('forecastfail',e=>{if(box) box.innerHTML=S.failBox(e.detail.limit);});
+  window.addEventListener('forecastload',()=>{if(box&&box.querySelector('.state')) box.innerHTML=SKEL;});
+})(window.SS);
+
+</script>
+<script>
+/* js/forecast.js */
+/* 지점별 예보 → 결빙 확률 p, 권장 살포량 q* 계산 → 지도 색·크기 반영
+ * 예보: Open-Meteo Forecast API (지점 82곳 + 대전시청 좌표를 한 번에 요청) */
+(function(S){
+  const BINS=[[0.9,'#8f3410','90% 이상'],[0.7,'#c9521b','70~90%'],[0.5,'#f47230','50~70%'],[0.3,'#f9b083','30~50%'],[0.05,'#fde0cc','5~30%'],[0,'#c5cbd6','5% 미만(살포 안 함)']];
+  S.BINS=BINS;
+  S.colorOf=p=>BINS.find(b=>p>=b[0])[1];
+  S.CENTER={name:'대전시청',lat:36.3504,lon:127.3845};
+  const pct=p=>Math.round(p*100)+'%';
+  S.pct=pct;
+  S.popup=s=>{const r=S.results&&S.results[s.id];
+    let h=`<b>${s.name}</b><br>${S.GROUP_KO[s.group]} · ${S.TYPE_KO[s.type]}<br><span style="color:var(--sub)">${s.addr}${s.precise?'':' (동 중심 근사 위치)'}</span>`;
+    if(r) h+=`<hr style="border:0;border-top:1px solid var(--line);margin:6px 0">결빙 확률 <b>${pct(r.p)}</b> · 권장 <b style="color:var(--mid)">${r.q.toFixed(1)} g/m²</b><br>관행 규칙 ${r.rule} g/m² · 21시 ${r.v.t21.toFixed(1)}℃ · 밤 최저 노면(추정) ${r.v.minRoad.toFixed(1)}℃`;
+    if(r&&S.notes) h+=S.notes(s,r);
+    return h;};
+  async function load(){
+    const msg=document.getElementById('mapMsg');
+    const pts=S.SITES.concat([S.CENTER]);
+    const url='https://api.open-meteo.com/v1/forecast?latitude='+pts.map(p=>p.lat.toFixed(4)).join(',')+'&longitude='+pts.map(p=>p.lon.toFixed(4)).join(',')
+      +'&hourly='+S.HOURLY+'&past_days=1&forecast_days=2&timezone=Asia%2FSeoul';
+    msg.textContent='오늘 밤 예보를 불러오는 중…';
+    const V=Object.values(S.vms||{}); V.forEach(v=>v.step(1,'예보 받는 중'));
+    window.dispatchEvent(new Event('forecastload'));
+    try{
+      const res=await fetch(url);
+      if(res.status===429) throw new Error('예보 서버 하루 이용 한도 초과');
+      if(!res.ok) throw new Error('예보 서버 응답 '+res.status);
+      let arr=await res.json(); if(!Array.isArray(arr)) arr=[arr];
+      V.forEach(v=>v.step(2,'82곳 계산 중')); await new Promise(r=>setTimeout(r,350));
+      const D=S.decisionDate(); const out={};
+      S.SITES.forEach((s,i)=>{const h=arr[i].hourly,v=S.features(h,S.idx(h,D)); if(!v) return;
+        const p=S.prob(v); out[s.id]={p,q:S.dose(p),rule:v.t21<=S.M.ruleT?S.M.q0:0,v};});
+      const hc=arr[arr.length-1].hourly,vc=S.features(hc,S.idx(hc,D));
+      S.results=out; S.center=vc?{v:vc,p:S.prob(vc)}:null; S.decision=D;
+      V.forEach(v=>v.step(3,'살포량 결정 중')); await new Promise(r=>setTimeout(r,300));
+      const km=(a,b)=>Math.hypot((a.lat-b.lat)*111,(a.lon-b.lon)*89);
+      S.SITES.forEach(s=>{const r=out[s.id],m=S.markers[s.id]; if(!r||!m) return;
+        S.reveal(m,{fillColor:S.colorOf(r.p),color:'#ffffff',weight:2,dashArray:s.precise?null:'3 3'},5+r.q*0.32,Math.min(1400,km(s,S.CENTER)*85));});
+      const N=Object.keys(out).length;
+      msg.textContent=`${D} 21시 결정 · 다음날 00~08시 결빙 예측 (Open-Meteo 예보, ${N}곳 계산)`;
+      window.dispatchEvent(new CustomEvent('forecast',{detail:out}));
+      S.vmsResult&&S.vmsResult();
+    }catch(e){ msg.textContent='예보를 받지 못해 지점 위치만 보여 줍니다. 인터넷 연결을 확인하고 다시 불러오세요.'; console.warn(e);
+      const limit=/한도/.test(e.message);
+      V.forEach(v=>v.fail(limit?'내일 다시 시도':'연결 확인 후 다시 시도'));
+      window.dispatchEvent(new CustomEvent('forecastfail',{detail:{limit}})); }
+  }
+  // 예보를 받지 못했을 때 각 칸에 보여 줄 안내(무엇이 안 됐는지 + 다음 행동)
+  S.failBox=(limit,what)=>`<div class="state" role="alert"><b>예보를 받지 못했어요</b><p>${limit?'예보 서버의 하루 이용 한도를 넘었어요. 내일 다시 열면 정상으로 계산돼요.':'인터넷 연결을 확인한 뒤 다시 불러오세요.'} ${what||''}</p>${limit?'':'<button type="button" class="reload">다시 불러오기</button>'}</div>`;
+  document.addEventListener('click',e=>{if(e.target.closest('.reload')) load();});
+  // 범례
+  const lg=document.getElementById('mlegend');
+  if(lg) lg.innerHTML='<span style="width:100%;color:var(--ink)">결빙 확률(색) · 원이 클수록 권장 살포량이 많음</span>'+BINS.map(b=>`<span><i style="background:${b[1]}"></i>${b[2]}</span>`).join('')+'<span><i style="background:#c5cbd6;border-style:dashed"></i>점선 테두리 = 동 중심 근사 위치</span><span><i style="background:#f47230;border-color:var(--ink);border-width:3px"></i>굵은 테두리 = 구름 갬 경고</span>';
+  S.vmsResult=()=>{
+    const R=S.results,L=S.SITES.filter(s=>R[s.id]),c=S.center; if(!c) return;
+    const hi=L.filter(s=>R[s.id].p>=0.5).length, sq=L.reduce((a,s)=>a+R[s.id].q,0), sr=L.reduce((a,s)=>a+R[s.id].rule,0);
+    const cw=L.filter(s=>S.cloudWarn&&S.cloudWarn(R[s.id].v)).length, sp=L.filter(s=>s.group==='B'&&R[s.id].p>=(S.SPRAY_ON||0.3)).length;
+    const lv=c.p>=0.7?'높음':c.p>=0.4?'주의':c.p>=0.05?'낮음':'매우 낮음';
+    const nd=S.addDays(S.decision,1), md=nd.slice(5).replace('-','/').replace(/^0/,'');
+    const pg=[[`결빙 위험 ${lv}`, `${md} 00~08시 대전시청 ${pct(c.p)}`],[`위험 지점 ${hi}곳 / ${L.length}곳`,`자동염수분사 가동 권장 ${sp}곳`]];
+    if(cw) pg.push([`구름 갬 경고 ${cw}곳`,'밤사이 노면 급랭 주의']);
+    pg.push([`AI 권장 ${Math.round(sq).toLocaleString()} g`, sr?`관행 ${Math.round(sr).toLocaleString()} g 대비 ${sq>=sr?'+':''}${Math.round((sq-sr)/sr*100)}%`:'관행 규칙은 오늘 살포 안 함']);
+    const t=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit'}).format(new Date());
+    if(S.vms.map){S.vms.map.show(pg,`오늘 밤 결빙 위험 ${lv}. 확률 50% 이상 지점 ${hi}곳.`); S.vms.map.el.querySelector('.stamp').textContent=`${t} 예보 반영`;}
+    if(S.vms.citizen){const cp=[[`내일 아침 결빙 ${lv}`, c.p>=0.4?'교량·고가 서행':'평소처럼 안전 운전']];
+      if(c.v.minRoad<=0) cp.push([`노면 최저 ${c.v.minRoad.toFixed(1)}℃`,`${String(c.v.minAt).padStart(2,'0')}시 무렵 가장 차가움`]);
+      if(cw) cp.push(['구름 갬 경고','예보보다 미끄러울 수 있음']);
+      S.vms.citizen.show(cp,`내일 아침 결빙 위험 ${lv}.`); S.vms.citizen.el.querySelector('.stamp').textContent=`${t} 예보 반영`;}
+  };
+  S.reload=load; load();
+})(window.SS);
+
+</script>
+<script>
+/* js/carwash.js */
+/* 하부 세차 추천 (참고용 추정)
+ * ① 최근 7일 중 '제설제가 뿌려졌을 가능성이 큰 밤' = AI 결빙 확률 ≥ 0.3(가동 권장 기준) 또는 그날 눈
+ * ② 세차 적기 = 낮(10~16시) 최고기온 3℃ 이상 + 비·눈 없음인 날 중, 그날 밤 결빙 확률이 가장 낮은 날
+ *    (겨울엔 밤 결빙 확률이 대부분 높아 '0.3 미만'을 조건으로 두면 추천일이 거의 안 나와서, 가장 낮은 날을 고르는 방식으로 바꿈)
+ * 근거: 염화칼슘은 차량 하부 부식을 빠르게 하므로 하부 세차를 하고, 영하가 되기 전 낮에 세차·건조하라는 보도 내용 */
+(function(S){
+  const el=document.getElementById('wash'); if(!el) return;
+  const DOW='일월화수목금토';
+  const md=d=>{const t=new Date(d+'T12:00:00+09:00');return `${t.getMonth()+1}/${t.getDate()}(${DOW[t.getDay()]})`;};
+  async function load(){
+    el.innerHTML='<p class="note2">최근 7일과 앞으로 일주일 예보를 불러오는 중…</p>';
+    try{
+      const c=S.CENTER;
+      const url=`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&hourly=${S.HOURLY}&past_days=9&forecast_days=7&timezone=Asia%2FSeoul`;
+      const res=await fetch(url); if(!res.ok) throw new Error('HTTP '+res.status);
+      const h=(await res.json()).hourly; const now=S.seoulNow(), D=S.decisionDate();
+      const past=[]; for(let n=-7;n<=-1;n++){const d=S.addDays(D,n),i=S.idx(h,d),v=S.features(h,i); if(!v) continue;
+        const p=S.prob(v); past.push({d,p,salt:p>=S.SPRAY_ON||v.snow24>0});}
+      const exp=past.filter(x=>x.salt).length;
+      let pick=null; const fut=[];
+      for(let n=0;n<=5;n++){const d=S.addDays(now.date,n),i=S.idx(h,d); if(i<0) continue;
+        let mx=-99,wet=0; for(let k=i+10;k<=i+16;k++){mx=Math.max(mx,h.temperature_2m[k]);wet+=(h.precipitation[k]||0)+(h.snowfall[k]||0);}
+        const v=S.features(h,i), pn=v?S.prob(v):null;
+        const ok=mx>=3&&wet===0&&pn!==null&&!(n===0&&now.hour>=16);
+        fut.push({d,mx,wet,pn,ok,score:(pn===null?9:pn)+0.03*n});}
+      fut.filter(x=>x.ok).forEach(x=>{if(!pick||x.score<pick.score) pick=x;});
+      const lv=exp>=3?['높음','var(--hi)']:exp>=1?['보통','var(--mid)']:['낮음','var(--calm)'];
+      el.innerHTML=`<div class="cgrid"><div>
+          <div class="big" style="border-color:${lv[1]}"><span>최근 7일 염분 노출(추정)</span><b style="color:${lv[1]}">${lv[0]}</b><small>제설제가 뿌려졌을 가능성이 큰 밤 ${exp}일 / ${past.length}일</small></div>
+          <div class="days">${past.map(x=>`<span class="${x.salt?'on':''}" title="${md(x.d)} 밤 결빙 확률 ${S.pct(x.p)}"><i></i>${md(x.d).replace(/\(.\)/,'')}</span>`).join('')}</div>
+          <p class="note2">주황 점 = AI 결빙 확률 30% 이상이었거나 눈이 온 밤</p></div>
+        <div>${pick?`<div class="big" style="border-color:var(--ok)"><span>하부 세차 추천일</span><b style="color:var(--ok)">${md(pick.d)}</b><small>낮 최고 ${pick.mx.toFixed(0)}℃ · 비·눈 없음 · 그날 밤 결빙 확률 ${S.pct(pick.pn)}</small></div>${pick.pn>=0.5?'<p class="note2">그날 밤에도 얼 수 있어요. 세차 뒤 하부·문틈 물기를 꼭 말리세요.</p>':''}`
+              :`<div class="big" style="border-color:var(--calm)"><span>하부 세차 추천일</span><b style="color:var(--calm)">이번 주 없음</b><small>앞으로 6일 동안 낮 기온이 3℃ 이상이면서 비·눈이 없는 날이 예보에 없어요</small></div>`}
+          <ul class="tips"><li>자동 세차는 <b>하부 세차</b>가 들어간 코스를 고르세요.</li><li>기온이 영하로 떨어지기 전 <b>낮</b>에 하고, 문틈·하부 물기를 말리세요.</li><li>세차한 날 밤에 다시 제설제가 뿌려지면 효과가 줄어요. 그래서 영상·건조한 낮 가운데 <b>그날 밤 결빙 확률이 가장 낮은 날</b>을 골랐어요.</li></ul></div></div>
+        <p class="note2">참고용 추정입니다. 실제 살포 여부는 대전시 제설 작업 기록이 없어(정보공개청구 결과 '정보부존재') AI 확률로 대신 추정했습니다.</p>`;
+    }catch(e){el.innerHTML='<p class="note2">예보를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.</p>';console.warn(e);}
+  }
+  // 시민 탭을 처음 열 때 받음(첫 화면 로딩을 가볍게, 예보 서버 요청 줄이기)
+  let started=false; const go=()=>{if(!started){started=true;load();}};
+  if(!document.getElementById('p-citizen').hidden) go(); else window.addEventListener('tabshown',e=>{if(e.detail==='t-citizen') go();});
+})(window.SS);
+
+</script>
+<script>
+/* js/principle.js */
+/* 원리 탭: 슬라이더 계산기 · 2025년 12월 재현 · 검증 지표 (기존 코드 그대로 분리) */
+{
+const SC={mu:[0.1379,5.0853,70.0106,50.0413,8.8302,-1.9564,6.5021,0.9404,0.0802,2.1626],sd:[4.8796,2.9508,14.7892,43.1006,3.7896,1.7691,5.4301,4.0496,0.436,3.0176]};
+const W=[-1.0407,-0.7716,-0.0373,-0.5636,-0.1262,-0.0876,0.1872,-0.0175,0.1108,-0.5049], B=0.3596, K=0.1498, Q0=20;
+const F=[["t21","21시 기온",-10,12,0.5,"℃",-2],["gap21","기온−이슬점 차",0,15,0.5,"℃",3],["rh21","21시 습도",20,100,1,"%",80],["cloud21","21시 운량",0,100,5,"%",10],["wind21","21시 풍속",0,30,1,"km/h",6],["dT","18→21시 변화",-8,3,0.5,"℃",-3],["tmax","낮 최고기온",-6,18,0.5,"℃",5],["rain24","전날 강수량",0,20,0.5,"mm",0],["snow24","전날 적설량",0,8,0.5,"cm",0]];
+const PRE={"맑고 추운 밤":[-2,3,80,10,6,-3,5,0,0],"흐리고 습한 밤":[1,1.5,90,90,8,-1,4,2,0.5],"맑지만 건조한 혹한":[-6,10,45,0,10,-4,-1,0,0],"포근한 저녁":[6,6,65,60,9,-2,12,0,0]};
+const $=id=>document.getElementById(id);
+const st={}; F.forEach(f=>st[f[0]]=f[6]);
+$("inputs").innerHTML=F.map(f=>`<div class="row"><label for="i_${f[0]}">${f[1]}</label><input type="range" id="i_${f[0]}" min="${f[2]}" max="${f[3]}" step="${f[4]}" value="${f[6]}"><output id="o_${f[0]}"></output></div>`).join("");
+$("presets").innerHTML=Object.keys(PRE).map((k,i)=>`<button type="button" data-k="${k}" aria-pressed="${i===0}">${k}</button>`).join("");
+const sig=z=>1/(1+Math.exp(-z));
+const dose=p=>Math.max(0,Q0+Math.log(Math.max(p,1e-9))/K);
+function prob(){const cool=Math.max(0,3-st.t21)*(1-st.cloud21/100);const x=[st.t21,st.gap21,st.rh21,st.cloud21,st.wind21,st.dT,st.tmax,st.rain24,st.snow24,cool];let z=B;x.forEach((v,i)=>z+=W[i]*(v-SC.mu[i])/SC.sd[i]);return{p:sig(z),cool};}
+const cv=$("curve");
+function drawCurve(p,q){const w=cv.clientWidth,h=cv.clientHeight,l=44,r=14,t=14,b=34;if(!w)return;const X=v=>l+v*(w-l-r),Y=v=>t+(1-v/22)*(h-t-b);let d="";for(let i=0;i<=200;i++){const pp=i/200;d+=(i?"L":"M")+X(pp).toFixed(1)+","+Y(dose(pp)).toFixed(1);}
+let s=`<line x1="${l}" x2="${w-r}" y1="${Y(20)}" y2="${Y(20)}" stroke="#5d6f9e" stroke-dasharray="4 4"/><text x="${l+6}" y="${Y(20)-6}" fill="#9fb0d6" font-size="12">관행 표준량 20 g/m²</text>`;
+[0,5,10,15,20].forEach(v=>s+=`<text x="${l-8}" y="${Y(v)+4}" fill="#9fb0d6" font-size="11" text-anchor="end">${v}</text>`);
+[0,0.25,0.5,0.75,1].forEach(v=>s+=`<text x="${X(v)}" y="${h-12}" fill="#9fb0d6" font-size="11" text-anchor="middle">${v}</text>`);
+s+=`<text x="${(l+w-r)/2}" y="${h}" fill="#9fb0d6" font-size="11" text-anchor="middle">결빙 확률 p</text><path d="${d}" fill="none" stroke="#e9f1ff" stroke-width="2.5"/>`;
+s+=`<line x1="${X(p)}" x2="${X(p)}" y1="${Y(q)}" y2="${h-b}" stroke="#f47230" stroke-dasharray="3 3"/><circle id="dot" cx="${X(p)}" cy="${Y(q)}" r="8" fill="#f47230" stroke="#0e1a3a" stroke-width="2"/>`;cv.innerHTML=s;}
+function update(){F.forEach(f=>$("o_"+f[0]).textContent=st[f[0]]+f[5]);const {p,cool}=prob();const q=dose(p);const rule=st.t21<=3?20:0;
+$("cool").textContent=cool.toFixed(1);$("pOut").textContent=Math.round(p*100)+"%";$("qOut").textContent=q.toFixed(1)+" g";$("rOut").textContent=rule+" g";
+$("explain").textContent=p<0.05?"p < 0.05 → 뿌리지 않는 것이 기대손실 최소.":`q* = 20 + ln(${p.toFixed(3)}) / 0.1498 = ${q.toFixed(1)} g/m²  ·  관행 대비 ${(q-rule>=0?"+":"")+(q-rule).toFixed(1)} g/m²`;drawCurve(p,q);}
+F.forEach(f=>$("i_"+f[0]).addEventListener("input",e=>{st[f[0]]=+e.target.value;$("presets").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed","false"));update();}));
+$("presets").addEventListener("click",e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;PRE[k].forEach((v,i)=>{st[F[i][0]]=v;$("i_"+F[i][0]).value=v;});$("presets").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.k===k)));update();});
+const DEC="0.548,0,10.5,16,0;0.668,0,2,17.3,20;0.629,0,-1.5,16.9,20;0.603,0,-3.3,16.6,20;0.503,1,0.2,15.4,20;0.661,1,-3,17.2,20;0.546,0,5.1,16,0;0.375,1,7.9,13.4,0;0.672,1,-0.7,17.3,20;0.792,1,0.3,18.4,20;0.699,0,2.1,17.6,20;0.598,1,0.3,16.6,20;0.35,0,3.3,13,0;0.861,1,0.4,19,20;0.661,1,1.2,17.2,20;0.826,1,1,18.7,20;0.384,0,6.3,13.6,0;0.831,1,0.4,18.8,20;0.723,1,0.4,17.8,20;0.905,0,0.7,19.3,20;0.47,1,5.5,15,0;0.744,0,-3.8,18,20;0.746,1,-1.2,18,20;0.732,0,1.1,17.9,20;0.758,1,-0.2,18.2,20;0.539,0,-5.3,15.9,20;0.525,0,-6.6,15.7,20;0.751,1,0.6,18.1,20;0.735,0,2.5,17.9,20;0.855,1,1.7,19,20;0.624,0,-2.5,16.9,20".split(";").map(r=>r.split(",").map(Number));
+const ms=$("month");
+function drawMonth(){const w=ms.clientWidth,h=ms.clientHeight,l=36,r=8,t=24,b=26;if(!w)return;const n=DEC.length,bw=(w-l-r)/n,Y=v=>t+(1-v/22)*(h-t-b);const small=w<520;let s="";
+[0,10,20].forEach(v=>s+=`<line x1="${l}" x2="${w-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" font-size="11" fill="var(--sub)" text-anchor="end">${v}</text>`);
+DEC.forEach((d,i)=>{const x=l+i*bw,g=Math.max(1,bw*0.08),cw=(bw-3*g)/2;
+s+=`<g data-i="${i}"><rect x="${x}" y="${t-20}" width="${bw}" height="${h-t-b+20}" fill="transparent"/>`;
+if(d[4])s+=`<rect x="${x+g}" y="${Y(d[4])}" width="${cw}" height="${Y(0)-Y(d[4])}" fill="var(--grey)" rx="2"/>`;
+s+=`<rect x="${x+2*g+cw}" y="${Y(d[3])}" width="${cw}" height="${Y(0)-Y(d[3])}" fill="#257de0" rx="2"/>`;
+if(d[1])s+=`<path d="M${x+bw/2-5},${t-14} h10 l-5,8 z" fill="#f47230"/>`;
+if(!small||i%5===0)s+=`<text x="${x+bw/2}" y="${h-8}" font-size="10" fill="var(--sub)" text-anchor="middle">${i+1}</text>`;s+="</g>";});ms.innerHTML=s;}
+ms.addEventListener("mousemove",e=>{const g=e.target.closest("g[data-i]");if(!g)return;const d=DEC[+g.dataset.i];$("tip").textContent=`12월 ${+g.dataset.i+1}일 · 21시 ${d[2]}℃ · p=${d[0]} · AI ${d[3]}g · 관행 ${d[4]}g${d[1]?" · 결빙 위험":""}`;});
+const SALT=[["관행 규칙",5.44,1],["AI 비용 최적",5.95,0],["AI 위험 동일",3.84,0],["완벽 예측(한계)",4.50,1]];
+$("salt").innerHTML=SALT.map(s=>`<div class="b"><span>${s[0]}</span><div class="t ${s[2]?"g":""}" style="width:${(s[1]/6.2*100).toFixed(1)}%"></div><span class="v">${s[1].toFixed(2)} kg</span></div>`).join("");
+const MET=[["정확도","0.692","0.695"],["정밀도","0.707","0.710"],["재현율","0.858","0.858"],["F1","0.775","0.777"],["AUC","0.774","—"],["상관계수 r","0.469","—"],["남은 결빙 위험(기대 밤 수)","17.4","41.6"],["총비용(제설제 g 환산)","8,270","11,001"]];
+$("met").innerHTML=MET.map((m,i)=>`<tr><td>${m[0]}</td><td class="${i>=6?"hl":""}">${m[1]}</td><td>${m[2]}</td></tr>`).join("");
+
+async function loadLive(){
+  const msg=$("liveMsg"); msg.textContent="예보를 불러오는 중…";
+  try{
+    const url="https://api.open-meteo.com/v1/forecast?latitude=36.37&longitude=127.37&hourly=temperature_2m,dew_point_2m,relative_humidity_2m,precipitation,snowfall,cloud_cover,wind_speed_10m&past_days=1&forecast_days=2&timezone=Asia%2FSeoul";
+    const h=(await (await fetch(url)).json()).hourly;
+    const today=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Seoul"}).format(new Date());
+    const i0=h.time.indexOf(today+"T00:00"); if(i0<0) throw new Error("no today");
+    const hD=i0+21,h18=i0+18; let tmax=-99,rain=0,snow=0;
+    for(let k=i0;k<=hD;k++){tmax=Math.max(tmax,h.temperature_2m[k]);rain+=h.precipitation[k]||0;snow+=h.snowfall[k]||0;}
+    const v={t21:h.temperature_2m[hD],gap21:h.temperature_2m[hD]-h.dew_point_2m[hD],rh21:h.relative_humidity_2m[hD],cloud21:h.cloud_cover[hD],wind21:h.wind_speed_10m[hD],dT:h.temperature_2m[hD]-h.temperature_2m[h18],tmax:tmax,rain24:rain,snow24:snow};
+    F.forEach(f=>{const r=Math.round(v[f[0]]/f[4])*f[4];st[f[0]]=+r.toFixed(2);$("i_"+f[0]).value=st[f[0]];});
+    $("presets").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed","false"));
+    update(); msg.textContent=today+" 21시 예보 기준 (Open-Meteo). 슬라이더 값은 칸 단위로 반올림됨";
+  }catch(e){ msg.textContent="예보를 불러오지 못했습니다(인터넷 연결 확인). 아래 프리셋과 슬라이더로 계산할 수 있습니다."; }
+}
+$("liveBtn").addEventListener("click",loadLive);
+const ro=new ResizeObserver(()=>{update();drawMonth();});ro.observe(cv);ro.observe(ms);
+update();drawMonth();
+// 오늘 밤 예보는 이 탭을 처음 열 때 받음(첫 화면 로딩을 가볍게, 예보 서버 요청 줄이기)
+let live=false;const goLive=()=>{if(!live){live=true;loadLive();}};
+if(!$("p-principle").hidden) goLive(); else window.addEventListener("tabshown",e=>{if(e.detail==="t-principle")goLive();});
+}
+
+</script>
+</body>
+</html>

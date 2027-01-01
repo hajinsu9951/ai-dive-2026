@@ -1,0 +1,1944 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>대전광역시 대사증후군 위험군 선별 시뮬레이터 (최종본)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --navy: #0f172a;
+      --navy-2: #1e3a8a;
+      --primary: #1d4ed8;
+      --primary-light: #eff6ff;
+      --safe: #059669;
+      --safe-light: #ecfdf5;
+      --safe-border: #a7f3d0;
+      --warn: #d97706;
+      --warn-light: #fffbeb;
+      --warn-border: #fde68a;
+      --danger: #dc2626;
+      --danger-light: #fef2f2;
+      --danger-border: #fecaca;
+      --critical: #881337;
+      --critical-light: #fff1f2;
+      --critical-border: #fda4af;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 18px;
+    }
+    .container { max-width: 1260px; margin: 0 auto; }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 65%, #1d4ed8 100%);
+      color: #fff;
+      padding: 22px 26px;
+      border-radius: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+    }
+    .header-meta {
+      font-size: 0.76rem;
+      color: #93c5fd;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      margin-bottom: 4px;
+    }
+    header h1 { font-size: 1.48rem; font-weight: 800; letter-spacing: -0.02em; }
+    header p { font-size: 0.85rem; color: #cbd5e1; margin-top: 4px; }
+    .header-badges {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+    .badge-header {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-sub {
+      font-size: 0.74rem;
+      color: #bfdbfe;
+      font-weight: 600;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .nav-tab {
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nav-tab:hover { border-color: var(--primary); color: var(--primary); }
+    .nav-tab.active {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Layout */
+    .grid {
+      display: grid;
+      grid-template-columns: 1.02fr 1.18fr;
+      gap: 18px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 960px) {
+      .grid, .grid-2 { grid-template-columns: 1fr; }
+      .header-badges { align-items: flex-start; }
+    }
+
+    /* Card */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      margin-bottom: 18px;
+    }
+    .card-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      color: var(--navy);
+      flex-wrap: wrap;
+    }
+    .card-subtag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    /* Presets & Inputs */
+    .preset-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .mode-pill {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+      font-weight: 700;
+    }
+    .mode-pill.custom {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+    .preset-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .preset-btn {
+      padding: 9px 6px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 9px;
+      font-size: 0.79rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      color: var(--text);
+    }
+    .preset-btn:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+    .preset-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .input-row { margin-bottom: 13px; }
+    .input-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+      gap: 6px;
+    }
+    .input-label-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .var-chip {
+      font-size: 0.71rem;
+      font-weight: 800;
+      color: var(--navy-2);
+      background: #e0e7ff;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-family: 'Consolas', monospace;
+    }
+    .marker-badge {
+      font-size: 0.69rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .mb-safe { background: var(--safe-light); color: var(--safe); border: 1px solid var(--safe-border); }
+    .mb-warn { background: var(--warn-light); color: var(--warn); border: 1px solid var(--warn-border); }
+    .mb-danger { background: var(--danger-light); color: var(--danger); border: 1px solid var(--danger-border); }
+    .mb-critical { background: var(--critical-light); color: var(--critical); border: 1px solid var(--critical-border); }
+
+    .num-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .num-input {
+      width: 72px;
+      padding: 4px 7px;
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--primary);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      background: #f8fafc;
+    }
+    .num-input:focus { outline: none; border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14); }
+    .num-input.extrapolated { border-color: var(--critical); color: var(--critical); background: var(--critical-light); }
+    .unit-txt { font-size: 0.75rem; color: var(--muted); min-width: 38px; }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .bmi-box {
+      background: linear-gradient(90deg, #eff6ff 0%, #f8fafc 100%);
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 11px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      margin-top: 6px;
+    }
+    .bmi-box strong { font-size: 1.06rem; color: var(--primary); font-variant-numeric: tabular-nums; }
+    .bmi-formula { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+
+    /* Result Banner & 4-Tier Gauge */
+    .result-banner {
+      border-radius: 13px;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.2s ease;
+    }
+    .result-banner.tier-safe     { background: var(--safe-light);     border: 1.5px solid var(--safe-border);     color: var(--safe); }
+    .result-banner.tier-border   { background: var(--warn-light);     border: 1.5px solid var(--warn-border);     color: #b45309; }
+    .result-banner.tier-high     { background: var(--danger-light);   border: 1.5px solid var(--danger-border);   color: var(--danger); }
+    .result-banner.tier-critical { background: var(--critical-light); border: 2px solid var(--critical-border);   color: var(--critical); }
+
+    .prob-big { font-size: 2.15rem; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.15; }
+    .status-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #fff;
+      display: inline-block;
+    }
+    .status-pill.tier-safe     { background: var(--safe); }
+    .status-pill.tier-border   { background: var(--warn); }
+    .status-pill.tier-high     { background: var(--danger); }
+    .status-pill.tier-critical { background: var(--critical); box-shadow: 0 3px 10px rgba(136, 19, 55, 0.3); }
+
+    .binary-sub {
+      font-size: 0.76rem;
+      margin-top: 5px;
+      font-weight: 700;
+      opacity: 0.92;
+    }
+
+    /* 4-Step Risk Ladder */
+    .tier-ladder {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .tier-step {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 7px 6px;
+      text-align: center;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #94a3b8;
+      transition: all 0.2s ease;
+    }
+    .tier-step small { display: block; font-size: 0.66rem; font-weight: 600; margin-top: 1px; opacity: 0.85; }
+    .tier-step.active-safe     { background: var(--safe);     color: #fff; border-color: var(--safe);     transform: translateY(-1px); }
+    .tier-step.active-border   { background: var(--warn);     color: #fff; border-color: var(--warn);     transform: translateY(-1px); }
+    .tier-step.active-high     { background: var(--danger);   color: #fff; border-color: var(--danger);   transform: translateY(-1px); }
+    .tier-step.active-critical { background: var(--critical); color: #fff; border-color: var(--critical); transform: translateY(-1px); box-shadow: 0 3px 8px rgba(136,19,55,0.28); }
+
+    /* Live Math Stats Strip (z, margin, odds) */
+    .live-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .live-stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+    .live-stat-label { font-size: 0.7rem; color: var(--muted); font-weight: 700; }
+    .live-stat-val { font-size: 0.94rem; font-weight: 800; color: var(--navy); font-family: 'Consolas', monospace; margin-top: 2px; }
+
+    /* Dynamic Clinical / Model Notice Banners */
+    .alert-stack { display: flex; flex-direction: column; gap: 7px; margin-bottom: 12px; }
+    .alert-box {
+      font-size: 0.78rem;
+      padding: 8px 11px;
+      border-radius: 8px;
+      line-height: 1.45;
+      font-weight: 600;
+    }
+    .alert-critical { background: var(--critical-light); border: 1px solid var(--critical-border); color: var(--critical); }
+    .alert-info { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
+    .alert-warn { background: var(--warn-light); border: 1px solid var(--warn-border); color: #92400e; }
+
+    /* Threshold Buttons */
+    .theta-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .theta-btn {
+      padding: 8px 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 8px;
+      font-size: 0.81rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .theta-btn:hover { border-color: var(--navy); }
+    .theta-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    .canvas-wrap {
+      width: 100%;
+      height: 245px;
+      position: relative;
+      margin-bottom: 10px;
+    }
+    .canvas-wrap.tall { height: 270px; }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+    }
+    .hint-box {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: #f8fafc;
+      border-left: 3px solid var(--primary);
+      padding: 8px 10px;
+      border-radius: 0 8px 8px 0;
+    }
+
+    /* Contributions */
+    .contrib-list { display: flex; flex-direction: column; gap: 9px; margin-top: 6px; }
+    .contrib-item { font-size: 0.81rem; }
+    .contrib-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 3px;
+      font-weight: 600;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .contrib-detail {
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-family: 'Consolas', monospace;
+    }
+    .bar-bg { width: 100%; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s; }
+    .z-summary-bar {
+      margin-top: 12px;
+      padding: 9px 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-family: 'Consolas', monospace;
+      color: var(--navy);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    /* Metrics & Confusion Matrix */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .metric-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+    .metric-card.highlight { background: var(--primary-light); border-color: #93c5fd; }
+    .metric-card .m-label { font-size: 0.73rem; color: var(--muted); font-weight: 700; }
+    .metric-card .m-val { font-size: 1.02rem; font-weight: 800; color: var(--text); margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .cm-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      text-align: center;
+    }
+    .cm-table th, .cm-table td { border: 1px solid var(--border); padding: 8px 6px; }
+    .cm-table th { background: #f8fafc; font-weight: 700; }
+
+    /* Area D: Local Log + Optional Apps Script */
+    .log-controls { display: flex; flex-direction: column; gap: 8px; }
+    .log-controls input[type="text"], .log-controls input[type="url"] {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.82rem;
+    }
+    .gas-details {
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+    }
+    .gas-details summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--navy-2);
+      user-select: none;
+    }
+    .gas-inner { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr 0.65fr;
+      gap: 8px;
+    }
+    .btn {
+      border: none;
+      padding: 10px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-export { background: var(--navy); color: #fff; }
+    .btn-clear { background: #e2e8f0; color: #334155; }
+    .log-msg { font-size: 0.79rem; color: var(--muted); min-height: 18px; }
+    .history-wrap {
+      margin-top: 10px;
+      max-height: 215px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.76rem;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .history-table th, .history-table td {
+      border-bottom: 1px solid var(--border);
+      padding: 7px 6px;
+    }
+    .history-table th {
+      background: #f8fafc;
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+    }
+    .tag-safe { color: var(--safe); font-weight: 800; }
+    .tag-border { color: var(--warn); font-weight: 800; }
+    .tag-high { color: var(--danger); font-weight: 800; }
+    .tag-critical { color: var(--critical); font-weight: 900; }
+    .del-row-btn {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      cursor: pointer;
+      font-weight: 700;
+      padding: 2px 5px;
+    }
+    .del-row-btn:hover { color: var(--danger); }
+
+    /* Tab 2: Math & Pipeline Styles */
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    @media (max-width: 1050px) { .pipeline { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 620px) { .pipeline { grid-template-columns: 1fr; } }
+    .pipe-step {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--primary);
+      border-radius: 10px;
+      padding: 12px 10px;
+    }
+    .pipe-num {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--primary);
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+    .pipe-title { font-size: 0.84rem; font-weight: 800; color: var(--navy); margin-bottom: 5px; }
+    .pipe-eq {
+      font-family: 'Consolas', monospace;
+      font-size: 0.74rem;
+      background: #eff6ff;
+      color: #1e3a8a;
+      padding: 4px 6px;
+      border-radius: 5px;
+      margin-bottom: 5px;
+      word-break: break-all;
+    }
+    .pipe-desc { font-size: 0.75rem; color: var(--muted); }
+
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 760px) { .formula-grid { grid-template-columns: 1fr; } }
+    .formula-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 14px;
+    }
+    .formula-card h4 { font-size: 0.88rem; color: var(--navy); margin-bottom: 6px; }
+    .eq-block {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.8rem;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 8px 10px;
+      border-radius: 7px;
+      margin: 6px 0;
+      overflow-x: auto;
+    }
+    .formula-card p { font-size: 0.79rem; color: var(--muted); }
+
+    .info-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+    .info-table th, .info-table td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+    }
+    .info-table th { background: #f8fafc; font-weight: 700; width: 24%; }
+
+    footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 6px;
+      padding: 14px 12px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="header-meta">2026 대전대신고등학교 《인공지능 수학》 통합 프로젝트 (수행 1·2) · 학생</div>
+        <h1>대전광역시 대사증후군 위험군 선별 시뮬레이터</h1>
+        <p>국민건강보험공단 대전 표본(N=1,000) · 배치 경사하강법 로지스틱 회귀 (Train BCE 0.2133 · Test BCE 0.2492 · N=200 검증)</p>
+      </div>
+      <div class="header-badges">
+        <div class="badge-header">의료 권장 임계값 θ = 0.40 (재현율 92.05% · F1 86.63%)</div>
+        <div class="badge-sub">순수 JS 수학 엔진 · 100% 오프라인 단독 실행 지원</div>
+      </div>
+    </header>
+
+    <div class="nav-tabs" role="tablist">
+      <button type="button" class="nav-tab active" data-tab="sim">① 실시간 AI 진단 시뮬레이터</button>
+      <button type="button" class="nav-tab" data-tab="analysis">② 대전 지역 격차 · 학습 수렴 · 수학적 원리 요약</button>
+    </div>
+
+    <!-- ==================== TAB 1: 시뮬레이터 ==================== -->
+    <section id="tab-sim" class="tab-panel active">
+      <div class="grid">
+        <!-- 좌측: 구역 A + 구역 D -->
+        <div>
+          <div class="card">
+            <div class="card-title">
+              <span>A. 생체 데이터 입력 및 보고서 검증 프리셋</span>
+              <span class="card-subtag">5차원 입력 벡터 x</span>
+            </div>
+
+            <div class="preset-label-row">
+              <span>보고서 실측 예시 불러오기 (클릭 시 입력값 자동 채움)</span>
+              <span class="mode-pill" id="input-mode-pill">예시: 경계군</span>
+            </div>
+            <div class="preset-group">
+              <button type="button" class="preset-btn" data-preset="normal">정상군 예시 (4.8%)</button>
+              <button type="button" class="preset-btn active" data-preset="border">경계군 예시 (44.0%)</button>
+              <button type="button" class="preset-btn" data-preset="high">고위험군 예시 (99.7%)</button>
+            </div>
+
+            <div class="input-row">
+              <div class="input-header">
+                <span class="input-label-group">
+                  <span class="var-chip">x₁</span>
+                  <label for="sbp">수축기 혈압</label>
+                  <span class="marker-badge mb-warn" id="badge-sbp">주의</span>
+                </span>
+                <span class="num-wrap">
+                  <input type="number" class="num-input" id="num-sbp" min="50" max="300" step="1" value="123" />
+                  <span class="unit-txt">mmHg</span>
+                </span>
+              </div>
+              <input type="range" id="sbp" min="80" max="220" step="1" value="123" />
+            </div>
+
+            <div class="input-row">
+              <div class="input-header">
+                <span class="input-label-group">
+                  <span class="var-chip">x₂</span>
+                  <label for="dbp">이완기 혈압</label>
+                  <span class="marker-badge mb-safe" id="badge-dbp">정상</span>
+                </span>
+                <span class="num-wrap">
+                  <input type="number" class="num-input" id="num-dbp" min="30" max="200" step="1" value="77" />
+                  <span class="unit-txt">mmHg</span>
+                </span>
+              </div>
+              <input type="range" id="dbp" min="45" max="140" step="1" value="77" />
+            </div>
+
+            <div class="input-row">
+              <div class="input-header">
+                <span class="input-label-group">
+                  <span class="var-chip">x₃</span>
+                  <label for="fbs">식전 혈당</label>
+                  <span class="marker-badge mb-safe" id="badge-fbs">정상</span>
+                </span>
+                <span class="num-wrap">
+                  <input type="number" class="num-input" id="num-fbs" min="40" max="600" step="1" value="94" />
+                  <span class="unit-txt">mg/dL</span>
+                </span>
+              </div>
+              <input type="range" id="fbs" min="60" max="300" step="1" value="94" />
+            </div>
+
+            <div class="input-row">
+              <div class="input-header">
+                <span class="input-label-group">
+                  <span class="var-chip">x₄</span>
+                  <label for="tc">총콜레스테롤</label>
+                  <span class="marker-badge mb-safe" id="badge-tc">적정</span>
+                </span>
+                <span class="num-wrap">
+                  <input type="number" class="num-input" id="num-tc" min="60" max="600" step="1" value="195" />
+                  <span class="unit-txt">mg/dL</span>
+                </span>
+              </div>
+              <input type="range" id="tc" min="100" max="380" step="1" value="195" />
+            </div>
+
+            <div class="input-row">
+              <div class="input-header">
+                <span class="input-label-group">
+                  <label for="height">신장 (BMI 산출용)</label>
+                </span>
+                <span class="num-wrap">
+                  <input type="number" class="num-input" id="num-height" min="100" max="230" step="1" value="170" />
+                  <span class="unit-txt">cm</span>
+                </span>
+              </div>
+              <input type="range" id="height" min="130" max="210" step="1" value="170" />
+            </div>
+
+            <div class="input-row">
+              <div class="input-header">
+                <span class="input-label-group">
+                  <label for="weight">체중 (BMI 산출용)</label>
+                </span>
+                <span class="num-wrap">
+                  <input type="number" class="num-input" id="num-weight" min="25" max="250" step="1" value="70" />
+                  <span class="unit-txt">kg</span>
+                </span>
+              </div>
+              <input type="range" id="weight" min="35" max="160" step="1" value="70" />
+            </div>
+
+            <div class="bmi-box">
+              <div>
+                <div style="font-weight:700; display:flex; align-items:center; gap:6px;">
+                  <span class="var-chip">x₅</span>
+                  <span>자동 산출 체질량지수 (BMI)</span>
+                  <span class="marker-badge mb-warn" id="badge-bmi">과체중</span>
+                </div>
+                <div class="bmi-formula">BMI = 체중(kg) ÷ {신장(m)}² · 숫자 칸에 슬라이더 밖 초고위험 수치도 직접 입력 가능</div>
+              </div>
+              <strong id="bmi-display">24.22 kg/m²</strong>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>D. 시뮬레이션 기록 · CSV 내보내기 · Apps Script 선택 연동</span>
+              <span style="font-size:0.78rem; color:var(--muted); font-weight:700;" id="record-count">저장 0건</span>
+            </div>
+            <div class="log-controls">
+              <input type="text" id="case-memo" placeholder="사례 메모 입력 (예: 중구 경계군 θ=0.40 검증) — 비워두면 자동 번호 부여" />
+
+              <details class="gas-details">
+                <summary>Google Apps Script 스프레드시트 선택 연동 (선택 사항 · 기본 오프라인 작동)</summary>
+                <div class="gas-inner">
+                  <input type="url" id="gas-url" placeholder="https://script.google.com/macros/s/.../exec (미입력 시 브라우저 내부에만 저장)" />
+                  <div style="font-size:0.74rem; color:var(--muted);">
+                    * URL 입력 시 개인식별정보(PII)를 제외한 비식별 생체 수치·BMI·확률·판정 결과만 <code>doPost(e)</code>로 전송됩니다.
+                  </div>
+                </div>
+              </details>
+
+              <div class="btn-row">
+                <button type="button" class="btn btn-primary" id="save-btn">현재 결과 기록하기</button>
+                <button type="button" class="btn btn-export" id="export-btn">CSV 다운로드</button>
+                <button type="button" class="btn btn-clear" id="clear-btn">초기화</button>
+              </div>
+              <div class="log-msg" id="log-msg">외부 서버 없이 브라우저에 자동 저장되며, 엑셀·구글시트용 CSV 파일로 내보낼 수 있습니다.</div>
+            </div>
+
+            <div class="history-wrap">
+              <table class="history-table">
+                <thead>
+                  <tr>
+                    <th>사례</th>
+                    <th>혈압 / 혈당 / TC</th>
+                    <th>BMI</th>
+                    <th>확률(ŷ) / z</th>
+                    <th>θ</th>
+                    <th>위험 등급</th>
+                    <th>삭제</th>
+                  </tr>
+                </thead>
+                <tbody id="history-tbody">
+                  <tr>
+                    <td colspan="7" style="color:#94a3b8; padding:18px;">아직 기록된 시뮬레이션 사례가 없습니다.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 우측: 구역 B + 구역 C -->
+        <div>
+          <div class="card">
+            <div class="card-title">
+              <span>B. 실시간 위험 등급 판정 및 시그모이드 시각화</span>
+              <span class="card-subtag">ŷ = σ(z) = 1 / (1 + e⁻ᶻ)</span>
+            </div>
+
+            <div class="result-banner tier-border" id="result-banner">
+              <div>
+                <div style="font-size:0.8rem; font-weight:700;">대사증후군 위험군 예측 확률 P(y=1 | x')</div>
+                <div class="prob-big" id="prob-text">44.0%</div>
+                <div class="binary-sub" id="binary-text">이진 분류(ŷ ≥ θ): 위험군 선별 (1) · 경계 관찰 구간</div>
+              </div>
+              <div style="text-align:right;">
+                <div class="status-pill tier-border" id="status-pill">▲ 경계 위험군</div>
+                <div style="font-size:0.76rem; margin-top:6px; font-weight:700;" id="theta-note">적용 임계값 θ = 0.40 (z₀ = -0.4055)</div>
+              </div>
+            </div>
+
+            <!-- 실시간 4단계 위험도 계층 바 -->
+            <div class="tier-ladder" aria-label="4단계 실시간 위험 등급">
+              <div class="tier-step" id="step-safe">1. 정상군<small id="step-safe-range">ŷ &lt; 40%</small></div>
+              <div class="tier-step" id="step-border">2. 경계 위험군<small id="step-border-range">40% ~ 70%</small></div>
+              <div class="tier-step" id="step-high">3. 고위험군<small>70% ~ 99%</small></div>
+              <div class="tier-step" id="step-critical">4. 초고위험군<small>≥ 99% (포화)</small></div>
+            </div>
+
+            <!-- 포화 구간에서도 계속 증가하는 수학 지표 -->
+            <div class="live-stats">
+              <div class="live-stat-box">
+                <div class="live-stat-label">선형 위험 점수 (z)</div>
+                <div class="live-stat-val" id="stat-z">-0.2405</div>
+              </div>
+              <div class="live-stat-box">
+                <div class="live-stat-label">임계값 대비 여유 (Δz)</div>
+                <div class="live-stat-val" id="stat-margin">+0.1650</div>
+              </div>
+              <div class="live-stat-box">
+                <div class="live-stat-label">위험 오즈 (eᶻ)</div>
+                <div class="live-stat-val" id="stat-odds">0.79배</div>
+              </div>
+            </div>
+
+            <!-- 임상 주의 / 외삽 / 음수 가중치 동적 알림 -->
+            <div class="alert-stack" id="alert-stack"></div>
+
+            <div class="theta-tabs">
+              <button type="button" class="theta-btn" data-theta="0.30">θ = 0.30</button>
+              <button type="button" class="theta-btn active" data-theta="0.40">θ = 0.40 (권장)</button>
+              <button type="button" class="theta-btn" data-theta="0.50">θ = 0.50 (기본)</button>
+              <button type="button" class="theta-btn" data-theta="0.60">θ = 0.60</button>
+            </div>
+
+            <div class="canvas-wrap">
+              <canvas id="sigmoid-canvas"></canvas>
+            </div>
+            <div class="hint-box" id="border-hint">
+              * 시그모이드 치역은 개구간 (0, 1)이므로 z가 커질수록 확률은 100%에 점근(포화)합니다. z가 ±5.2를 넘으면 그래프 X축이 자동 확장되어 극단 고위험 수치에서도 현재 좌표가 실시간 추적됩니다.
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>C. Z-score 표준화 · 가중치 기여도 및 평가셋(N=200) 혼동행렬</span>
+              <span class="card-subtag">데이터 누수 방지 통계치</span>
+            </div>
+            <div class="contrib-list" id="contrib-list"></div>
+            <div class="z-summary-bar" id="z-summary-bar"></div>
+
+            <hr style="border:none; border-top:1px solid var(--border); margin:15px 0;" />
+
+            <div class="metrics-grid">
+              <div class="metric-card"><div class="m-label">정확도 (Acc)</div><div class="m-val" id="m-acc">87.50%</div></div>
+              <div class="metric-card"><div class="m-label">정밀도 (Prec)</div><div class="m-val" id="m-prec">81.82%</div></div>
+              <div class="metric-card highlight"><div class="m-label">재현율 (Recall)</div><div class="m-val" id="m-rec">92.05%</div></div>
+              <div class="metric-card highlight"><div class="m-label">F1 점수</div><div class="m-val" id="m-f1">86.63%</div></div>
+            </div>
+
+            <table class="cm-table">
+              <thead>
+                <tr>
+                  <th>실측 혼동행렬 (평가셋 N=200)</th>
+                  <th>예측: 위험군 (ŷ = 1)</th>
+                  <th>예측: 정상군 (ŷ = 0)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th>실제: 위험군 (88명)</th>
+                  <td id="cm-tp" style="background:#ecfdf5; font-weight:800; color:#065f46;">TP (정탐): 81명</td>
+                  <td id="cm-fn" style="background:#fef2f2; font-weight:800; color:#b91c1c;">FN (놓침): 7명</td>
+                </tr>
+                <tr>
+                  <th>실제: 정상군 (112명)</th>
+                  <td id="cm-fp">FP (오경보): 18명</td>
+                  <td id="cm-tn">TN (정상): 94명</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 데이터·수학 원리 요약 ==================== -->
+    <section id="tab-analysis" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span>1. 대전 5개 자치구 건강·고령화 격차 실측 비교</span>
+            <span class="card-subtag">원도심 vs 신도심</span>
+          </div>
+          <div class="canvas-wrap tall">
+            <canvas id="region-canvas"></canvas>
+          </div>
+          <div class="hint-box">
+            원도심(중구 52.94%, 동구 48.41%, 대덕구 45.31%)과 신도심(서구 40.78%, 유성구 37.25%) 간 대사 위험군 비율 최대 <strong>15.69%p</strong>, 2026.11 공식 고령인구비율 최대 <strong>11.4%p</strong> 격차가 확인됩니다.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>2. 배치 경사하강법 1,000회 BCE 손실 수렴 궤적</span>
+            <span class="card-subtag">η = 0.05 · 과적합 없음</span>
+          </div>
+          <div class="canvas-wrap tall">
+            <canvas id="loss-canvas"></canvas>
+          </div>
+          <div class="hint-box">
+            초기 손실 ln(2) ≈ <strong>0.6931</strong>에서 출발해 1,000 Epoch 후 Train Loss <strong>0.2133</strong>(69.2% 감소), Test Loss <strong>0.2492</strong>(일반화 격차 0.0359)로 볼록(Convex) 전역 수렴을 달성했습니다.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>3. 전체 AI 알고리즘 파이프라인 (6단계 순서도)</span>
+          <span class="card-subtag">행렬 곱 &amp; 아다마르 곱(⊙)</span>
+        </div>
+        <div class="pipeline">
+          <div class="pipe-step">
+            <div class="pipe-num">Step 1</div>
+            <div class="pipe-title">정제 &amp; 층화 분할</div>
+            <div class="pipe-eq">N=1,050 → 1,000 (80:20)</div>
+            <div class="pipe-desc">결측치 50행 제거, BMI 파생변수 산출, 학습 800 / 평가 200 분할</div>
+          </div>
+          <div class="pipe-step">
+            <div class="pipe-num">Step 2</div>
+            <div class="pipe-title">Z-score 표준화</div>
+            <div class="pipe-eq">X'=(X-1μᵀ)⊙(1σ⊙⁻¹ᵀ)</div>
+            <div class="pipe-desc">학습셋 800명 통계치(μ, σ)만 고정 적용하여 데이터 누수 차단</div>
+          </div>
+          <div class="pipe-step">
+            <div class="pipe-num">Step 3</div>
+            <div class="pipe-title">순전파 선형 결합</div>
+            <div class="pipe-eq">z = X'w + b1</div>
+            <div class="pipe-desc">5차원 특성 공간의 4차원 초평면 결정 경계 및 법선벡터 w 내적</div>
+          </div>
+          <div class="pipe-step">
+            <div class="pipe-num">Step 4</div>
+            <div class="pipe-title">시그모이드 변환</div>
+            <div class="pipe-eq">ŷ = 1/(1+e⁻ᶻ) ∈ (0,1)</div>
+            <div class="pipe-desc">실수 가중합 z를 미분 가능한 위험군 소속 확률 P(y=1|x')로 사상</div>
+          </div>
+          <div class="pipe-step">
+            <div class="pipe-num">Step 5</div>
+            <div class="pipe-title">BCE &amp; 경사하강법</div>
+            <div class="pipe-eq">∇wJ = (1/m)X'ᵀ(ŷ-y)</div>
+            <div class="pipe-desc">연쇄법칙 약분으로 기울기 소실 방지, η=0.05로 1,000회 갱신</div>
+          </div>
+          <div class="pipe-step">
+            <div class="pipe-num">Step 6</div>
+            <div class="pipe-title">임계값 판정 · 검증</div>
+            <div class="pipe-eq">ŷ ≥ 0.40 → 위험군(1)</div>
+            <div class="pipe-desc">위음성(FN) 11→7명(36.4%↓), 재현율 92.05% · 최고 F1 86.63%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>4. 핵심 수학적 원리 요약 (구술 평가 대비)</span>
+          <span class="card-subtag">[12인수01-01]~[12인수05-02]</span>
+        </div>
+        <div class="formula-grid">
+          <div class="formula-card">
+            <h4>① 활성화 함수: 시그모이드(Sigmoid) 도함수 및 포화 특성</h4>
+            <div class="eq-block">σ(z) = 1 / (1 + e⁻ᶻ)  ⇒  σ'(z) = σ(z)·{1 - σ(z)} = ŷ ⊙ (1 - ŷ)</div>
+            <p>전 구간 미분 가능하고 치역이 개구간 (0, 1)입니다. |z|가 커지면 확률은 0 또는 1에 점근(포화)하므로 고위험 강도는 로그 오즈 z와 Δz = z - z₀로 함께 해석합니다.</p>
+          </div>
+          <div class="formula-card">
+            <h4>② 손실 함수: 이진 교차 엔트로피(BCE)와 연쇄법칙 약분</h4>
+            <div class="eq-block">∂L/∂wᵢ = [(ŷ - y) / {ŷ(1 - ŷ)}] · [ŷ(1 - ŷ)] · x'ᵢ = (ŷ - y)·x'ᵢ</div>
+            <p>MSE와 달리 연쇄법칙 과정에서 σ'(z)=ŷ(1-ŷ)가 분모와 약분되어 극단 오차에서도 기울기 소실 없이 볼록(Convex) 전역 최솟값으로 수렴합니다.</p>
+          </div>
+          <div class="formula-card">
+            <h4>③ 비대칭 의료 비용과 로짓(Logit) 결정 경계 이동</h4>
+            <div class="eq-block">z₀ = ln(θ / (1 - θ))   |   θ=0.50 → z₀=0.0000,   θ=0.40 → z₀=-0.4055</div>
+            <p>위음성(환자 놓침) 비용이 위양성보다 훨씬 큰 의료 선별 특성을 반영해 경계를 음수 방향으로 평행 이동하여 정확도(87.50%)를 유지하며 FN을 36.4% 줄였습니다.</p>
+          </div>
+          <div class="formula-card">
+            <h4>④ 오차(FN 7명 · FP 18명) 및 총콜레스테롤 음수(-0.0990) 진단</h4>
+            <div class="eq-block">레이블 y: (식전혈당 ≥ 100) OR (수축기혈압 ≥ 130)  vs  단일 초평면 wᵀx'+b=0</div>
+            <p>직각(L자형) OR 경계를 단일 선형 초평면으로 근사할 때 구조적 오차가 발생하며, x₄ 음수 가중치는 타 지표와 상관관계 속 잔여 보정 계수입니다(향후 MLP·5대 진단기준 확장).</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>5. 정확한 공공 데이터 출처 및 모델 파라미터 명세</span></div>
+        <table class="info-table">
+          <tbody>
+            <tr>
+              <th>공공 데이터 출처</th>
+              <td>국민건강보험공단 「국민건강보험공단_건강검진정보」 (행정안전부 공공데이터포털 www.data.go.kr 개방 CSV) · 지역 필터링 시도코드 = 30 (대전광역시)</td>
+            </tr>
+            <tr>
+              <th>보조 공식 통계 출처</th>
+              <td>행정안전부 주민등록 인구통계(2026.11 고령인구비율), 질병관리청 지역사회건강조사(2025), 국민건강보험공단 일반건강검진 통계(2024)</td>
+            </tr>
+            <tr>
+              <th>학습 파라미터 (800명 기준)</th>
+              <td>
+                μ = [120.8838, 75.3450, 93.8487, 192.5437, 23.9847] · σ = [12.8936, 8.4252, 13.9533, 34.3105, 2.9151]<br />
+                w = [+1.5181, +0.3306, +2.5780, -0.0990, +0.3091] · b = -0.6006 (영향력 순위: 식전혈당 &gt; 수축기혈압 &gt; 이완기혈압 &gt; BMI &gt; 총콜레스테롤)
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      <strong>[의료 보조 도구 한계 및 개인정보 보호 고지]</strong> 본 시뮬레이터는 공공 건강검진 표본 기반 《인공지능 수학》 교육·선별 연구용 도구이며 의사의 임상 진단을 대체하지 않습니다. 평가셋 기준 7명의 위음성(FN)이 존재하므로 정상군 판정 시에도 정기 건강검진이 필요합니다. 개인식별정보(PII)는 일절 수집하지 않습니다.
+    </footer>
+  </div>
+
+  <script>
+    // 1. 보고서 실측 검증 파라미터 (x1:수축기혈압, x2:이완기혈압, x3:식전혈당, x4:총콜레스테롤, x5:BMI)
+    const MU = [120.8838, 75.3450, 93.8487, 192.5437, 23.9847];
+    const SIGMA = [12.8936, 8.4252, 13.9533, 34.3105, 2.9151];
+    const WEIGHTS = [1.5181, 0.3306, 2.5780, -0.0990, 0.3091];
+    const BIAS = -0.6006;
+    const VAR_NAMES = ['수축기 혈압 (x₁)', '이완기 혈압 (x₂)', '식전 혈당 (x₃)', '총콜레스테롤 (x₄)', '체질량지수 BMI (x₅)'];
+    const STORAGE_KEY = 'daejeon_metabolic_sim_records_final_v3';
+
+    // 2. 검산 완료 보고서 프리셋 (정상군 4.8%, 경계군 44.0%, 고위험군 99.7%)
+    const PRESETS = {
+      normal: { label: '정상군',   sbp: 112, dbp: 72, fbs: 88,  tc: 180, height: 174, weight: 68 },
+      border: { label: '경계군',   sbp: 123, dbp: 77, fbs: 94,  tc: 195, height: 170, weight: 70 },
+      high:   { label: '고위험군', sbp: 142, dbp: 88, fbs: 112, tc: 225, height: 168, weight: 76 }
+    };
+
+    // 입력 메타 (슬라이더 권장 범위 vs 숫자창 허용 물리 범위)
+    const INPUT_META = {
+      sbp:    { sliderMin: 80,  sliderMax: 220, hardMin: 50,  hardMax: 300 },
+      dbp:    { sliderMin: 45,  sliderMax: 140, hardMin: 30,  hardMax: 200 },
+      fbs:    { sliderMin: 60,  sliderMax: 300, hardMin: 40,  hardMax: 600 },
+      tc:     { sliderMin: 100, sliderMax: 380, hardMin: 60,  hardMax: 600 },
+      height: { sliderMin: 130, sliderMax: 210, hardMin: 100, hardMax: 230 },
+      weight: { sliderMin: 35,  sliderMax: 160, hardMin: 25,  hardMax: 250 }
+    };
+
+    // 3. 평가셋(N=200) 임계값별 실측 혼동행렬
+    const CONF_MATRIX = {
+      '0.30': { tp: 81, fn: 7,  fp: 21, tn: 91 },
+      '0.40': { tp: 81, fn: 7,  fp: 18, tn: 94 },
+      '0.50': { tp: 77, fn: 11, fp: 14, tn: 98 },
+      '0.60': { tp: 73, fn: 15, fp: 8,  tn: 104 }
+    };
+
+    // 4. Tab 2 시각화용 보고서 실측 데이터
+    const REGION_DATA = [
+      { name: '중구',   zone: '원도심', risk: 52.94, senior: 25.5 },
+      { name: '동구',   zone: '원도심', risk: 48.41, senior: 25.3 },
+      { name: '대덕구', zone: '원도심', risk: 45.31, senior: 24.3 },
+      { name: '서구',   zone: '신도심', risk: 40.78, senior: 18.5 },
+      { name: '유성구', zone: '신도심', risk: 37.25, senior: 14.1 }
+    ];
+
+    const LOSS_DATA = [
+      { epoch: 0,    train: 0.6931, test: 0.6931 },
+      { epoch: 100,  train: 0.5320, test: 0.5440 },
+      { epoch: 200,  train: 0.4240, test: 0.4441 },
+      { epoch: 300,  train: 0.3516, test: 0.3771 },
+      { epoch: 400,  train: 0.3030, test: 0.3322 },
+      { epoch: 500,  train: 0.2705, test: 0.3021 },
+      { epoch: 600,  train: 0.2487, test: 0.2819 },
+      { epoch: 700,  train: 0.2341, test: 0.2684 },
+      { epoch: 800,  train: 0.2243, test: 0.2593 },
+      { epoch: 900,  train: 0.2177, test: 0.2533 },
+      { epoch: 1000, train: 0.2133, test: 0.2492 }
+    ];
+
+    const ids = ['sbp', 'dbp', 'fbs', 'tc', 'height', 'weight'];
+    // 슬라이더 클램핑과 독립된 실제 입력 상태 객체
+    const inputState = { sbp: 123, dbp: 77, fbs: 94, tc: 195, height: 170, weight: 70 };
+
+    let selectedTheta = '0.40';
+    let latestState = { z: -0.2405, p: 0.4402 };
+    let records = [];
+
+    try {
+      records = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    } catch (e) {
+      records = [];
+    }
+
+    const sigCanvas = document.getElementById('sigmoid-canvas');
+
+    function sigmoid(z) {
+      if (z >= 0) {
+        const ez = Math.exp(-z);
+        return 1 / (1 + ez);
+      } else {
+        const ez = Math.exp(z);
+        return ez / (1 + ez);
+      }
+    }
+
+    function logit(theta) {
+      return Math.log(theta / (1 - theta));
+    }
+
+    function formatProb(p) {
+      const pct = p * 100;
+      if (pct >= 99.99) return '>99.99%';
+      if (pct >= 99.95) return pct.toFixed(2) + '%';
+      if (pct <= 0.01)  return '<0.01%';
+      if (pct < 0.05)   return pct.toFixed(2) + '%';
+      return pct.toFixed(1) + '%';
+    }
+
+    function formatOdds(z) {
+      if (z > 14) return '> 10⁶배 (극고위험)';
+      if (z < -10) return '< 0.0001배';
+      const odds = Math.exp(z);
+      if (odds >= 1000) return Math.round(odds).toLocaleString('ko-KR') + '배';
+      if (odds >= 10) return odds.toFixed(1) + '배';
+      return odds.toFixed(2) + '배';
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // 개별 생체 지표 임상 상태 배지 판정 (대한고혈압학회·대한당뇨병학회·대한비만학회 기준 참고)
+    function updateMarkerBadges(bmi) {
+      const setBadge = (elId, text, cls) => {
+        const el = document.getElementById(elId);
+        el.textContent = text;
+        el.className = 'marker-badge ' + cls;
+      };
+
+      const { sbp, dbp, fbs, tc } = inputState;
+
+      if (sbp >= 180)      setBadge('badge-sbp', '고혈압 위기', 'mb-critical');
+      else if (sbp >= 140) setBadge('badge-sbp', '고혈압', 'mb-danger');
+      else if (sbp >= 130) setBadge('badge-sbp', '대사기준 초과', 'mb-danger');
+      else if (sbp >= 120) setBadge('badge-sbp', '주의혈압', 'mb-warn');
+      else                 setBadge('badge-sbp', '정상', 'mb-safe');
+
+      if (dbp >= 120)      setBadge('badge-dbp', '고혈압 위기', 'mb-critical');
+      else if (dbp >= 90)  setBadge('badge-dbp', '고혈압', 'mb-danger');
+      else if (dbp >= 85)  setBadge('badge-dbp', '대사기준 초과', 'mb-warn');
+      else                 setBadge('badge-dbp', '정상', 'mb-safe');
+
+      if (fbs >= 200)      setBadge('badge-fbs', '심한 고혈당', 'mb-critical');
+      else if (fbs >= 126) setBadge('badge-fbs', '당뇨 의심', 'mb-danger');
+      else if (fbs >= 100) setBadge('badge-fbs', '공복혈당장애', 'mb-warn');
+      else                 setBadge('badge-fbs', '정상', 'mb-safe');
+
+      if (tc >= 240)       setBadge('badge-tc', '고콜레스테롤', 'mb-danger');
+      else if (tc >= 200)  setBadge('badge-tc', '경계', 'mb-warn');
+      else                 setBadge('badge-tc', '적정', 'mb-safe');
+
+      if (bmi >= 30)       setBadge('badge-bmi', '2단계 비만', 'mb-critical');
+      else if (bmi >= 25)  setBadge('badge-bmi', '비만', 'mb-danger');
+      else if (bmi >= 23)  setBadge('badge-bmi', '과체중', 'mb-warn');
+      else if (bmi < 18.5) setBadge('badge-bmi', '저체중', 'mb-warn');
+      else                 setBadge('badge-bmi', '정상', 'mb-safe');
+    }
+
+    // 4단계 위험 계층 분류 (수학적 이진 판정 ŷ ≥ θ를 기반으로 세분화)
+    function classifyTier(p, thetaNum) {
+      if (p < thetaNum) {
+        return {
+          key: 'safe',
+          label: '정상군',
+          pill: '● 정상군 분류',
+          binaryText: `이진 분류(ŷ < θ): 음성(0) · 정상 범위`,
+          tagClass: 'tag-safe',
+          markerColor: '#059669'
+        };
+      }
+      if (p < 0.70) {
+        return {
+          key: 'border',
+          label: '경계 위험군',
+          pill: '▲ 경계 위험군 (선별)',
+          binaryText: `이진 분류(ŷ ≥ θ): 양성(1) · 임계값 민감 구간(경계 선별)`,
+          tagClass: 'tag-border',
+          markerColor: '#d97706'
+        };
+      }
+      if (p < 0.99) {
+        return {
+          key: 'high',
+          label: '고위험군',
+          pill: '▲ 고위험군 (정밀검진)',
+          binaryText: `이진 분류(ŷ ≥ θ): 양성(1) · 높은 대사증후군 위험`,
+          tagClass: 'tag-high',
+          markerColor: '#dc2626'
+        };
+      }
+      return {
+        key: 'critical',
+        label: '초고위험군',
+        pill: '⚠ 초고위험군 (포화·주의)',
+        binaryText: `이진 분류(ŷ ≥ θ): 양성(1) · 시그모이드 포화 구간(즉각 관리 권고)`,
+        tagClass: 'tag-critical',
+        markerColor: '#881337'
+      };
+    }
+
+    function setupCanvas(canvas) {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return null;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, W: rect.width, H: rect.height };
+    }
+
+    function drawSigmoid(zVal, pVal, thetaVal, markerColor) {
+      const res = setupCanvas(sigCanvas);
+      if (!res) return;
+      const { ctx, W, H } = res;
+      const padL = 48, padR = 24, padT = 22, padB = 30;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      // 동적 X축 범위: 기본 [-6, +6], z가 밖으로 나가면 자동 확장해 점이 벽에 끼지 않음
+      let zMin = -6, zMax = 6;
+      if (zVal > 5.2) {
+        zMax = Math.ceil((zVal + 2) / 2) * 2;
+      }
+      if (zVal < -5.2) {
+        zMin = Math.floor((zVal - 2) / 2) * 2;
+      }
+
+      ctx.clearRect(0, 0, W, H);
+      const toX = (z) => padL + ((z - zMin) / (zMax - zMin)) * plotW;
+      const toY = (p) => padT + (1 - p) * plotH;
+
+      // 위험군 판정 영역 음영 (y >= theta)
+      const thetaY = toY(thetaVal);
+      ctx.fillStyle = 'rgba(220, 38, 38, 0.045)';
+      ctx.fillRect(padL, padT, plotW, thetaY - padT);
+
+      // 수평 격자
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      [0, 0.25, 0.5, 0.75, 1.0].forEach(p => {
+        const y = toY(p);
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(W - padR, y);
+        ctx.stroke();
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '11px sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(Math.round(p * 100) + '%', padL - 7, y + 4);
+      });
+
+      // 동적 X축 눈금 (5~6개 균등 분할)
+      const span = zMax - zMin;
+      const tickStep = span <= 14 ? 3 : span <= 28 ? 5 : 10;
+      const startTick = Math.ceil(zMin / tickStep) * tickStep;
+      const ticks = new Set([0]);
+      for (let t = startTick; t <= zMax; t += tickStep) ticks.add(t);
+      Array.from(ticks).sort((a, b) => a - b).forEach(z => {
+        if (z < zMin || z > zMax) return;
+        const x = toX(z);
+        ctx.beginPath();
+        ctx.moveTo(x, padT);
+        ctx.lineTo(x, H - padB);
+        ctx.strokeStyle = z === 0 ? '#cbd5e1' : '#f1f5f9';
+        ctx.stroke();
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('z=' + z, x, H - 10);
+      });
+
+      // 시그모이드 곡선
+      ctx.strokeStyle = '#1d4ed8';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      for (let i = 0; i <= 300; i++) {
+        const z = zMin + (i / 300) * (zMax - zMin);
+        const p = sigmoid(z);
+        const x = toX(z);
+        const y = toY(p);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // 수평 임계선(theta) 및 수직 로짓 경계선(z0)
+      const z0 = logit(thetaVal);
+      const z0X = toX(z0);
+
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(padL, thetaY);
+      ctx.lineTo(W - padR, thetaY);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(z0X, thetaY);
+      ctx.lineTo(z0X, H - padB);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = '#b45309';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(`임계값 θ = ${thetaVal.toFixed(2)} (z₀ = ${z0.toFixed(2)})`, padL + 6, thetaY - 6);
+
+      // 축 확장 배지 표시
+      if (zMax > 6 || zMin < -6) {
+        ctx.fillStyle = '#881337';
+        ctx.font = 'bold 10.5px sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(`축 자동 확장 [${zMin}, +${zMax}] · 포화 추적 중`, W - padR - 6, H - padB - 8);
+      }
+
+      // 현재 입력값 좌표 마커
+      const ptX = toX(zVal);
+      const ptY = toY(pVal);
+
+      // 수직 가이드선
+      ctx.save();
+      ctx.setLineDash([2, 3]);
+      ctx.strokeStyle = markerColor;
+      ctx.globalAlpha = 0.45;
+      ctx.beginPath();
+      ctx.moveTo(ptX, ptY);
+      ctx.lineTo(ptX, H - padB);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = markerColor;
+      ctx.beginPath();
+      ctx.arc(ptX, ptY, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      // 좌표 라벨
+      const label = `(z=${zVal >= 0 ? '+' : ''}${zVal.toFixed(2)}, ${formatProb(pVal)})`;
+      ctx.font = 'bold 11px sans-serif';
+      const alignRight = ptX > W - 155;
+      ctx.textAlign = alignRight ? 'right' : 'left';
+      const labelX = alignRight ? ptX - 11 : ptX + 11;
+      const labelY = ptY < padT + 26 ? ptY + 18 : ptY - 10;
+      ctx.fillStyle = markerColor;
+      ctx.fillText(label, labelX, labelY);
+    }
+
+    function drawRegionChart() {
+      const canvas = document.getElementById('region-canvas');
+      const res = setupCanvas(canvas);
+      if (!res) return;
+      const { ctx, W, H } = res;
+      const padL = 44, padR = 20, padT = 32, padB = 40;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const maxVal = 60;
+
+      ctx.clearRect(0, 0, W, H);
+      const toY = (v) => padT + (1 - v / maxVal) * plotH;
+
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(padL, 9, 12, 10);
+      ctx.fillStyle = '#1e293b';
+      ctx.textAlign = 'left';
+      ctx.fillText('표본 대사 위험군 비율(%)', padL + 16, 18);
+
+      ctx.fillStyle = '#1d4ed8';
+      ctx.fillRect(padL + 160, 9, 12, 10);
+      ctx.fillStyle = '#1e293b';
+      ctx.fillText('2026.11 공식 고령인구비율(%)', padL + 176, 18);
+
+      [0, 15, 30, 45, 60].forEach(v => {
+        const y = toY(v);
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(W - padR, y);
+        ctx.stroke();
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '11px sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(v + '%', padL - 6, y + 4);
+      });
+
+      const groupW = plotW / REGION_DATA.length;
+      const barW = Math.min(28, groupW * 0.28);
+
+      REGION_DATA.forEach((d, idx) => {
+        const cx = padL + groupW * idx + groupW / 2;
+        const rY = toY(d.risk);
+        const sY = toY(d.senior);
+
+        ctx.fillStyle = d.zone === '원도심' ? '#dc2626' : '#f87171';
+        ctx.fillRect(cx - barW - 2, rY, barW, toY(0) - rY);
+        ctx.fillStyle = '#991b1b';
+        ctx.font = 'bold 10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(d.risk.toFixed(1) + '%', cx - barW / 2 - 2, rY - 5);
+
+        ctx.fillStyle = d.zone === '원도심' ? '#1d4ed8' : '#60a5fa';
+        ctx.fillRect(cx + 2, sY, barW, toY(0) - sY);
+        ctx.fillStyle = '#1e3a8a';
+        ctx.fillText(d.senior.toFixed(1) + '%', cx + barW / 2 + 2, sY - 5);
+
+        ctx.fillStyle = '#1e293b';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillText(d.name, cx, H - 22);
+        ctx.fillStyle = d.zone === '원도심' ? '#b91c1c' : '#2563eb';
+        ctx.font = '10px sans-serif';
+        ctx.fillText(`(${d.zone})`, cx, H - 8);
+      });
+    }
+
+    function drawLossChart() {
+      const canvas = document.getElementById('loss-canvas');
+      const res = setupCanvas(canvas);
+      if (!res) return;
+      const { ctx, W, H } = res;
+      const padL = 48, padR = 22, padT = 32, padB = 34;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const maxLoss = 0.75;
+
+      ctx.clearRect(0, 0, W, H);
+      const toX = (ep) => padL + (ep / 1000) * plotW;
+      const toY = (l) => padT + (1 - l / maxLoss) * plotH;
+
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillStyle = '#1d4ed8';
+      ctx.fillRect(padL, 11, 16, 3);
+      ctx.fillStyle = '#1e293b';
+      ctx.textAlign = 'left';
+      ctx.fillText('Train Loss (0.6931 → 0.2133)', padL + 22, 16);
+
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(padL + 195, 11, 16, 3);
+      ctx.fillStyle = '#1e293b';
+      ctx.fillText('Test Loss (0.6931 → 0.2492)', padL + 217, 16);
+
+      [0, 0.2, 0.4, 0.6, 0.75].forEach(v => {
+        const y = toY(v);
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(W - padR, y);
+        ctx.stroke();
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '11px sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(v.toFixed(2), padL - 6, y + 4);
+      });
+
+      [0, 200, 400, 600, 800, 1000].forEach(ep => {
+        const x = toX(ep);
+        ctx.fillStyle = '#64748b';
+        ctx.font = '11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(ep, x, H - 10);
+      });
+
+      ctx.strokeStyle = '#1d4ed8';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      LOSS_DATA.forEach((d, i) => {
+        const x = toX(d.epoch), y = toY(d.train);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      ctx.save();
+      ctx.setLineDash([6, 4]);
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 2.3;
+      ctx.beginPath();
+      LOSS_DATA.forEach((d, i) => {
+        const x = toX(d.epoch), y = toY(d.test);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.restore();
+
+      const last = LOSS_DATA[LOSS_DATA.length - 1];
+      ctx.fillStyle = '#1d4ed8';
+      ctx.beginPath();
+      ctx.arc(toX(last.epoch), toY(last.train), 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = 'bold 10px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('0.2133', toX(last.epoch) - 8, toY(last.train) + 14);
+
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.arc(toX(last.epoch), toY(last.test), 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillText('0.2492', toX(last.epoch) - 8, toY(last.test) - 8);
+    }
+
+    function syncControlsFromState(skipNumId = null) {
+      ids.forEach(id => {
+        const meta = INPUT_META[id];
+        const val = inputState[id];
+        const rangeEl = document.getElementById(id);
+        const numEl = document.getElementById('num-' + id);
+
+        rangeEl.value = Math.max(meta.sliderMin, Math.min(meta.sliderMax, val));
+        if (skipNumId !== id) {
+          numEl.value = val;
+        }
+        const isExtrapolated = val > meta.sliderMax || val < meta.sliderMin;
+        numEl.classList.toggle('extrapolated', isExtrapolated);
+      });
+    }
+
+    function updateSimulation(skipNumId = null) {
+      syncControlsFromState(skipNumId);
+
+      const { sbp, dbp, fbs, tc, height, weight } = inputState;
+      const bmi = weight / Math.pow(height / 100, 2);
+      document.getElementById('bmi-display').textContent = bmi.toFixed(2) + ' kg/m²';
+      updateMarkerBadges(bmi);
+
+      const x = [sbp, dbp, fbs, tc, bmi];
+      const zScores = x.map((val, i) => (val - MU[i]) / SIGMA[i]);
+      const contribs = zScores.map((zs, i) => WEIGHTS[i] * zs);
+      const z = contribs.reduce((acc, v) => acc + v, 0) + BIAS;
+      const p = sigmoid(z);
+      const thetaNum = parseFloat(selectedTheta);
+      const z0 = logit(thetaNum);
+      const margin = z - z0;
+      const isRisk = p >= thetaNum;
+      const tier = classifyTier(p, thetaNum);
+
+      latestState = {
+        sbp, dbp, fbs, tc, height, weight,
+        bmi: Number(bmi.toFixed(2)),
+        z: Number(z.toFixed(4)),
+        p,
+        probText: formatProb(p),
+        probPct: Number((p * 100).toFixed(2)),
+        theta: selectedTheta,
+        isRisk,
+        tierKey: tier.key,
+        tierLabel: tier.label,
+        tagClass: tier.tagClass,
+        result: isRisk ? '위험군' : '정상군'
+      };
+
+      // 결과 배너 업데이트 (4단계 색상·문구 동시 반영)
+      const banner = document.getElementById('result-banner');
+      const pill = document.getElementById('status-pill');
+      banner.className = 'result-banner tier-' + tier.key;
+      pill.className = 'status-pill tier-' + tier.key;
+      pill.textContent = tier.pill;
+      document.getElementById('prob-text').textContent = formatProb(p);
+      document.getElementById('binary-text').textContent = tier.binaryText;
+      document.getElementById('theta-note').textContent = `적용 임계값 θ = ${selectedTheta} (로짓 경계 z₀ = ${z0.toFixed(4)})`;
+
+      // 4단계 위험도 계층 바 업데이트
+      const thetaPct = Math.round(thetaNum * 100);
+      document.getElementById('step-safe-range').textContent = `ŷ < ${thetaPct}%`;
+      document.getElementById('step-border-range').textContent = `${thetaPct}% ~ 70%`;
+      ['safe', 'border', 'high', 'critical'].forEach(k => {
+        const el = document.getElementById('step-' + k);
+        el.className = 'tier-step' + (tier.key === k ? ' active-' + k : '');
+      });
+
+      // 포화 구간에서도 계속 반응하는 3대 수학 지표
+      document.getElementById('stat-z').textContent = (z >= 0 ? '+' : '') + z.toFixed(4);
+      const marginEl = document.getElementById('stat-margin');
+      marginEl.textContent = (margin >= 0 ? '+' : '') + margin.toFixed(4);
+      marginEl.style.color = margin >= 0 ? '#dc2626' : '#059669';
+      document.getElementById('stat-odds').textContent = formatOdds(z);
+
+      // 동적 임상 / 모델 한계 안내 배너
+      const alerts = [];
+      if (sbp >= 180 || dbp >= 120 || fbs >= 200) {
+        alerts.push({
+          cls: 'alert-critical',
+          text: '⚠ [임상 긴급 주의] 고혈압 위기(≥180/120 mmHg) 또는 심한 고혈당(≥200 mg/dL) 범위의 수치입니다. 실제 검진 결과라면 지체 없이 의료기관 진료를 권장합니다.'
+        });
+      }
+      const extrapolatedVars = ids.filter(id => inputState[id] > INPUT_META[id].sliderMax || inputState[id] < INPUT_META[id].sliderMin);
+      if (extrapolatedVars.length > 0) {
+        alerts.push({
+          cls: 'alert-warn',
+          text: `ℹ [표본 외삽 구간] 일반 슬라이더 범위를 초과한 극단 수치가 입력되어 로지스틱 선형 외삽으로 계산 중입니다. 확률이 포화되더라도 선형 점수 z(${z >= 0 ? '+' : ''}${z.toFixed(2)})와 Δz가 위험 강도를 반영합니다.`
+        });
+      }
+      if (tc >= 240) {
+        alerts.push({
+          cls: 'alert-info',
+          text: 'ℹ [모델 해석 참고] 총콜레스테롤 가중치(w₄ = -0.0990)는 혈당·혈압 통제 후의 부분 보정 계수여서 단독 상승 시 모델 확률은 소폭 감소할 수 있습니다. 단, 240 mg/dL 이상은 임상적 고콜레스테롤혈증 기준이므로 별도 관리가 필요합니다.'
+        });
+      }
+      document.getElementById('alert-stack').innerHTML = alerts
+        .map(a => `<div class="alert-box ${a.cls}">${a.text}</div>`)
+        .join('');
+
+      // 변수별 Z-score & 가중 기여도 렌더링
+      const maxAbs = Math.max(1.5, ...contribs.map(c => Math.abs(c)));
+      const listEl = document.getElementById('contrib-list');
+      listEl.innerHTML = contribs.map((c, i) => {
+        const pct = Math.min(100, (Math.abs(c) / maxAbs) * 100).toFixed(1);
+        const color = c >= 0 ? '#dc2626' : '#059669';
+        const cSign = c >= 0 ? '+' : '';
+        const zSign = zScores[i] >= 0 ? '+' : '';
+        const wSign = WEIGHTS[i] >= 0 ? '+' : '';
+        return `
+          <div class="contrib-item">
+            <div class="contrib-meta">
+              <span>${VAR_NAMES[i]} <span class="contrib-detail">[x'=${zSign}${zScores[i].toFixed(4)}, w=${wSign}${WEIGHTS[i].toFixed(4)}]</span></span>
+              <span style="color:${color}; font-family:Consolas,monospace;">w·x' = ${cSign}${c.toFixed(4)}</span>
+            </div>
+            <div class="bar-bg">
+              <div class="bar-fill" style="width:${pct}%; background:${color};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const sumTerms = contribs.map(c => (c >= 0 ? `+${c.toFixed(3)}` : c.toFixed(3))).join(' ');
+      document.getElementById('z-summary-bar').textContent =
+        `z = Σ(wᵢx'ᵢ) + b = (${sumTerms}) ${BIAS.toFixed(4)} = ${z >= 0 ? '+' : ''}${z.toFixed(4)}  ⇒  σ(z) = ${formatProb(p)}`;
+
+      drawSigmoid(z, p, thetaNum, tier.markerColor);
+    }
+
+    function updateConfusionMatrix() {
+      const { tp, fn, fp, tn } = CONF_MATRIX[selectedTheta];
+      const total = tp + fn + fp + tn;
+      const acc = ((tp + tn) / total) * 100;
+      const prec = (tp / (tp + fp)) * 100;
+      const rec = (tp / (tp + fn)) * 100;
+      const f1 = (2 * prec * rec) / (prec + rec);
+
+      document.getElementById('m-acc').textContent = acc.toFixed(2) + '%';
+      document.getElementById('m-prec').textContent = prec.toFixed(2) + '%';
+      document.getElementById('m-rec').textContent = rec.toFixed(2) + '%';
+      document.getElementById('m-f1').textContent = f1.toFixed(2) + '%';
+
+      document.getElementById('cm-tp').textContent = `TP (정탐): ${tp}명`;
+      document.getElementById('cm-fn').textContent = `FN (놓침): ${fn}명`;
+      document.getElementById('cm-fp').textContent = `FP (오경보): ${fp}명`;
+      document.getElementById('cm-tn').textContent = `TN (정상): ${tn}명`;
+    }
+
+    function saveStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      } catch (e) {}
+    }
+
+    function renderHistory() {
+      const tbody = document.getElementById('history-tbody');
+      document.getElementById('record-count').textContent = `저장 ${records.length}건`;
+
+      if (records.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="color:#94a3b8; padding:18px;">아직 기록된 시뮬레이션 사례가 없습니다.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = records.map((r, idx) => `
+        <tr>
+          <td style="text-align:left; font-weight:700;">${escapeHtml(r.memo)}</td>
+          <td>${r.sbp}/${r.dbp} · ${r.fbs} · ${r.tc}</td>
+          <td>${r.bmi.toFixed(1)}</td>
+          <td><strong>${escapeHtml(r.probText || (r.probPct.toFixed(1) + '%'))}</strong> <span style="color:#64748b;">(${r.z >= 0 ? '+' : ''}${r.z.toFixed(2)})</span></td>
+          <td>${r.theta}</td>
+          <td class="${r.tagClass || (r.isRisk ? 'tag-high' : 'tag-safe')}">${escapeHtml(r.tierLabel || r.result)}</td>
+          <td><button type="button" class="del-row-btn" data-idx="${idx}" title="삭제">✕</button></td>
+        </tr>
+      `).join('');
+
+      tbody.querySelectorAll('.del-row-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.idx);
+          records.splice(i, 1);
+          saveStorage();
+          renderHistory();
+        });
+      });
+    }
+
+    function setCustomMode() {
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      const pill = document.getElementById('input-mode-pill');
+      pill.textContent = '직접 입력 중';
+      pill.className = 'mode-pill custom';
+    }
+
+    // 슬라이더 & 숫자 입력창 실시간 양방향 연동 (input + blur)
+    ids.forEach(id => {
+      const rangeEl = document.getElementById(id);
+      const numEl = document.getElementById('num-' + id);
+      const meta = INPUT_META[id];
+
+      rangeEl.addEventListener('input', () => {
+        inputState[id] = parseFloat(rangeEl.value);
+        setCustomMode();
+        updateSimulation();
+      });
+
+      numEl.addEventListener('input', () => {
+        if (numEl.value.trim() === '') return;
+        let val = parseFloat(numEl.value);
+        if (Number.isNaN(val)) return;
+        // 물리적 극단 한계 내에서 즉시 반영 (슬라이더 상한은 넘겨도 허용!)
+        val = Math.max(meta.hardMin, Math.min(meta.hardMax, val));
+        inputState[id] = val;
+        setCustomMode();
+        updateSimulation(id);
+      });
+
+      numEl.addEventListener('blur', () => {
+        let val = parseFloat(numEl.value);
+        if (Number.isNaN(val)) {
+          numEl.value = inputState[id];
+          return;
+        }
+        val = Math.max(meta.hardMin, Math.min(meta.hardMax, val));
+        inputState[id] = val;
+        numEl.value = val;
+        updateSimulation();
+      });
+    });
+
+    // 프리셋 버튼 이벤트
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const p = PRESETS[btn.dataset.preset];
+        ids.forEach(id => { inputState[id] = p[id]; });
+        const pill = document.getElementById('input-mode-pill');
+        pill.textContent = '예시: ' + p.label;
+        pill.className = 'mode-pill';
+        updateSimulation();
+      });
+    });
+
+    // 임계값 탭 이벤트
+    document.querySelectorAll('.theta-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.theta-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedTheta = btn.dataset.theta;
+        updateConfusionMatrix();
+        updateSimulation();
+      });
+    });
+
+    // 상단 탭 전환 이벤트
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        const target = tab.dataset.tab;
+        document.getElementById('tab-' + target).classList.add('active');
+        if (target === 'sim') {
+          const tier = classifyTier(latestState.p, parseFloat(selectedTheta));
+          drawSigmoid(latestState.z, latestState.p, parseFloat(selectedTheta), tier.markerColor);
+        } else {
+          drawRegionChart();
+          drawLossChart();
+        }
+      });
+    });
+
+    // 현재 결과 로컬 기록 (+ 선택적 Google Apps Script 전송)
+    document.getElementById('save-btn').addEventListener('click', async () => {
+      const memoInput = document.getElementById('case-memo');
+      const gasUrl = document.getElementById('gas-url').value.trim();
+      const memo = memoInput.value.trim() || `사례 #${records.length + 1}`;
+      const record = {
+        timestamp: new Date().toLocaleString('ko-KR'),
+        memo,
+        ...latestState
+      };
+
+      records.unshift(record);
+      memoInput.value = '';
+      saveStorage();
+      renderHistory();
+
+      const logEl = document.getElementById('log-msg');
+      if (gasUrl) {
+        logEl.style.color = '#1d4ed8';
+        logEl.textContent = `'${memo}' 로컬 저장 완료 · Google Apps Script로 비식별 로그 전송 중...`;
+        try {
+          await fetch(gasUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              memo: record.memo,
+              sbp: record.sbp,
+              dbp: record.dbp,
+              fbs: record.fbs,
+              chol: record.tc,
+              bmi: record.bmi,
+              zScore: record.z,
+              probability: record.probPct,
+              threshold: record.theta,
+              tier: record.tierLabel,
+              result: record.result
+            })
+          });
+          logEl.style.color = '#059669';
+          logEl.textContent = `'${memo}' 로컬 저장 및 Apps Script 전송 요청 완료 (총 ${records.length}건)`;
+        } catch (err) {
+          logEl.style.color = '#d97706';
+          logEl.textContent = `'${memo}' 로컬 저장 완료 (Apps Script 전송 실패: 네트워크/URL 확인)`;
+        }
+      } else {
+        logEl.style.color = '#059669';
+        logEl.textContent = `'${memo}' 브라우저 로컬 기록 완료 (총 ${records.length}건 저장됨)`;
+      }
+    });
+
+    // CSV 다운로드 (엑셀/구글시트 호환 UTF-8 BOM)
+    document.getElementById('export-btn').addEventListener('click', () => {
+      const logEl = document.getElementById('log-msg');
+      if (records.length === 0) {
+        logEl.style.color = '#dc2626';
+        logEl.textContent = '먼저 [현재 결과 기록하기]로 1건 이상 저장해 주세요.';
+        return;
+      }
+
+      const headers = ['기록시각', '사례메모', '수축기혈압(mmHg)', '이완기혈압(mmHg)', '식전혈당(mg/dL)', '총콜레스테롤(mg/dL)', '신장(cm)', '체중(kg)', 'BMI(kg/m²)', '선형점수(z)', '위험확률(%)', '적용임계값(θ)', '이진판정', '세부위험등급'];
+      const rows = records.slice().reverse().map(r => [
+        `"${String(r.timestamp).replace(/"/g, '""')}"`,
+        `"${String(r.memo).replace(/"/g, '""')}"`,
+        r.sbp, r.dbp, r.fbs, r.tc, r.height, r.weight,
+        r.bmi.toFixed(2), r.z.toFixed(4), r.probPct.toFixed(2), r.theta, r.result,
+        `"${String(r.tierLabel || r.result).replace(/"/g, '""')}"`
+      ].join(','));
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `대전_대사증후군_선별_시뮬레이션_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      logEl.style.color = '#1d4ed8';
+      logEl.textContent = `CSV 파일(${records.length}건) 다운로드가 완료되었습니다.`;
+    });
+
+    // 기록 초기화
+    document.getElementById('clear-btn').addEventListener('click', () => {
+      if (records.length === 0) return;
+      records = [];
+      saveStorage();
+      renderHistory();
+      const logEl = document.getElementById('log-msg');
+      logEl.style.color = '#64748b';
+      logEl.textContent = '저장된 시뮬레이션 기록을 모두 초기화했습니다.';
+    });
+
+    window.addEventListener('resize', () => {
+      if (document.getElementById('tab-sim').classList.contains('active')) {
+        const tier = classifyTier(latestState.p, parseFloat(selectedTheta));
+        drawSigmoid(latestState.z, latestState.p, parseFloat(selectedTheta), tier.markerColor);
+      } else {
+        drawRegionChart();
+        drawLossChart();
+      }
+    });
+
+    updateConfusionMatrix();
+    updateSimulation();
+    renderHistory();
+  </script>
+</body>
+</html>

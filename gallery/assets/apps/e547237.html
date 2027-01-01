@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>대전 생활폐기물 재활용 예측 AI</title>
+<style>
+:root{--bg:#f6f7f4;--card:#fff;--fg:#1d2a22;--mut:#5d6b62;--line:#dde3dc;--ac:#2f7d5b;--ac2:#d98324;color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a16;--card:#1d2620;--fg:#e8efe9;--mut:#9fb0a5;--line:#2e3a32;--ac:#5fc79a;--ac2:#f0a64a}}
+:root[data-theme="dark"]{--bg:#141a16;--card:#1d2620;--fg:#e8efe9;--mut:#9fb0a5;--line:#2e3a32;--ac:#5fc79a;--ac2:#f0a64a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 "Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.55rem;line-height:1.35;margin:.4em 0}
+h2{font-size:1.15rem;margin:0 0 .6em}
+.sum{background:var(--ac);color:#fff;border-radius:14px;padding:16px 18px;margin:14px 0 18px}
+:root[data-theme="dark"] .sum,:root:not([data-theme="light"]) .sum{color:#0d1a13}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .sum{color:#fff}}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+p{margin:.4em 0}.mut{color:var(--mut);font-size:.9rem}
+.bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:.92rem}
+.bar b{width:58px;font-weight:600}.bar i{display:block;height:20px;border-radius:5px;background:var(--ac)}.bar i.lo{background:var(--ac2)}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right}th:first-child,td:first-child{text-align:left}
+.big{font-size:1.6rem;font-weight:700}
+label{display:block;margin:10px 0 2px;font-size:.92rem}
+select,input[type=number]{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit}
+input[type=range]{width:100%;accent-color:var(--ac)}
+button{padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit;cursor:pointer;margin:6px 6px 0 0}
+.res{margin-top:14px;padding:14px;border-radius:12px;border:2px solid var(--ac);text-align:center}
+.pb{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin:8px 0}.pb i{display:block;height:100%;background:var(--ac)}
+.tag{display:inline-block;font-size:.8rem;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}
+ul{padding-left:1.2em;margin:.3em 0}h3{font-size:.98rem;margin:18px 0 4px}
+.cm{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;text-align:center;font-size:.85rem;align-items:center;max-width:420px}.cm div{padding:14px 0;border-radius:8px;font-size:1.3rem;font-weight:700}.ok{background:color-mix(in srgb,var(--ac) 28%,transparent)}.no{background:color-mix(in srgb,var(--ac2) 32%,transparent)}
+</style></head><body><main>
+<h1>♻️ 대전 생활폐기물,<br>AI가 재활용 여부를 맞힐 수 있을까?</h1>
+<div class="sum"><b>한 줄 요약</b><br>대전 5개 구의 폐기물 <b>처리 방식</b>만으로 "재활용 위주인지"를 AI가 약 91% 맞혔다. 틀린 곳과 구별 격차를 따라가 보니, 대덕구의 재활용률이 낮은 원인은 <b>혼합배출 폐기물</b>에 있었다.</div>
+
+<section><h2>1. 문제: 구마다 재활용률이 다르다</h2>
+<p class="mut">2021년 대전 생활폐기물 재활용률</p>
+<div class="bar"><b>중구</b><i style="width:75.4%"></i>75.4%</div>
+<div class="bar"><b>동구</b><i style="width:73.9%"></i>73.9%</div>
+<div class="bar"><b>유성구</b><i style="width:69.3%"></i>69.3%</div>
+<div class="bar"><b>서구</b><i style="width:64.9%"></i>64.9%</div>
+<div class="bar"><b>대덕구</b><i class="lo" style="width:54.2%"></i>54.2%</div>
+<p>가장 높은 중구와 가장 낮은 대덕구는 <b>약 21%p</b> 차이. 왜 이런 차이가 생길까?</p></section>
+
+<section><h2>2. 방법과 결과</h2>
+<ul><li><b>데이터</b>: 2021 생활폐기물 처리현황 (구 × 폐기물 종류, 150개 항목)</li>
+<li><b>정답</b>: 항목 재활용률 50% 이상이면 "재활용 위주", 아니면 "소각·매립 위주"</li>
+<li><b>모델</b>: 랜덤포레스트가 처리량, 공공·위탁·자가 처리 비중, 폐기물 종류를 보고 분류</li>
+<li><b>검증</b>: 구 하나를 통째로 빼고 학습해 그 구를 예측 (5회). 처음 보는 동네에도 통하는지 확인</li></ul>
+<div class="wrap"><table><tr><th>모델</th><th>정확도</th><th>AUC</th></tr>
+<tr><td>찍기 기준선</td><td>60%</td><td>-</td></tr>
+<tr><td>로지스틱 회귀</td><td>88.0%</td><td>0.887</td></tr>
+<tr><td><b>랜덤포레스트</b></td><td><b>91.3%</b></td><td><b>0.944</b></td></tr></table></div>
+<p class="mut">구별 정확도 86.7~100%. 위탁 중심 항목은 91.9%가 재활용 위주, 공공 중심 항목은 17.2%만 재활용 위주.</p></section>
+
+<section><h2>3. 대덕구는 왜 낮을까?</h2>
+<p>격차 21.1%p를 쪼개 보았다.</p>
+<p><span class="big">81%</span> 같은 종류인데 재활용되는 비율이 다름<br><span class="big">70%</span> (전체 격차 중) 혼합배출 폐기물에서 발생</p>
+<p class="mut">혼합배출 재활용률: 대덕구 22.0% / 중구 51.8%. 음식물류는 두 구 모두 100%라 원인이 아니다.</p></section>
+
+<section><h2>4. 분석 순서도</h2><div class="wrap"><pre class="mermaid">flowchart TD
+A["CSV 로드: 생활계 폐기물 150행"] --> B["처리량 합산, 처리주체 비중 계산"]
+B --> C["재활용률 50%로 정답 라벨 생성"]
+C --> D["구 단위 교차검증: 한 구 제외 후 학습"]
+D --> E["랜덤포레스트, 로지스틱 학습"]
+E --> F["정확도, AUC, 오차율 계산"]
+F --> G{"기준선 60%보다 높은가?"}
+G -->|아니오| E
+G -->|예| H["변수 중요도 분석"]
+H --> I["발견: 공공, 위탁 비중이 거울 변수"]
+I --> J["오분류 13건 분석"]
+J --> K["발견: 재활용잔재물은 정의상 재활용 0%"]
+K --> L["잔재물 제외 후 재검증"]
+L --> M["대덕구, 중구 격차 분해"]
+M --> N["결론과 한계 정리"]</pre></div><p class="mut">※ 잔재물 제외 재검증 결과는 아직 반영 전.</p></section>
+<section><h2>5. 오차율과 오분류</h2>
+<p>오차율 = 틀린 비율 = 1 − 정확도. 랜덤포레스트는 150개 중 13개를 틀려 <span class="big">8.7%</span></p>
+<h3>모델별 오차율 (%)</h3><div id="e1"></div>
+<h3>구별 오차율 (%) · 구 하나를 통째로 뺀 검증</h3><div id="e2"></div>
+<h3>혼동행렬 (150개 항목)</h3>
+<div class="cm"><div style="font-size:1rem"></div><b>예측: 재활용</b><b>예측: 소각·매립</b><b>실제: 재활용</b><div class="ok">83</div><div class="no">7</div><b>실제: 소각·매립</b><div class="no">6</div><div class="ok">54</div></div>
+<p class="mut">정밀도·재현율과 항목 수(재활용 90, 소각·매립 60)에서 역산한 값.</p>
+<h3>틀린 13개는 어디에? (개)</h3><div id="e3"></div>
+<h3>판정 기준(임계값)을 바꾸면?</h3><div id="e4"></div><p class="mut">0.3~0.7에서 정확도 87~92%로 크게 흔들리지 않는다.</p>
+<h3>어떤 변수가 중요했나 (%)</h3><div id="e5"></div><p class="mut">공공·위탁 비중은 합이 거의 100%인 거울 변수라 사실상 하나로 봐야 한다.</p></section>
+<section><h2>6. 격차 원인 시각화</h2>
+<h3>처리 주체 구조와 재활용률 (구별)</h3><div id="g1"></div>
+<h3>구성 차이 vs 재활용률 차이: 대덕구 − 중구 격차 21.1%p 분해</h3><div id="g2"></div>
+<h3>대분류별 재활용률 (%)</h3><div id="g3"></div>
+<h3>혼합배출 소분류별 재활용률 (%)</h3><div id="g4"></div>
+<p class="mut">대덕구는 건설폐재류가 혼합배출의 약 27%(재활용 0%), 중구는 "기타"가 약 48%(재활용 55%). 처리량이 작은 소분류는 비율이 불안정하다.</p></section>
+<section><h2>7. 직접 해보기: AI 예측기</h2>
+<p class="mut">폐기물 항목의 조건을 넣으면 "재활용 위주"일 확률을 알려준다.</p>
+<label>폐기물 종류</label>
+<select id="cat"><option value="food">음식물류 폐기물 분리배출</option><option value="recycle">재활용 가능자원 분리배출</option><option value="mixed" selected>종량제방식 등 혼합배출</option></select>
+<label>총처리량 (원자료 단위)</label><input id="q" type="number" min="0" step="0.1" value="20">
+<label>공공처리 비중 <span id="vp"></span></label><input id="sp" type="range" min="0" max="100" value="70">
+<label>위탁처리 비중 <span id="vc"></span></label><input id="sc" type="range" min="0" max="100" value="30">
+<label>자가처리 비중 <span id="vs"></span></label><input id="ss" type="range" min="0" max="100" value="0">
+<div><button data-p="70,30,0">공공 중심 예시</button><button data-p="10,90,0">위탁 중심 예시</button></div>
+<div class="res"><div class="big" id="lab"></div><div class="pb"><i id="pbar"></i></div><div id="prob"></div><span class="tag" id="mtag"></span></div>
+<p class="mut" style="margin-top:12px">모델 불러오기: R에서 만든 <code>web_rf_model.json</code>을 선택하면 랜덤포레스트 100그루가 이 페이지 안에서 직접 계산한다.</p>
+<input type="file" id="mf" accept=".json"></section>
+
+<section><h2>8. 해석과 한계</h2><ul>
+<li>정확도가 높은 이유는 처리 구조(공공 대 위탁)가 재활용 여부와 밀접하기 때문이다. 핵심은 "AI가 똑똑하다"보다 <b>틀린 곳에서 무엇이 보이는가</b>.</li>
+<li>재활용 선별 후 남는 찌꺼기(재활용잔재물)는 재활용률이 원래 0이라 모델이 잘못 예측했다.</li>
+<li>구별 분류 기준이 다를 수 있다(건설폐재류, 기타). 격차 일부는 실제 성과가 아니라 분류 차이일 수 있다.</li>
+<li>구 5개, 1개 연도 자료라 일반화에 한계가 있고 인과관계는 아니다.</li></ul></section>
+</main>
+<script>
+let model=null;
+const $=id=>document.getElementById(id);
+function rf(m,x){const f=m.features.map(n=>x[n]);let v=0;
+ for(const t of m.trees){const L=[].concat(t.l),R=[].concat(t.r),V=[].concat(t.v),S=[].concat(t.s),P=[].concat(t.p);
+  let i=0,g=0;while(L[i]!==0&&g++<1000){i=(f[V[i]-1]<=S[i]?L[i]:R[i])-1}
+  if(P[i]===2)v++}
+ return v/m.trees.length}
+function run(){
+ const p=+$("sp").value,c=+$("sc").value,s=+$("ss").value,tot=p+c+s;
+ if(!tot){$("lab").textContent="비중을 입력하세요";$("prob").textContent="";$("pbar").style.width="0";return}
+ const sh={pub:p/tot,contract:c/tot,self:s/tot},cat=$("cat").value,q=Math.max(0,+$("q").value||0);
+ $("vp").textContent=Math.round(sh.pub*100)+"%";$("vc").textContent=Math.round(sh.contract*100)+"%";$("vs").textContent=Math.round(sh.self*100)+"%";
+ let pr;
+ if(model){pr=rf(model,{logQ:Math.log1p(q),pub:sh.pub,self:sh.self,contract:sh.contract,d_food:cat=="food"?1:0,d_recycle:cat=="recycle"?1:0,d_mixed:cat=="mixed"?1:0});
+  $("mtag").textContent="랜덤포레스트 "+model.trees.length+"그루 (구 단위 검증 정확도 "+(model.lodo_acc*100).toFixed(1)+"%)"}
+ else{pr=sh.contract>=.5?.92:.17;
+  $("mtag").textContent="데모 규칙: 위탁 비중 50% 이상이면 재활용 위주 (요약 통계 기반, 랜덤포레스트 아님)"}
+ const yes=pr>=.5;
+ $("lab").textContent=yes?"♻️ 재활용 위주":"🔥 소각·매립 위주";
+ $("pbar").style.width=(pr*100)+"%";
+ $("prob").textContent="재활용 위주일 확률 "+(pr*100).toFixed(1)+"%"}
+document.querySelectorAll("input,select").forEach(e=>e.addEventListener("input",run));
+document.querySelectorAll("button[data-p]").forEach(b=>b.onclick=()=>{const a=b.dataset.p.split(",");$("sp").value=a[0];$("sc").value=a[1];$("ss").value=a[2];run()});
+$("mf").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;
+ f.text().then(t=>{try{const m=JSON.parse(t);if(!m.trees||!m.features)throw 0;model=m;run()}catch(_){$("mtag").textContent="모델 파일을 읽지 못했습니다. 데모 규칙으로 계산합니다."}})});
+function bars(id,rows,o){o=o||{};const mx=o.max||Math.max(...rows.map(r=>Math.abs(r[1])))||1;
+ $(id).innerHTML=rows.map(r=>`<div class="bar"><b style="width:${o.w||96}px">${r[0]}</b><i class="${r[3]||''}" style="width:${Math.max(.6,Math.abs(r[1])/mx*58)}%"></i>${r[2]!=null?r[2]:r[1]}</div>`).join("")}
+function pairs(id,rows){$(id).innerHTML=`<p class="mut"><span style="color:var(--ac2)">■</span> 대덕구 <span style="color:var(--ac)">■</span> 중구</p>`+rows.map(r=>`<div class="bar"><b style="width:104px">${r[0]}</b><div style="flex:1"><div class="bar" style="margin:1px 0"><i class="lo" style="width:${Math.max(.6,r[1]*.7)}%"></i>${r[1]}</div><div class="bar" style="margin:1px 0"><i style="width:${Math.max(.6,r[2]*.7)}%"></i>${r[2]}</div></div></div>`).join("")}
+function stack(id,rows){const sg="height:22px;border-radius:0";$(id).innerHTML=`<p class="mut"><span style="color:#5b7fa6">■</span> 공공 <span style="color:var(--ac)">■</span> 위탁 <span style="color:var(--ac2)">■</span> 자가 (처리 비중 %)</p>`+rows.map(r=>`<div class="bar"><b style="width:56px">${r[0]}</b><div style="flex:1;display:flex;border-radius:5px;overflow:hidden"><i style="${sg};width:${r[1]}%;background:#5b7fa6"></i><i style="${sg};width:${r[2]}%"></i><i style="${sg};width:${r[3]}%;background:var(--ac2)"></i></div><span style="width:96px;font-size:.82rem">재활용 ${r[4]}%</span></div>`).join("")}
+function lines(id){const th=[.3,.4,.5,.6,.7],S={정확도:[.873,.88,.913,.92,.907],정밀도:[.874,.883,.933,.943,.952],재현율:[.922,.922,.922,.922,.889]},col={정확도:"var(--fg)",정밀도:"var(--ac)",재현율:"var(--ac2)"},X=i=>50+i*90,Y=v=>170-(v-.85)/.12*140;
+ let s='<svg viewBox="0 0 470 210" style="width:100%;max-width:540px">';
+ [.85,.9,.95].forEach(v=>s+=`<line x1="50" x2="410" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="6" y="${Y(v)+4}" font-size="11" fill="var(--mut)">${v}</text>`);
+ th.forEach((t,i)=>s+=`<text x="${X(i)}" y="198" font-size="11" text-anchor="middle" fill="var(--mut)">${t}</text>`);
+ for(const k in S){s+=`<polyline fill="none" stroke="${col[k]}" stroke-width="2.5" points="${S[k].map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>`;S[k].forEach((v,i)=>s+=`<circle cx="${X(i)}" cy="${Y(v)}" r="3.5" fill="${col[k]}"/>`);s+=`<text x="416" y="${Y(S[k][4])+4}" font-size="11" fill="${col[k]}">${k}</text>`}
+ $(id).innerHTML=s+'</svg>'}
+bars("e1",[["찍기 기준선",40,"40.0","lo"],["로지스틱",12,"12.0"],["RF(종류 제외)",10.7,"10.7"],["RF(전체)",8.7,"8.7"]],{max:40,w:112});
+bars("e2",[["대덕구",12.9,"12.9"],["동구",0,"0.0"],["서구",3.6,"3.6"],["유성구",12.1,"12.1"],["중구",13.3,"13.3"]],{max:14});
+bars("e3",[["혼합배출",9],["재활용자원",4],["대덕구",4,4,"lo"],["유성구",4,4,"lo"],["중구",4,4,"lo"],["서구",1,1,"lo"]],{max:9});
+lines("e4");
+bars("e5",[["공공 비중",32.8],["위탁 비중",32.6],["폐기물 종류",23.7],["처리량",10.7],["자가 비중",.3]],{max:33});
+stack("g1",[["중구",45.8,54.2,0,75.4],["동구",51.7,48.3,0,73.9],["유성구",60.4,38.6,1.1,69.3],["서구",70.5,29.5,0,64.9],["대덕구",49.2,50.7,.1,54.2]]);
+bars("g2",[["혼합배출 재활용률 차이",-14.7,"−14.7%p","lo"],["품목 구성 차이(합)",-3.9,"−3.9%p","lo"],["재활용자원(잔재물)",-2.5,"−2.5%p","lo"],["음식물류",0,"0.0%p"]],{max:15,w:150});
+pairs("g3",[["음식물류",100,100].map(x=>x),["재활용자원",79.5,89.9],["혼합배출",22,51.8]]);
+pairs("g4",[["폐지류",40.2,41.8],["합성수지류",34.9,49.8],["폐목재류",0,83.6],["폐섬유류",55.8,41.9],["폐고무류",62.8,37.5],["폐금속류",20,55.6],["폐유리류",16.7,45.5],["기타",4.6,55],["건설폐재류",0,0]]);
+run();
+</script></body></html>

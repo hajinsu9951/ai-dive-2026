@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>생분해 멀칭필름 AI 판정기</title>
+<style>
+  :root { --ink:#22302a; --sub:#5c6b63; --line:#dfe6e1; --bg:#f6f4ee; --card:#ffffff;
+          --green:#3f7d4e; --green-l:#e7f2ea; --orange:#c8642c; --orange-l:#fbeee5; --red:#b8433a; --blue:#2e5e8c; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font-family:"Pretendard","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif; line-height:1.55; }
+  .wrap { max-width:720px; margin:0 auto; padding:28px 18px 40px; }
+  .eyebrow { font-size:13px; color:var(--green); font-weight:700; letter-spacing:.02em; }
+  h1 { font-size:28px; margin:6px 0 6px; letter-spacing:-.01em; }
+  .lead { color:var(--sub); margin:0 0 20px; font-size:15px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 18px 16px; margin-bottom:14px; }
+  .card h2 { font-size:16px; margin:0 0 12px; }
+  .num { display:inline-block; width:22px; height:22px; border-radius:50%; background:var(--green); color:#fff;
+         font-size:12px; text-align:center; line-height:22px; margin-right:6px; vertical-align:1px; }
+  select { width:100%; font-size:16px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); }
+  .row { display:flex; align-items:center; gap:12px; margin-top:14px; }
+  .row label { white-space:nowrap; font-size:14px; color:var(--sub); }
+  input[type=range] { flex:1; accent-color:var(--orange); }
+  .tauv { font-weight:700; min-width:44px; text-align:right; }
+  .hint { font-size:12.5px; color:var(--sub); margin-top:6px; }
+  .verdict { font-size:24px; font-weight:800; padding:10px 14px; border-radius:10px; display:inline-block; }
+  .v-deg { background:var(--green-l); color:var(--green); }
+  .v-non { background:#eef1f5; color:var(--blue); }
+  .v-hold { background:var(--orange-l); color:var(--orange); }
+  .why { margin:10px 0 4px; font-size:14.5px; }
+  .meter { margin-top:12px; }
+  .meter .lab { display:flex; justify-content:space-between; font-size:13px; color:var(--sub); }
+  .bar { position:relative; height:12px; background:#edf0ee; border-radius:6px; margin-top:4px; overflow:visible; }
+  .fill { height:100%; border-radius:6px; }
+  .mark { position:absolute; top:-5px; width:2px; height:22px; background:var(--ink); }
+  .mark span { position:absolute; top:-18px; left:-14px; font-size:11px; color:var(--ink); white-space:nowrap; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .chip { font-size:13px; padding:4px 9px; border-radius:999px; border:1px solid var(--line); background:#fafbfa; }
+  .chip b.pos { color:var(--green); } .chip b.neg { color:var(--red); }
+  .calc { font-family:"Consolas","D2Coding",monospace; font-size:13.5px; background:#f4f6f5; border-radius:10px; padding:10px 12px; margin-top:10px; overflow-x:auto; white-space:pre-wrap; }
+  .cmp { font-size:14.5px; }
+  .tag { display:inline-block; font-size:12px; font-weight:700; padding:2px 8px; border-radius:6px; margin-left:4px; }
+  .ok { background:var(--green-l); color:var(--green); } .bad { background:#f8e3e1; color:var(--red); } .na { background:#eef0f2; color:var(--sub); }
+  ul { margin:6px 0 0; padding-left:20px; } li { margin-bottom:6px; font-size:14px; }
+  a { color:var(--blue); }
+  .foot { font-size:12px; color:var(--sub); margin-top:18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">인공지능 수학 탐구 · 최종 제작물</div>
+  <h1>생분해 멀칭필름 AI 판정기</h1>
+  <p class="lead">실험실 생분해 시험 결과 637개로 학습한 퍼셉트론이 멀칭필름 소재에 대해 무엇을 말할 수 있고, 무엇은 말할 수 없는지 보여 줍니다.</p>
+
+  <div class="card">
+    <h2><span class="num">1</span>소재 고르기</h2>
+    <select id="mat"></select>
+    <div class="row">
+      <label for="tau">판단 보류 기준 τ</label>
+      <input type="range" id="tau" min="0.5" max="0.9" step="0.05" value="0.7">
+      <span class="tauv" id="tauv">0.70</span>
+    </div>
+    <div class="hint">기본값 0.7: 시험 자료가 아니라 학습 자료 안의 검증(첫 단량체 기준 5묶음, 10번 반복)으로 정한 값입니다. 0.8도 근거가 거의 같으며, 0.8로 바꿔도 여섯 소재의 판정은 같습니다.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">2</span>판정</h2>
+    <div id="verdict" class="verdict"></div>
+    <p class="why" id="why"></p>
+    <div class="meter">
+      <div class="lab"><span>분해 예측 확률 p</span><span id="pv"></span></div>
+      <div class="bar"><div class="fill" id="pfill"></div><div class="mark" style="left:50%"><span>0.5</span></div></div>
+    </div>
+    <div class="meter">
+      <div class="lab"><span>학습 자료와의 최대 유사도 s(q)</span><span id="sv"></span></div>
+      <div class="bar"><div class="fill" id="sfill" style="background:#8fb39a"></div><div class="mark" id="taumark"><span id="taulab"></span></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">3</span>계산 과정</h2>
+    <div class="hint" style="margin:0 0 8px">이 소재의 0/1 벡터에서 값이 1인 구조 패턴과 가중치 w (초록: 분해 쪽, 빨강: 비분해 쪽)</div>
+    <div class="chips" id="chips"></div>
+    <div class="calc" id="calc"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">4</span>실험실 자료와 비교</h2>
+    <div class="cmp" id="cmp"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">5</span>꼭 알아 둘 점</h2>
+    <ul>
+      <li>이 AI가 배운 '분해'는 세균 한 종(<i>Pseudomonas lemoignei</i>)을 30°C에서 최대 13일 키운 실험실 시험 결과입니다. 흙 속에서 24개월 동안 여러 미생물이 작용하는 밭에서의 분해를 보장하지 않습니다.</li>
+      <li>이 시험은 입자가 균이 흡수할 수 있는 작은 물질로 쪼개져 사라지는지를 본 것이며, 이산화탄소까지 완전히 분해되는지는 재지 않았습니다. 원 논문의 같은 시험에서 시판 PCL(80 kDa)과 PLA는 분해되지 않았고, 시판 PBAT는 분해로 판정됐습니다.</li>
+      <li>637개 학습 자료는 모두 원 논문 연구진이 직접 합성한 고분자이며 시판 제품이 아닙니다.</li>
+      <li>이 퍼셉트론의 시험 정확도는 약 61%(10번 평균)입니다. 학습 자료 안에서 정한 τ로 나누면 s(q) ≥ τ인 경우 66.0%, 나머지(판단 보류)는 58.5%였습니다.</li>
+      <li>유사도 기준을 통과해도 틀릴 수 있습니다. PBAT는 s(q) = 0.824로 기준을 통과했지만, 비분해 예측이 시판 PBAT의 실험실 결과(분해)와 어긋났습니다.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">6</span>왜 김제인가</h2>
+    <ul>
+      <li>김제시는 2025년 도내 최대 규모인 10억 1400만 원을 확보해 약 520ha에 생분해 멀칭필름 등 구입을 지원했습니다. 이 사업을 소개한 기사는 필름이 PBAT와 PLA로 만들어졌다고 설명했습니다. (<a href="https://www.jjan.kr/articleAmp/20250516580036" target="_blank">전북일보, 2025.5.16</a>)</li>
+      <li>2024년 국내 영농폐비닐 발생량은 290,989톤이고, 그중 멀칭용 LDPE가 152,084톤(약 52%)입니다. (<a href="https://kwaste.or.kr/data/01_5.php" target="_blank">한국환경공단 영농폐기물조사</a>)</li>
+    </ul>
+  </div>
+
+  <div class="foot">모델: 구조 패턴 24개를 입력으로 쓰는 퍼셉트론(제곱 손실, 경사하강법 학습률 1, 3000회). 학습 자료: Fransen 외(2023, PNAS) 시험 결과를 정제한 637개(팀 내부용 자료라 이 페이지에는 넣지 않음). 유사도: Morgan 지문의 자카드 유사도. 시판 제품 비교: 원 논문 보충자료 표 S5.</div>
+</div>
+
+<script>
+const DATA = {"features": [{"key": "ester_any", "ko": "에스터 결합", "w": 0.97}, {"key": "ester_aromatic_acid", "ko": "방향족 산 에스터", "w": -1.549}, {"key": "ester_aliphatic_both", "ko": "양쪽이 지방족인 에스터", "w": -0.477}, {"key": "aryl_ester_O", "ko": "아릴(방향족) 에스터 산소", "w": 0.945}, {"key": "carbonate", "ko": "카보네이트", "w": -0.784}, {"key": "aromatic_ring", "ko": "방향족 고리", "w": -0.904}, {"key": "fused_aromatic", "ko": "융합 방향족 고리", "w": 1.205}, {"key": "aliphatic_ring", "ko": "지방족 고리", "w": -2.299}, {"key": "cyclohexane", "ko": "사이클로헥세인 고리", "w": 1.453}, {"key": "ether_backbone", "ko": "에터 결합(C–O–C)", "w": 1.475}, {"key": "thioether", "ko": "싸이오에터", "w": 0.354}, {"key": "alkene", "ko": "탄소 이중결합", "w": -0.695}, {"key": "methyl_branch", "ko": "메틸 곁가지", "w": 0.291}, {"key": "gem_dimethyl", "ko": "한 탄소의 메틸 2개", "w": -0.796}, {"key": "quaternary_C", "ko": "4차 탄소", "w": -0.28}, {"key": "CH2x4", "ko": "CH₂ 4개 연속", "w": 0.066}, {"key": "CH2x6", "ko": "CH₂ 6개 연속", "w": -0.726}, {"key": "CH2x8", "ko": "CH₂ 8개 연속", "w": -0.361}, {"key": "CH2x10", "ko": "CH₂ 10개 연속", "w": 0.214}, {"key": "OCH2CH2O", "ko": "O–CH₂–CH₂–O", "w": -0.339}, {"key": "secondary_alcohol_ester", "ko": "2차 알코올 에스터", "w": 0.289}, {"key": "lactone_derived_ROP", "ko": "카프로락톤형 단위", "w": -0.985}, {"key": "long_side_chain", "ko": "긴 곁가지(부틸 이상)", "w": -1.437}, {"key": "succinate", "ko": "숙시네이트 단위", "w": -0.694}], "bias": 0.187, "materials": {"PBS": {"full": "폴리부틸렌 숙시네이트", "x": [1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1], "s": 1.0, "label": 0, "num": "304", "nearestLabel": 0, "ties": 1, "comm": "시험하지 않음", "comm01": null}, "PBA": {"full": "폴리부틸렌 아디페이트", "x": [1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0], "s": 1.0, "label": 1, "num": "326", "nearestLabel": 1, "ties": 2, "comm": "분해(12 kDa 제품)", "comm01": 1}, "PBT": {"full": "폴리부틸렌 테레프탈레이트", "x": [1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0], "s": 1.0, "label": 0, "num": "272", "nearestLabel": 0, "ties": 1, "comm": "시험하지 않음", "comm01": null}, "PCL": {"full": "폴리카프로락톤", "x": [1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0], "s": 1.0, "label": 0, "num": "554", "nearestLabel": 0, "ties": 33, "comm": "80 kDa 제품 비분해, 2 kDa PCL diol 분해", "comm01": 0}, "PLA": {"full": "폴리락트산", "x": [1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0], "s": 0.559, "label": null, "num": null, "nearestLabel": 0, "ties": 3, "comm": "비분해(20 kDa 제품)", "comm01": 0}, "PBAT": {"full": "폴리부틸렌 아디페이트-co-테레프탈레이트(근사 구조)", "x": [1, 1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0], "s": 0.824, "label": null, "num": null, "nearestLabel": 0, "ties": 1, "comm": "분해", "comm01": 1}}};
+const ORDER = ["PBS", "PBA", "PBT", "PCL", "PLA", "PBAT"];
+const sel = document.getElementById("mat"), tauIn = document.getElementById("tau");
+ORDER.forEach(k => { const o = document.createElement("option"); o.value = k; o.textContent = k + " — " + DATA.materials[k].full; sel.appendChild(o); });
+const sigmoid = z => 1 / (1 + Math.exp(-z));
+const f3 = v => v.toFixed(3);
+
+function render() {
+  const key = sel.value, m = DATA.materials[key], tau = parseFloat(tauIn.value);
+  document.getElementById("tauv").textContent = tau.toFixed(2);
+  // ① x = 1인 패턴과 가중치
+  const on = DATA.features.filter((f, i) => m.x[i] === 1);
+  document.getElementById("chips").innerHTML = on.map(f =>
+    `<span class="chip">${f.ko} <b class="${f.w >= 0 ? "pos" : "neg"}">${f.w >= 0 ? "+" : ""}${f3(f.w)}</b></span>`).join("");
+  // ② z = Σ w·x + b
+  const z = on.reduce((acc, f) => acc + f.w, 0) + DATA.bias;
+  const terms = on.map(f => (f.w >= 0 ? f3(f.w) : "(" + f3(f.w) + ")")).join(" + ");
+  // ③ p = σ(z)
+  const p = sigmoid(z);
+  const hold = m.s < tau;                       // 판단 보류 조건문
+  document.getElementById("calc").textContent =
+    "z = w1·x1 + … + w24·x24 + b\n  = " + terms + " + " + f3(DATA.bias) + "\n  = " + f3(z) +
+    "\np = 1 ÷ (1 + e^(−z)) = 1 ÷ (1 + e^(" + f3(-z) + ")) = " + f3(p) +
+    "\ns(q) = " + f3(m.s) + (hold ? " < " : " ≥ ") + "τ = " + tau.toFixed(2) + (hold ? "  →  판단 보류" : (p >= 0.5 ? "  →  p ≥ 0.5 이므로 분해 예측" : "  →  p < 0.5 이므로 비분해 예측"));
+  const v = document.getElementById("verdict");
+  if (hold) {
+    v.textContent = "판단 보류"; v.className = "verdict v-hold";
+    document.getElementById("why").textContent = `학습 자료 중 가장 닮은 고분자와의 유사도가 ${f3(m.s)}로 기준 τ = ${tau.toFixed(2)}보다 낮습니다. 처음 보는 구조에 가까워 예측 확률을 믿기 어렵습니다.`;
+  } else if (p >= 0.5) {
+    v.textContent = "분해 예측"; v.className = "verdict v-deg";
+    document.getElementById("why").textContent = `학습 자료와 충분히 닮았고(s = ${f3(m.s)}), 실험실 시험에서 분해될 확률을 ${(p * 100).toFixed(1)}%로 계산했습니다.`;
+  } else {
+    v.textContent = "비분해 예측"; v.className = "verdict v-non";
+    document.getElementById("why").textContent = `학습 자료와 충분히 닮았고(s = ${f3(m.s)}), 실험실 시험에서 분해될 확률을 ${(p * 100).toFixed(1)}%로 계산했습니다.`;
+  }
+  document.getElementById("pv").textContent = hold ? f3(p) + " (참고만)" : f3(p);
+  const pf = document.getElementById("pfill");
+  pf.style.width = (p * 100) + "%"; pf.style.background = hold ? "#d9c2b3" : (p >= 0.5 ? "#3f7d4e" : "#2e5e8c");
+  document.getElementById("sv").textContent = f3(m.s);
+  document.getElementById("sfill").style.width = (m.s * 100) + "%";
+  document.getElementById("taumark").style.left = (tau * 100) + "%";
+  document.getElementById("taulab").textContent = "τ " + tau.toFixed(2);
+  // ④ 실험실 자료와 비교
+  const pred = hold ? null : (p >= 0.5 ? 1 : 0);
+  const lab = l => (l === 1 ? "분해(1)" : "비분해(0)");
+  let html;
+  if (m.label !== null) {
+    const tag = pred === null ? '<span class="tag na">비교 안 함</span>' : (pred === m.label ? '<span class="tag ok">일치</span>' : '<span class="tag bad">불일치</span>');
+    html = `637개 안에 반복단위가 같은 합성 고분자(${m.num}번)가 있습니다. 실험실 결과: <b>${lab(m.label)}</b>, AI 판정: <b>${v.textContent}</b> ${tag}`;
+    if (m.ties > 1) html += `<br><span class="hint">유사도 1.0인 고분자가 ${m.ties}개입니다. Morgan 지문은 원자 주변 모양이 있는지만 기록하므로, CH₂ 개수만 다른 지방족 폴리에스터들이 같은 벡터가 되기 때문입니다. 그래서 3량체 구조를 직접 비교해 같은 구조를 찾았습니다.</span>`;
+    html += `<br><span class="hint">이 소재는 학습 자료에 들어 있으므로 위 결과는 '처음 보는 소재' 시험이 아니라 학습 자료를 얼마나 잘 맞히는지를 보여 줍니다.</span>`;
+  } else {
+    html = `637개 안에 같은 구조가 없습니다. 가장 닮은 고분자(유사도 ${f3(m.s)})의 실험실 결과는 <b>${lab(m.nearestLabel)}</b>입니다.`;
+    if (key === "PBAT") html += `<br><span class="hint">PBAT의 0/1 벡터는 BT 단위 때문에 PBT와 같은 방향족 패턴 두 개(방향족 산 에스터, 방향족 고리)가 켜지고, BA와 BT의 비율은 담지 못합니다.</span>`;
+  }
+  const ctag = (pred === null || m.comm01 === null) ? '' : (pred === m.comm01 ? ' <span class="tag ok">일치</span>' : ' <span class="tag bad">불일치</span>');
+  html += `<br>원 논문의 시판 제품 시험(표 S5): <b>${m.comm}</b>${ctag}`;
+  if (key === "PLA" && hold) html += `<br><span class="hint">p만 보고 '분해'라고 했다면 시판 PLA 결과와 어긋났을 것입니다. 판단 보류가 잘못된 판정을 막은 경우입니다.</span>`;
+  document.getElementById("cmp").innerHTML = html;
+}
+sel.addEventListener("change", render); tauIn.addEventListener("input", render);
+render();
+</script>
+</body>
+</html>
